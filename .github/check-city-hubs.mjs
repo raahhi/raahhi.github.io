@@ -30,7 +30,8 @@ try {
     assert.equal(result.kind,'destinationHub');assert.equal(result.dest,city);
     assert.deepEqual(result.schema,result.services,'Only this destination’s real services');
     assert.deepEqual(result.about,[{'@id':'https://raahhi.com/#destination-'+city}]);
-    assert.equal(await page.locator('main .qa-item').count(),3);
+    assert.equal(await page.locator('main .qa-item').count(),4);
+    assert.equal(await page.locator(`section[data-travel-faq-owner="${city}"] .qa-item`).count(),1);
     for(const link of result.services)assert(await page.locator('main a[href="'+new URL(link).pathname+'"]').count());
     for(const other of ['dubai',...cities].filter(x=>x!==city))assert(await page.locator('main a[href="/'+other+'/"]').count(),'Related planning hub '+other);
     for(const path of result.status)assert(await page.locator('.recorded-hub-status a[href="'+path+'"]').count(),'Recorded status kept visible: '+path);
@@ -69,7 +70,7 @@ try {
   assert.deepEqual(country.schema,country.sections);
   assert.deepEqual(country.about,[{'@id':'https://raahhi.com/united-arab-emirates/#country'}]);
   assert.equal(country.country.name,'United Arab Emirates');
-  assert.equal(await page.locator('main .guide-card').count(),6);assert.equal(await page.locator('main .qa-item').count(),3);
+  assert.equal(await page.locator('main .guide-card').count(),6);assert.equal(await page.locator('main .qa-item').count(),5);
   for(const url of country.sections)assert(await page.locator('main a[href="'+new URL(url).pathname+'"]').count());
   assert(sitemap.includes(country.canonical));assert(llms.includes(country.canonical));
   const body=await page.locator('main').textContent();
@@ -85,6 +86,24 @@ try {
     await page.setViewportSize({width,height:900});await open('/united-arab-emirates/');
     assert.equal(await page.locator('main h1').count(),1);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Country hub overflow '+width);
+  }
+  const ownedTravelFAQs = {
+    '/united-arab-emirates/':['What currency do I need in the UAE?','Can visitors buy a local SIM in the UAE?'],
+    '/dubai/':['Can I take the Dubai Metro from DXB to my hotel?'],
+    '/abu-dhabi/':['Can I take a public bus from Abu Dhabi airport into the city?'],
+    '/ras-al-khaimah/':['Should I arrange a return ride before going to Jebel Jais?']
+  };
+  for(const [path,questions] of Object.entries(ownedTravelFAQs)){
+    const html=await readFile('dist'+path+'index.html','utf8');
+    for(const [owner,owned] of Object.entries(ownedTravelFAQs)){
+      for(const question of owned)assert.equal(html.includes(question),owner===path,'Static FAQ has one owner: '+question+' on '+path);
+    }
+    await open(path);
+    const faqSection=page.locator('section[data-travel-faq-owner]');
+    assert.deepEqual(await faqSection.locator('summary').allTextContents(),questions);
+    assert((await faqSection.locator('a[href^="https://"]').count())>=questions.length,'Official links beside the answers');
+    if(path!=='/united-arab-emirates/')assert.equal(await faqSection.locator('a[href="/united-arab-emirates/#uae-travel-essentials"]').count(),1);
+    else assert.equal(await faqSection.locator('a[href="/visas/arrival-essentials/tourist-sim-card-eand/"]').count(),1);
   }
   assert.deepEqual(errors,[]);
   console.log('PASS UAE country hub discovery/schema/search/responsive checks; distinct Abu Dhabi/RAK planners, exact destination service schema, complete product/stay backlinks, recorded status, departure scope, cross-city discovery, search and four viewport widths');
