@@ -166,14 +166,14 @@ await mockEnquiryDelivery(p);
     assert.equal(await p.locator('.page.active .detail-heading h1').count(),1,route+' heading above gallery');
     assert(await p.locator('.page.active .at-a-glance .key-facts dd').count()<=6,route+' compact facts');
 
-    assert.equal(await p.locator('.page.active .detail-enquiry-actions button').count(),1,route+' title enquiry action');
+    assert.equal(await p.locator('.page.active .detail-heading .detail-enquiry-actions button').count(),1,route+' title enquiry action');
     assert.equal(await bar.isVisible(),width===390,route+' mobile-only bar');
     assert.equal(await p.locator('.page.active .booking-box button').count(),1,route+' one primary enquiry action');
     if(width===390)assert.equal(await p.locator('.fab-stack').isVisible(),false,route+' WhatsApp shortcut does not overlap bar');
    }
    if(width===390){await p.getByRole('button',{name:'Open menu',exact:true}).click();assert.equal(await p.locator('#mobileNavToggle').getAttribute('aria-expanded'),'true');await p.locator('#mobile-nav').getByRole('button',{name:'Close menu',exact:true}).click();assert.equal(await p.locator('#mobileNavToggle').getAttribute('aria-expanded'),'false');}
    if(route==='/visas/united-arab-emirates/'){
-    await (width===390 ? bar.getByRole('button') : p.locator('.page.active .detail-enquiry-actions button')).click();
+    await (width===390 ? bar.getByRole('button') : p.locator('.page.active .detail-heading .detail-enquiry-actions button')).click();
     assert(await p.locator('#visaEnquiryModal').isVisible());assert((await p.locator('#visaEnqCountry').innerText()).includes('United Arab Emirates'));
     if(width===390){
      await p.locator('#visaEnqName').fill('Test Traveller');
@@ -197,14 +197,17 @@ await mockEnquiryDelivery(p);
    }
    if(route==='/activities/dubai/evening-desert-safari/'){
     await p.locator('#tourEnqGuests').fill('4');
-    await (width===390 ? bar.getByRole('button') : p.locator('.page.active .detail-enquiry-actions button')).click();
+    await (width===390 ? bar.getByRole('button') : p.locator('.page.active .detail-heading .detail-enquiry-actions button')).click();
     assert(await p.locator('#contactModal').isVisible());assert((await p.locator('#callbackContextTitle').innerText()).includes('Evening Desert Safari'));assert((await p.locator('#callbackContextDetails').innerText()).includes('Guests: 4'));
     await p.locator('#contactModal button.modal-close').click();
    }
    if(route==='/holidays/dubai/dubai-family-theme-park-week/'){
     await p.locator('#pkgEnqTravellers').fill('5');
     await p.locator('#pkgEnqMonth').fill('2027-01');
-    await (width===390 ? bar.getByRole('button') : p.locator('.page.active .detail-enquiry-actions button')).click();
+    const primary = (width===390 ? bar : p.locator('.page.active .detail-heading')).getByRole('link',{name:'Enquire on WhatsApp'});
+    assert(await primary.isVisible());
+    assert.equal(await primary.getAttribute('href'),'https://raahhi-enquiries.asif-772.workers.dev/whatsapp/package/dubai-family-theme-park-week');
+    await p.locator('.page.active .detail-heading').getByRole('button',{name:'Request a callback or email'}).click();
     assert(await p.locator('#contactModal').isVisible());
     assert((await p.locator('#callbackContextTitle').innerText()).includes('Dubai Family Theme-Park Week'));
     const context=await p.locator('#callbackContextDetails').innerText();assert(context.includes('Travellers: 5')&&context.includes('2027'));

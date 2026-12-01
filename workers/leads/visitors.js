@@ -1,7 +1,7 @@
 (()=>{
 const $=id=>document.getElementById(id),date=s=>new Date(s).toLocaleString(undefined,{timeZone:'Asia/Kolkata'})+' IST';
 const browserLabel=s=>(s.browser||'Browser unknown')+(s.browser_major?' '+s.browser_major:'');
-const names={page_view:'Viewed page',page_engagement:'Page engagement',enquiry_open:'Opened enquiry',form_start:'Started form',form_error:'Form needs correction',save_started:'Attempted enquiry save',save_failed:'Save not confirmed',enquiry_saved:'Enquiry saved',whatsapp_click:'Clicked WhatsApp',email_click:'Clicked email',phone_click:'Clicked phone'};
+const names={page_view:'Viewed page',page_engagement:'Page engagement',enquiry_open:'Opened enquiry',form_start:'Started form',form_error:'Form needs correction',save_started:'Attempted enquiry save',save_failed:'Save not confirmed',enquiry_saved:'Enquiry saved',whatsapp_click:'Clicked WhatsApp',package_whatsapp_click:'Clicked package WhatsApp',email_click:'Clicked email',phone_click:'Clicked phone'};
 let offset=0,rows=[],pages={},stages=[],generation=0;
 const say=s=>{$('visitorStatus').textContent=s;};
 async function get(path){const r=await fetch(path,{credentials:'same-origin',cache:'no-store'});if(!r.ok||r.redirected||!r.headers.get('Content-Type')?.includes('application/json'))throw Error('Could not load activity. Refresh and sign in again if needed.');return r.json();}

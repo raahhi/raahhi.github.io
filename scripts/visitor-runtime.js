@@ -83,7 +83,8 @@
     if(!a)return;
     const href=a.getAttribute('href')||'';
     const whatsapp=a.classList.contains('fab-whatsapp')||/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href);
-    if(whatsapp)event('whatsapp_click');
+    if(a.classList.contains('package-whatsapp'))event('package_whatsapp_click');
+    else if(whatsapp)event('whatsapp_click');
     else if(href.startsWith('mailto:'))event('email_click');
     else if(href.startsWith('tel:'))event('phone_click');
     else return;

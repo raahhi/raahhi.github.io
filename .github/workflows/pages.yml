@@ -121,6 +121,15 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
+      - name: Wait for the package enquiry route and database
+        run: |
+          for attempt in {1..30}; do
+            if curl --fail --silent --max-time 8 https://raahhi-enquiries.asif-772.workers.dev/whatsapp/package-ready | jq -e '.ready == true'; then
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
