@@ -6575,6 +6575,32 @@ function uaePlanningSections(){return [
   {path:URLS.holidays,name:"UAE holiday packages",note:PACKAGES.length+" listed itineraries. Compare nights, hotel basis and named inclusions."},
   {path:URLS.visa(visaBySlug("united-arab-emirates")),name:"UAE visa assistance",note:"Check the entry route for your passport, residence and purpose separately from activities and hotels."}
 ];}
+// Each FAQ is owned by its named planning route. City routes link to the shared country answers.
+// Review facts after a source change, and check transport routes before each peak season.
+const TRAVEL_ESSENTIALS_CHECKED_ON = "2026-12-01";
+const TRAVEL_ESSENTIALS_FAQS = {
+  uae: [
+    {q:"What currency do I need in the UAE?",a:'The United Arab Emirates dirham (AED) is used in all seven emirates. When comparing a quote or paying, check whether the total is in AED or another currency, and check any fees with your bank or payment provider. See the <a href="https://www.visitdubai.com/en/plan-your-trip/currency">official currency guide</a>.'},
+    {q:"Can visitors buy a local SIM in the UAE?",a:'Yes. UAE operators offer visitor SIM plans, including at airport shops. Check the provider’s registration requirements, current prices, data and validity before buying. Keep your passport and any required UAE visa details available. See the <a href="https://u.ae/en/information-and-services/visiting-and-exploring-the-uae/mobile-and-internet-services">UAE government’s mobile services guide</a> or view our <a href="/visas/arrival-essentials/tourist-sim-card-eand/">visitor SIM option</a>.'}
+  ],
+  dubai: [
+    {q:"Can I take the Dubai Metro from DXB to my hotel?",a:'The Red Line serves Dubai International Airport Terminals 1 and 3. Use the Metro if a station is convenient for your hotel and the service is running when you arrive. For other terminals or a less convenient route, check bus or taxi options. See <a href="https://dubaiairports.ae/experiences/shops/details/metro">Dubai Airports’ Metro information</a>.'}
+  ],
+  "abu-dhabi": [
+    {q:"Can I take a public bus from Abu Dhabi airport into the city?",a:'Zayed International Airport lists city bus services, including the A1 towards Al Zahiyah. Check your stop, the latest timetable and how to buy or top up the Hafilat fare card before boarding. See the <a href="https://www.zayedinternationalairport.ae/en/parking-and-transport/transport/city-bus-routes-and-timetables">airport’s bus routes and timetables</a>.'}
+  ],
+  "ras-al-khaimah": [
+    {q:"Should I arrange a return ride before going to Jebel Jais?",a:'Yes. Plan the return before leaving your hotel, especially if you have a fixed activity slot. Check the current bus timetable with <a href="https://www.rakta.gov.ae/public-transport/">RAK Transport Authority</a> for your date and stop. If there is no suitable return, pre-book a round trip and check the exact meeting point with the venue.'}
+  ]
+};
+function travelEssentialsHTML(owner){
+  const country = owner === "uae", id = country ? ' id="uae-travel-essentials"' : '';
+  const heading = country ? "UAE travel essentials" : "Getting around";
+  const shared = country ? "" : `<p class="body-copy">For SIM cards and currency, see <a href="${URLS.countryHub}#uae-travel-essentials">UAE travel essentials</a>.</p>`;
+  return `<section class="detail-section" data-travel-faq-owner="${owner}"${id}><h2>${heading}</h2>${qaHTML(TRAVEL_ESSENTIALS_FAQS[owner])}
+    <p class="index-note">These travel notes were source-checked on ${formatDate(TRAVEL_ESSENTIALS_CHECKED_ON)}. Recheck transport, fees and availability with the linked provider for your date.</p>${shared}</section>`;
+}
+
 function renderUaePlanningHub(){
   const faq=[
     {q:"Should I plan by emirate or choose activities first?",a:"Start with the experiences that matter most, then choose where to stay and check the actual departure arrangements. Use each city planner for local choices. If you change emirates, confirm that journey separately rather than assuming an activity transfer covers it."},
@@ -6607,6 +6633,7 @@ function renderUaePlanningHub(){
     section("Build one comparable quote",
       p("Share your dates, arrival and departure arrangements, hotel base, number of adults and each child's age on the travel date. Compare the total for the same group and currency, separating admission, hotel nights, meals, transfers and optional extras.")+
       p('Open each listing for recorded operating-status notices and option-specific terms. Confirm current operation, availability, final prices and applicable terms with the team before committing to connected bookings. '+a(URLS.contact,"Discuss your UAE travel plan")+'.'))+
+    travelEssentialsHTML("uae")+
     section("Questions about connecting a UAE trip",qaHTML(faq))+
     section("Planning scope and sources",p("This page connects the RAAHHI catalogue and existing planning pages. Local destination context and supporting sources belong to the linked city planners; product facts and commercial terms belong to the selected listing. Publication of this planner does not refresh those underlying checks or confirm a booking."));
 }
@@ -6640,6 +6667,7 @@ function renderDestinationPlanningHub(dest){
     <p class="lede" style="margin-top:18px;">${body.intro}</p>
     <p class="index-note">Planning content published ${checkedDateHTML("2026-11-18")}. Counts and status labels come from the catalogue, not a live availability feed. Product facts, prices and booking terms retain their own recorded checks.</p>
     ${hubServiceCardsHTML(dest)}${body.html}${hubRecordedStatusHTML(dest)}
+    ${travelEssentialsHTML(dest)}
     <section class="detail-section"><h2>Questions about planning ${escapeHTML(destName(dest))}</h2>${qaHTML(body.faq)}</section>
     <section class="detail-section"><h2>Planning sources and scope</h2><p class="body-copy">The linked RAAHHI listings support the examples and package choices. The tourism sources below support the selected destination context, checked on ${formatDate("2026-11-18")}; they do not establish ticket inclusions, current operating status or a confirmed booking.</p>${sourcesHTML(hub.sources)}</section>
     <p class="body-copy"><a href="${URLS.guides}">Browse all UAE travel guides</a></p>
@@ -6704,6 +6732,7 @@ function renderDubaiPlanningHub(){
       {q:"How many days should I allow?",a:"Work back from the experiences you most want and your arrival and departure times. The linked four-day guide is a flexible example, not a minimum stay or a fixed package. Add time for transfers, rest and any extra emirate you want to visit."},
       {q:"What should I confirm before paying?",a:"Confirm your entry route, exact product and option, travel dates, group total, hotel or pickup arrangements and applicable cancellation terms. Resolve anything marked as a reference, missing detail or availability check before accepting the quote."}
     ])}</section>
+    ${travelEssentialsHTML("dubai")}
     ${otherPlanningHubsHTML("dubai")}
     <nav class="detail-section planning-links" aria-label="Continue planning Dubai"><h2>Continue planning Dubai</h2><ul class="link-list"><li><a href="${URLS.activityDest("dubai")}">All Dubai activities</a></li><li><a href="${URLS.holidayDest("dubai")}">Dubai holiday packages</a></li><li><a href="${URLS.contact}">Discuss your Dubai plans</a></li></ul></nav>`;
 }
