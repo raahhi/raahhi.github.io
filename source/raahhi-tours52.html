@@ -1052,6 +1052,9 @@
     .mobile-enquiry-bar .btn{min-height:46px;border-radius:8px;background:var(--navy-950);color:var(--white);padding-inline:18px;}
     .page.active:has(.mobile-enquiry-bar){padding-bottom:calc(110px + env(safe-area-inset-bottom,0px));}
   }
+  @media(max-width:480px){
+    .mobile-enquiry-bar .package-whatsapp{width:7.25rem;white-space:normal;text-align:center;padding-inline:8px;line-height:1.25;}
+  }
   @media(max-width:640px){
     .pc-content,.pkg-body{padding:18px;}
     .detail-layout{margin-top:24px;}
@@ -5981,9 +5984,9 @@ function priceBlockHTML(record, compact = false){
   return priceHTML(price) + (basis ? `<span class="price-basis">${escapeHTML(basis)}</span>` : "");
 }
 function enquiryJourneyHTML(kind){
-  const first = kind === "visa" ? "Share your passport nationality and travel plans" : "Choose your dates and guests";
+  const first = kind === "holiday" ? "Send your package enquiry" : kind === "visa" ? "Share your passport nationality and travel plans" : "Choose your dates and guests";
   return `<div class="enquiry-journey" aria-label="Enquiry steps"><h3>How your enquiry works</h3><ol>
-    <li><strong>${first}</strong><span>${kind === "visa" ? "Submit to save your enquiry and receive a reference. Then choose WhatsApp or email and send the prepared message." : "Save your enquiry and reference, then continue by email and press Send. You can also copy your details."}</span></li>
+    <li><strong>${first}</strong><span>${kind === "holiday" ? "Tap Send in WhatsApp to share the package and reference. For a callback or email, use the form to save your request." : kind === "visa" ? "Submit to save your enquiry and receive a reference. Then choose WhatsApp or email and send the prepared message." : "Save your enquiry and reference, then continue by email and press Send. You can also copy your details."}</span></li>
     <li><strong>Receive a confirmed quote</strong><span>Our team checks availability${kind === "visa" ? ", requirements and fees" : ", inclusions and the final price"}.</span></li>
     <li><strong>Review before proceeding</strong><span>Check the confirmed details and terms before payment.</span></li>
   </ol></div>`;
@@ -7919,7 +7922,7 @@ function renderPkgDetail(id, expectedDest){
     <details class="option-cancellation"><summary>Cancellation terms</summary>${cancellationHTML(p)}</details>
     <div class="field"><label for="pkgEnqMonth">Travel month (optional)</label><input type="month" id="pkgEnqMonth" min="${todayISO().slice(0,7)}" aria-describedby="pkgEnqMonthErr" oninput="clearFieldError(this)"><p class="field-error" id="pkgEnqMonthErr" hidden></p></div>
     <div class="field"><label for="pkgEnqTravellers">Travellers</label><input type="number" id="pkgEnqTravellers" min="1" value="2"></div>
-    ${statusCTAs(p, "holiday")}${enquiryJourneyHTML("holiday")}`;
+    <div class="detail-enquiry-actions">${packageChatLink(p)}${packageFormButton(p)}</div>${enquiryJourneyHTML("holiday")}`;
   const related = relatedPackages(p);
   document.getElementById("pkgRelatedSection").style.display = related.length ? "" : "none";
   document.getElementById("pkgRelatedTitle").textContent = `More ${dn} holiday packages`;
@@ -7997,9 +8000,39 @@ function enquiryLabel(record, kind){
 function officialTicketsHTML(record){
   return `<a class="btn btn-gold" href="${escapeHTML(record.officialBookingUrl)}" target="_blank" rel="noopener noreferrer">Visit official ticket website</a><p class="form-note">Opens the operator’s website. Tickets are purchased directly from AquaFun.</p>`;
 }
+function packageChatLink(record){
+  return `<a class="btn btn-gold package-whatsapp" href="https://raahhi-enquiries.asif-772.workers.dev/whatsapp/package/${encodeURIComponent(record.id)}" rel="noreferrer">Enquire on WhatsApp</a>`;
+}
+document.addEventListener("click",event=>{
+  const link=event.target.closest?.("a.package-whatsapp");
+  if(!link || event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const campaign=window.raahhiCampaign?.get();
+  if(!campaign) return;
+  event.preventDefault();
+  const form=document.createElement("form");
+  form.method="post";
+  form.action=link.href;
+  for(const key of ["platform","campaign"]){
+    const input=document.createElement("input");
+    input.type="hidden";
+    input.name=key;
+    input.value=campaign[key];
+    form.append(input);
+  }
+  document.body.append(form);
+  form.submit();
+  form.remove();
+});
+function packageFormButton(record){
+  return `<button class="btn" type="button" onclick="${enquiryAction(record,"holiday")}">Request a callback or email</button>`;
+}
 function detailEnquiryHTML(record, kind, visaSlug){
   if(record.bookingMode === "official-only") return `<div class="detail-enquiry-actions">${officialTicketsHTML(record)}</div>`;
   const title = kind === "visa" ? `${record.country} visa assistance` : record.title;
+  if(kind === "holiday") return `<div class="detail-enquiry-actions">${packageChatLink(record)}${packageFormButton(record)}</div>
+    <div class="mobile-enquiry-bar" role="region" aria-label="Enquire about ${escapeHTML(title)}">
+      <div class="mobile-enquiry-summary"><span>${selectedPriceHTML(record,true)}</span></div>${packageChatLink(record)}
+    </div>`;
   const action = enquiryAction(record, kind, visaSlug), label = enquiryLabel(record, kind);
   return `<div class="detail-enquiry-actions">
       <button type="button" class="btn btn-gold" onclick="${action}">${label}</button>

@@ -39,6 +39,8 @@ try{
    const journey=await active.locator('.enquiry-journey').textContent();
    if(route.startsWith('/visas/')){
     assert.match(journey,/receive a reference.*choose WhatsApp or email and send the prepared message/);
+   }else if(route.startsWith('/holidays/')){
+    assert.match(journey,/Tap Send in WhatsApp.*form to save your request/);
    }else{
     assert(journey.includes('copy'),'Journey explains the existing manual handoff');
    }

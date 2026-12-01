@@ -265,7 +265,7 @@ try{
  await waitForProduct('/holidays/dubai/'+marina+'/');
  const marinaHotel=registry[marina].options[0];
  await page.locator('[data-product-option="'+marina+'"]').selectOption(marinaHotel.id);
- await page.locator('.mobile-enquiry-bar button').click();
+ await page.locator('.page.active .detail-enquiry-actions button').first().click();
  await enterText('#callbackName','Dubai Package Test');
  await enterText('#callbackPhone','+971501234567');
  const beforePackage=submissions.length;
@@ -313,7 +313,7 @@ try{
   const structured=JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())['@graph'];
   assert.match(structured.find(n=>n['@type']==='TouristTrip').description,/Hotel, meals, tickets and transfers are confirmed in your quote/);
   assert(!/Radisson Blu Hotel, Abu Dhabi Yas Island/.test(JSON.stringify(structured)));
-  await page.locator('.mobile-enquiry-bar button').click();
+  await page.locator('.page.active .detail-enquiry-actions button').first().click();
   assert.deepEqual(await page.locator('#holidayHotel option').allTextContents(),['Help me decide',registry[id].options[0].label]);
   assert.equal(await page.locator('#holidayTransfers option').first().textContent(),'Confirm in my quote');
   await page.locator('#contactModal .modal-close').click();
@@ -340,7 +340,7 @@ try{
   assert.match(visible,/What will my holiday quote confirm.*cancellation|cancellation.*What will my holiday quote confirm/is,path);
   assert(!visible.includes('100% of the booking amount'),path);
   if(expected.stale)assert(!expected.stale.test(visible)&&!expected.stale.test(JSON.stringify(trip)),path);
-  await page.locator('.mobile-enquiry-bar button').click();
+  await page.locator('.page.active .detail-enquiry-actions button').first().click();
   assert.deepEqual(await page.locator('#holidayHotel option').allTextContents(),['Help me decide',...registry[slug].options.map(o=>o.label)],path);
   assert.equal(await page.locator('#holidayTransfers option').first().textContent(),'Confirm in my quote');
   await page.locator('#contactModal .modal-close').click();
