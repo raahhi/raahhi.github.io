@@ -16,7 +16,7 @@ try{
  const submissions=await mockEnquiryDelivery(page,{handler:async payload=>fail?Response.json({error:'temporarily_unavailable'},{status:503}):intake(new Request('https://api.test/api/enquiries',{method:'POST',headers:{Origin:'https://raahhi.com','Content-Type':'application/json','CF-Connecting-IP':'192.0.2.100'},body:JSON.stringify(payload)}),{DB,TURNSTILE_SECRET:'test-only-secret'},async()=>Response.json({success:true,hostname:'raahhi.com',action:'enquiry'}))});
  const open=async path=>{await page.goto(base+path);await page.waitForFunction(()=>!document.querySelector('[data-currency-select]').disabled);};
  await open('/?utm_source=ig&utm_medium=paid_social&utm_campaign=dubai_holiday_launch_202611&utm_content=dubai_quote_v1&utm_id=123456789&utm_term=234567891&ad_id=345678912&fbclid=DO_NOT_STORE');
- await page.getByRole('button',{name:'Allow analytics & ads',exact:true}).click();
+ await page.getByRole('button',{name:'Allow',exact:true}).click();
  await open('/contact/');assert.equal(submissions.length,0,'Browsing does not transmit form fields');assert.equal(await page.evaluate(()=>window.fbq.queue.filter(a=>a[2]==='Lead').length),0,'Browsing never counts as a Meta lead');
  await page.locator('#contactPageForm button').click();assert.equal(submissions.length,0,'Invalid fields do not submit');
  for(const [id,value] of [['contactName','TEST integration <script>literal</script>'],['contactEmail','test@example.com'],['contactPhone','+919876543210'],['contactMessage','Please confirm my family travel dates.']])await page.locator('#'+id).fill(value);
