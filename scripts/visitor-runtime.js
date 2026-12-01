@@ -64,17 +64,69 @@
   function engagement(){if(!enabled)return;const now=performance.now();if(visibleSince!==null){visibleMs+=now-visibleSince;visibleSince=now;}const seconds=Math.min(1800,Math.round(visibleMs/1000));if(seconds||scroll){event('page_engagement',{seconds,scroll});}visibleMs=0;scroll=0;pageStarted=now;}
   function begin(){if(blocked())return;enabled=true;const campaign=window.raahhiCampaign?.get();session=read('sessionStorage',SESSION);if(!session||!/^[0-9a-f-]{36}$/.test(session.id)||!Number.isInteger(session.sequence)||!Number.isFinite(session.last)||!sources.has(session.source))session=null;if(campaign&&session)session.source=campaign.platform;ensureSession();current=path();pageStarted=performance.now();visibleSince=document.visibilityState==='visible'?pageStarted:null;event('page_view');flush();clearInterval(heartbeat);heartbeat=setInterval(()=>{engagement();flush();},30000);}
   function stop(){enabled=false;clearInterval(heartbeat);queue=[];session=null;visibleSince=null;visibleMs=0;scroll=0;try{sessionStorage.removeItem(SESSION);sessionStorage.removeItem('raahhi.campaign.v1');}catch{}}
-  const panel=document.createElement('section');panel.id='analyticsChoice';panel.setAttribute('aria-label','Optional website analytics');panel.style.cssText='background:#f5f2e9;color:#19364a;border-bottom:1px solid #d8caa4;padding:14px max(18px,calc((100vw - 1200px)/2));font:14px/1.6 system-ui;display:flex;gap:12px;align-items:center;flex-wrap:wrap';
-  const text=document.createElement('p');text.style.cssText='flex:1;min-width:220px;margin:0';text.textContent='Help us improve your travel experience? Optional analytics records your IP address, device/browser information including reported processor architecture, pages viewed, referral source, campaign labels and enquiry steps using a random session ID. Campaign labels can accompany a submitted enquiry. It never records what you type into forms. Advertising is optional and separate: Allow analytics & ads also enables Meta cookies and shares page URLs, browser/network information and saved-enquiry events with Meta for ad measurement and personalisation. We do not send enquiry field values to Meta. Change either choice in the footer.';
-  const ads=document.createElement('button');ads.textContent='Allow analytics & ads';
-  const allow=document.createElement('button'),decline=document.createElement('button'),privacy=document.createElement('a');allow.textContent='Allow analytics';decline.textContent='Decline optional tracking';for(const b of [allow,ads,decline]){b.type='button';b.className='btn btn-line btn-sm';b.style.cssText='font:inherit;padding:9px 13px;white-space:normal';}privacy.href='/privacy/';privacy.textContent='Privacy policy';panel.append(text,allow,ads,decline,privacy);
-  document.body.insertBefore(panel,document.getElementById('pagesRoot'));
+  const panel=document.createElement('section');
+  panel.id='analyticsChoice';
+  panel.setAttribute('aria-label','Privacy choices');
+  panel.innerHTML=`<p>Allow optional site analytics and personalised Meta ads?</p>
+    <div class="consent-actions"><button type="button" data-all>Allow</button><button type="button" data-none>Decline</button></div>
+    <a href="#consentPurposes" aria-expanded="false" aria-controls="consentPurposes">Privacy settings</a>
+    <fieldset id="consentPurposes" hidden><legend>Choose what to allow</legend>
+      <label><input type="checkbox" name="analytics"> Site analytics</label>
+      <label><input type="checkbox" name="ads"> Meta advertising</label>
+      <p>Analytics measures visits and enquiry steps. Meta can receive page views and saved-enquiry events. <a href="/privacy/">Privacy policy</a></p>
+      <button type="button" data-save>Save choices</button></fieldset>`;
+  document.body.append(panel);
+  const allow=panel.querySelector('[data-all]'),decline=panel.querySelector('[data-none]');
+  const settings=panel.querySelector('[aria-controls]'),purposes=panel.querySelector('fieldset');
+  const analytics=panel.querySelector('[name=analytics]'),ads=panel.querySelector('[name=ads]');
   const preferences=document.createElement('button');preferences.type='button';preferences.className='btn btn-line btn-sm';preferences.textContent='Analytics preferences';preferences.style.cssText='color:inherit;border:1px solid rgba(255,255,255,.3);margin:0;min-height:44px;padding:8px 12px';(document.querySelector('footer .bottom-bar')||document.querySelector('footer')||document.body).append(preferences);
-  function choice(value,advertising=false){try{window.raahhiMeta?.setConsent(advertising);}catch{}write('localStorage','raahhi.analytics.choice.v2',{value:'decline',at:Date.now()});write('localStorage',CHOICE,{value,at:Date.now()});panel.hidden=true;if(value==='allow')begin();else stop();}
-  allow.addEventListener('click',()=>choice('allow'));ads.addEventListener('click',()=>choice('allow',true));decline.addEventListener('click',()=>choice('decline'));preferences.addEventListener('click',()=>{panel.hidden=false;panel.scrollIntoView({block:'center'});(blocked()?decline:allow).focus();});
-  const saved=read('localStorage',CHOICE);panel.hidden=!!saved&&Date.now()-saved.at<180*86400000;
-  if(blocked()){panel.hidden=true;allow.disabled=true;ads.disabled=true;text.textContent='Your browser sends a privacy preference, so optional analytics is disabled. You can continue using every enquiry feature.';}
-  else if(saved?.value==='allow'&&Date.now()-saved.at<180*86400000)begin();
+  function stored(key){
+    const entry=read('localStorage',key);
+    return entry && ['allow','decline'].includes(entry.value) && Number.isFinite(entry.at) && entry.at<=Date.now() && Date.now()-entry.at<180*86400000 ? entry.value : null;
+  }
+  function showSettings(open){
+    settings.setAttribute('aria-expanded',String(open));
+    purposes.hidden=!open;
+    if(open){
+      analytics.checked=!blocked() && stored(CHOICE)==='allow';
+      ads.checked=!blocked() && stored('raahhi.ads.choice.v1')==='allow';
+      analytics.focus();
+    }
+  }
+  let fromFooter=false;
+  function choice(measure,advertise){
+    const value=measure&&!blocked()?'allow':'decline';
+    window.raahhiMeta?.setConsent(advertise);
+    write('localStorage','raahhi.analytics.choice.v2',{value:'decline',at:Date.now()});
+    write('localStorage',CHOICE,{value,at:Date.now()});
+    if(value==='decline')stop();
+    else if(!enabled)begin();
+    panel.hidden=true;
+    showSettings(false);
+    if(fromFooter)preferences.focus();
+    fromFooter=false;
+  }
+  allow.addEventListener('click',()=>choice(true,true));
+  decline.addEventListener('click',()=>choice(false,false));
+  settings.addEventListener('click',e=>{e.preventDefault();showSettings(purposes.hidden);});
+  panel.querySelector('[data-save]').addEventListener('click',()=>choice(analytics.checked,ads.checked));
+  preferences.addEventListener('click',()=>{fromFooter=true;panel.hidden=false;showSettings(true);if(blocked())decline.focus();});
+  panel.hidden=!!stored(CHOICE)||blocked();
+  if(blocked()){allow.disabled=true;analytics.disabled=true;ads.disabled=true;panel.querySelector('p').textContent='Your browser privacy preference keeps optional tracking off.';}
+  else if(stored(CHOICE)==='allow')begin();
+  function setClearance(){
+    const controls=document.querySelectorAll('.page.active .mobile-enquiry-bar,.fab-stack');
+    let clearance=0;
+    for(const control of controls){
+      const box=control.getBoundingClientRect();
+      if(box.height && innerWidth<=900)clearance=Math.max(clearance,innerHeight-box.top);
+    }
+    panel.style.setProperty('--consent-clearance',clearance+'px');
+  }
+  const sizeObserver=new ResizeObserver(setClearance);
+  document.querySelectorAll('.mobile-enquiry-bar,.fab-stack').forEach(el=>sizeObserver.observe(el));
+  window.addEventListener('resize',setClearance);
+  setClearance();
   const forms=new WeakSet();
   document.addEventListener('focusin',e=>{const form=e.target.closest?.('#callbackForm,#visaEnqForm,#contactPageForm');if(enabled&&form&&!forms.has(form)){forms.add(form);event('form_start');}});
   document.addEventListener('submit',e=>{if(!e.target.matches('#callbackForm,#visaEnqForm,#contactPageForm'))return;queueMicrotask(()=>{if(e.target.querySelector('.field-error:not([hidden])'))event('form_error');});},true);

@@ -32,6 +32,6 @@ jobs:
           RAAHHI_INDEXNOW_MANIFEST: ${{ runner.temp }}/indexnow-current.json
       - name: Run Pages release checks
         run: |
-          for check in site-ui search published-data pricing presentation options enquiry-delivery package-enquiry visitor-activity readiness dubai-pilot attraction city-hubs pagination editorial; do
+          for check in site-ui search published-data pricing presentation options enquiry-delivery package-enquiry compact-consent visitor-activity readiness dubai-pilot attraction city-hubs pagination editorial; do
             node ".github/check-${check}.mjs"
           done
