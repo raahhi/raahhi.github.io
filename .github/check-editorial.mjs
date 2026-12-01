@@ -34,6 +34,12 @@ for(const item of registry.pages){
  if(item.kind==='attraction')assert(has('attraction-products'),'Separate bookable choices '+item.path);
  if(['countryHub','destinationHub'].includes(item.kind))assert(has('planning-links')&&has('qa-item'),'Planning connections and scoped questions '+item.path);
 }
+const about=await readFile('dist/about/index.html','utf8');
+const officialList=about.match(/<ul[^>]*id="official-profiles"[^>]*>(.*?)<\/ul>/s)?.[1] ?? '';
+const aboutGraph=JSON.parse(about.match(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)[1])['@graph'];
+const orgProfiles=aboutGraph.find(n=>n['@type']==='Organization').sameAs;
+assert.deepEqual(orgProfiles,['https://www.instagram.com/raahhitours/','https://www.facebook.com/profile.php?id=61596057894212']);
+assert.deepEqual([...officialList.matchAll(/href="([^"]+)"/g)].map(x=>x[1]),orgProfiles,'Visible official profile links must match Organization structured data');
 assert.equal(counts.pages,287);assert.equal(counts.products,235);assert.equal(counts.articlesWithRecordedContentDates+counts.articlesWithoutRecordedContentDates,6);
 const server=createServer(async(req,res)=>{const path=new URL(req.url,'http://local').pathname;try{res.setHeader('Content-Type',path.endsWith('.js')?'text/javascript':path.endsWith('.css')?'text/css':'text/html');res.end(await readFile(path==='/preview.html'?'source/raahhi-tours52.html':'dist'+(path.endsWith('/')?path+'index.html':path)));}catch{res.statusCode=404;res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,browser=await chromium.launch();
