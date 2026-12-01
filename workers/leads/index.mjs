@@ -5,6 +5,7 @@ import html from './dashboard.html';
 import script from './dashboard.js';
 import visitorScript from './visitors.js';
 import {faviconSvg} from './favicon.mjs';
+import {followUpOverview,logWhatsApp,readOutcomes} from './package-chat.mjs';
 const HOME = 'https://leads.raahhi.com';
 const STATUSES = ['new','contacted','follow_up','booked','closed'];
 export function csvCell(value) {
@@ -27,6 +28,8 @@ export async function handle(request, env, fetcher = fetch) {
   if (url.pathname === '/visitors.js' && request.method === 'GET') return new Response(visitorScript,{headers:{...security,'Content-Type':'application/javascript; charset=utf-8'}});
   if (url.pathname === '/api/me' && request.method === 'GET') return json({email:user.email});
   try {
+    if (url.pathname === '/api/whatsapp-intake' && request.method === 'POST') return await logWhatsApp(request,env,user,json);
+    if (url.pathname === '/api/follow-up' && request.method === 'GET') return json(await followUpOverview(env));
     if(request.method==='GET' && /^\/api\/(visitors(?:\/|$)|visitor-stats$)/.test(url.pathname)) return await report(url,env);
     if (url.pathname === '/api/leads' && request.method === 'GET') {
       const status = url.searchParams.get('status') || '', q = (url.searchParams.get('q') || '').trim().slice(0,120);
@@ -55,7 +58,18 @@ export async function handle(request, env, fetcher = fetch) {
     if (match && request.method === 'POST') {
       let data; try { data=await readJSON(request,14000); text(data.notes,10000); } catch { return json({error:'invalid_update'},400); }
       if (!STATUSES.includes(data.status) || !Number.isSafeInteger(data.version) || data.version < 1) return json({error:'invalid_update'},400);
-      const result = await env.DB.prepare('UPDATE enquiries SET status=?,notes=?,updated_at=?,updated_by=?,version=version+1 WHERE id=? AND version=?').bind(data.status,data.notes.trim(),new Date().toISOString(),user.email,match[1],data.version).run();
+      let outcomes;
+      try { if (data.outcomes !== undefined) outcomes = readOutcomes(data.outcomes); }
+      catch { return json({error:'invalid_outcomes'},400); }
+      const now = new Date().toISOString();
+      const assignments = outcomes ? `, qualification=?, follow_up_at=?, booking_reference=?,
+        first_replied_at=CASE WHEN ? THEN COALESCE(first_replied_at,?) ELSE first_replied_at END,
+        quoted_at=CASE WHEN ? THEN COALESCE(quoted_at,?) ELSE quoted_at END` : '';
+      const values = outcomes ? [outcomes.qualification,outcomes.followUp,outcomes.bookingReference,
+        Number(outcomes.replied),now,Number(outcomes.quoted),now] : [];
+      const result = await env.DB.prepare(`UPDATE enquiries SET status=?,notes=?,updated_at=?,updated_by=?,version=version+1,
+        booked_at=CASE WHEN ?='booked' THEN COALESCE(booked_at,?) ELSE booked_at END${assignments}
+        WHERE id=? AND version=?`).bind(data.status,data.notes.trim(),now,user.email,data.status,now,...values,match[1],data.version).run();
       return result.meta.changes ? json({saved:true,version:data.version+1}) : json({error:'changed_elsewhere'},409);
     }
     if (url.pathname === '/api/export' && request.method === 'GET') {

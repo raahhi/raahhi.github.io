@@ -14,7 +14,7 @@ class DB {
   async batch(statements){this.db.exec('BEGIN');try{const result=[];for(const s of statements)result.push(await s.run());this.db.exec('COMMIT');return result;}catch(e){this.db.exec('ROLLBACK');throw e;}}
 }
 let schema;
-before(async()=>{schema=await readFile(new URL('migrations/0001_enquiries.sql',root),'utf8')+await readFile(new URL('migrations/0002_visitor_activity.sql',root),'utf8')+await readFile(new URL('migrations/0003_visitor_network_details.sql',root),'utf8')+await readFile(new URL('migrations/0004_visitor_device_inference.sql',root),'utf8');const dir=await mkdtemp(join(tmpdir(),'raahhi-workers-'));try{await build({entryPoints:[new URL('leads/index.mjs',root).pathname],outfile:join(dir,'leads.mjs'),bundle:true,format:'esm',platform:'neutral',loader:{'.html':'text','.js':'text'}});({handle:leads,csvCell}=await import('file://'+join(dir,'leads.mjs')));}finally{await rm(dir,{recursive:true,force:true});}keys=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);jwk={...await crypto.subtle.exportKey('jwk',keys.publicKey),kid:'test-key'};});
+before(async()=>{schema=await readFile(new URL('migrations/0001_enquiries.sql',root),'utf8')+await readFile(new URL('migrations/0002_visitor_activity.sql',root),'utf8')+await readFile(new URL('migrations/0003_visitor_network_details.sql',root),'utf8')+await readFile(new URL('migrations/0004_visitor_device_inference.sql',root),'utf8')+await readFile(new URL('migrations/0005_package_whatsapp.sql',root),'utf8');const dir=await mkdtemp(join(tmpdir(),'raahhi-workers-'));try{await build({entryPoints:[new URL('leads/index.mjs',root).pathname],outfile:join(dir,'leads.mjs'),bundle:true,format:'esm',platform:'neutral',loader:{'.html':'text','.js':'text'}});({handle:leads,csvCell}=await import('file://'+join(dir,'leads.mjs')));}finally{await rm(dir,{recursive:true,force:true});}keys=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);jwk={...await crypto.subtle.exportKey('jwk',keys.publicKey),kid:'test-key'};});
 function env(){return {DB:new DB(schema),TURNSTILE_SECRET:'test-only-secret-not-a-production-credential'};}
 const proof=async()=>new Response(JSON.stringify({success:true,hostname:'raahhi.com',action:'enquiry'}));
 function body(overrides={}){return {requestId:crypto.randomUUID(),kind:'contact',name:'Test Customer',phone:'+91 9876543210',email:'test@example.com',product:'Desert Safari',page:'https://raahhi.com/contact/',details:[['Message','A family travel enquiry.']],turnstileToken:'test-only-token',...overrides};}
@@ -57,4 +57,53 @@ test('versioned enquiry validates category and exposes it under the saved refere
   const detail=await (await leads(await dashboard('/api/leads/'+row.id,await jwt()),e,certs)).json();
   assert.equal(detail.reference,reference);
   assert.deepEqual(detail.details[0],['Enquiry type','Packages']);
+});
+
+test('package WhatsApp click only creates temporary context, then staff logs real messages and outcomes',async()=>{
+  const e=env(), token=await jwt();
+  const path='/whatsapp/package/dubai-grand-stopover';
+  const request=new Request('https://api.test'+path,{method:'POST',headers:{Origin:'https://raahhi.com','Content-Type':'application/x-www-form-urlencoded'},body:'platform=Facebook&campaign=dubai_holiday_launch'});
+  Object.defineProperty(request,'cf',{value:{country:'IN'}});
+  const redirect=await intake(request,e);
+  assert.equal(redirect.status,302);
+  const destination=new URL(redirect.headers.get('Location'));
+  assert.equal(destination.pathname,'/912066838876');
+  assert.match(destination.searchParams.get('text'),/Dubai Grand Stopover Experience/);
+  const reference=destination.searchParams.get('text').match(/WA-[A-F0-9]{14}/)[0];
+  assert(!destination.href.includes('dubai_holiday_launch'));
+  assert.equal(e.DB.db.prepare('SELECT count(*) AS n FROM enquiries').get().n,0);
+  const intl=await intake(new Request('https://api.test'+path+'?platform=Facebook&campaign=dubai_holiday_launch'),e);
+  assert.equal(new URL(intl.headers.get('Location')).pathname,'/97142087474');
+  assert.equal(e.DB.db.prepare("SELECT count(*) AS n FROM package_whatsapp_refs WHERE source='Unknown'").get().n,1);
+  assert.equal((await intake(new Request('https://api.test/whatsapp/package/missing'),e)).status,404);
+  const entry={requestId:crypto.randomUUID(),reference,phone:'+919876543210',name:'Local test',source:'Unknown',route:''};
+  const send=async (url,data,headers={Origin:'https://leads.raahhi.com','X-RAAHHI-Request':'dashboard','Content-Type':'application/json'})=>leads(await dashboard(url,token,{method:'POST',headers,body:JSON.stringify(data)}),e,certs);
+  assert.equal((await send('/api/whatsapp-intake',entry,{'Content-Type':'application/json'})).status,403);
+  const first=await send('/api/whatsapp-intake',entry);
+  assert.equal(first.status,201);
+  const {id}=await first.json();
+  assert.equal((await (await send('/api/whatsapp-intake',{...entry,requestId:crypto.randomUUID()})).json()).id,id);
+  assert.equal((await send('/api/whatsapp-intake',{...entry,phone:'+919876543211'})).status,409);
+  const record=e.DB.db.prepare('SELECT * FROM enquiries WHERE id=?').get(id);
+  assert.equal(record.page,'https://raahhi.com/holidays/dubai/dubai-grand-stopover/');
+  assert.equal(record.lead_source,'Meta Ads · Facebook');
+  assert.equal(record.whatsapp_route,'India');
+  const when=new Date(Date.now()+3600000).toISOString();
+  assert.equal((await send('/api/leads/'+id,{version:1,status:'follow_up',notes:'',outcomes:{qualification:'qualified',replied:true,quoted:true,followUp:when,bookingReference:''}})).status,200);
+  let summary=await (await leads(await dashboard('/api/follow-up',token),e,certs)).json();
+  assert.equal(summary.queue[0].follow_up_at,when);
+  assert.equal(summary.groups[0].manual,1);
+  assert.equal(summary.groups[0].website,0);
+  assert.equal(summary.groups[0].quoted,1);
+  assert.equal(summary.groups[0].qualified,1);
+  const saved=await (await intake(post(body({phone:'+919876543210'})),e,proof)).json();
+  const attach=await send('/api/whatsapp-intake',{...entry,requestId:crypto.randomUUID(),reference:saved.reference});
+  assert.equal(attach.status,200);
+  assert.equal((await attach.json()).matched,true);
+  const manual=await send('/api/whatsapp-intake',{...entry,requestId:crypto.randomUUID(),reference:'',source:'Meta Ads'});
+  assert.equal(manual.status,201);
+  assert.equal(e.DB.db.prepare('SELECT count(*) n FROM enquiries').get().n,3);
+  summary=await (await leads(await dashboard('/api/follow-up',token),e,certs)).json();
+  assert.equal(summary.groups.reduce((n,row)=>n+row.website,0),1);
+  assert.equal(summary.groups.reduce((n,row)=>n+row.received,0),3);
 });

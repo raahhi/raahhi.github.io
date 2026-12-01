@@ -1,5 +1,7 @@
 import {json, readJSON, digest, text} from '../shared/http.mjs';
 import {collect} from '../analytics/index.mjs';
+import {whatsappRedirect,whatsappRoute} from '../shared/package-chat.mjs';
+import {openPackageChat} from './package-chat.mjs';
 const ORIGIN = 'https://raahhi.com';
 const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -36,13 +38,15 @@ export async function handle(request, env, fetcher = fetch) {
   if(url.pathname === '/whatsapp'){
     if(request.method !== 'GET' && request.method !== 'HEAD')
       return json({error:'method_not_allowed'},405,{'Allow':'GET, HEAD'});
-    const phone = request.cf?.country === 'IN' ? '912066838876' : '97142087474';
-    return new Response(null,{status:302,headers:{
-      'Location':'https://wa.me/'+phone,
-      'Cache-Control':'no-store',
-      'Referrer-Policy':'no-referrer',
-      'X-Robots-Tag':'noindex'
-    }});
+    return whatsappRedirect(whatsappRoute(request));
+  }
+  const packageChat = url.pathname.match(/^\/whatsapp\/package\/([a-z0-9-]+)$/);
+  if (packageChat) return openPackageChat(request,env,packageChat[1],ORIGIN);
+  if (url.pathname === '/whatsapp/package-ready' && request.method === 'GET') {
+    try {
+      await env.DB.prepare('SELECT reference FROM package_whatsapp_refs LIMIT 1').first();
+      return json({ready:true});
+    } catch { return json({ready:false},503); }
   }
   const cors = origin === ORIGIN ? {'Access-Control-Allow-Origin':ORIGIN,'Vary':'Origin'} : {};
   const reply = (data, status=200) => json(data,status,cors);
