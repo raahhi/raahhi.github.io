@@ -70,6 +70,15 @@ await mockEnquiryDelivery(p);
     assert.equal(await p.locator('.comparison-table').evaluate(el=>getComputedStyle(el).display),width===390?'block':'table');
     if(width===390)assert(await p.locator('.comparison-table tbody tr').evaluateAll(es=>es.every(el=>el.scrollWidth<=el.clientWidth+1)),'Comparison cards fit mobile width');
    }
+   if(route==='/' || route==='/about/' || route==='/holidays/'){
+    const chat=p.locator('.header-actions a[href="/contact/"] + a.header-whatsapp');
+    assert.equal(await chat.getAttribute('href'),await p.locator('.fab-stack .fab-whatsapp').getAttribute('href'));
+    assert.equal(await chat.getAttribute('aria-label'),'Chat on WhatsApp');
+    assert.equal(await chat.getAttribute('target'),'_blank');
+    const bounds=await chat.boundingBox();
+    assert(bounds && bounds.width>=44 && bounds.height>=44 && bounds.x+bounds.width<=width);
+    await chat.click({trial:true});
+   }
    if(route==='/'){
     assert.equal(await p.locator('footer a[href="/holidays/ras-al-khaimah/"]').count(),1);
     assert(!(await p.locator('footer').innerText()).includes('Newsletter'));

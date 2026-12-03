@@ -526,6 +526,8 @@
   /* Floating WhatsApp shortcut */
   .fab-stack{ position:fixed; left:calc(22px + env(safe-area-inset-left,0px)); bottom:calc(22px + env(safe-area-inset-bottom,0px)); z-index:300; }
   .fab-whatsapp{ width:56px; height:56px; border-radius:50%; display:grid; place-items:center; background:#12804b; color:#fff; box-shadow:var(--shadow-3); }
+  .header-whatsapp{ width:44px; height:44px; flex:none; box-shadow:none; }
+  @media(max-width:340px){ .wrap.header-inner{ padding-inline:8px; } }
   .fab-whatsapp:hover{ background:#0d693d; }
 
   /* Simple modal */
@@ -1185,6 +1187,9 @@
       <label class="currency-control"><span class="sr-only">Display currency</span><select data-currency-select aria-label="Display currency" onchange="setDisplayCurrency(this.value)" disabled><option value="USD">USD — US dollar</option></select></label>
       <button type="button" class="search-trigger" aria-label="Search visas, activities and holidays" aria-haspopup="dialog" onclick="openSearch()" onkeydown="searchTriggerKey(event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="st-long">Search visas, activities &amp; holidays</span><span class="st-short">Search</span><kbd aria-hidden="true">/</kbd></button>
       <a href="/contact/" class="btn btn-navy btn-sm">Contact Us</a>
+      <a class="fab-whatsapp header-whatsapp" href="https://raahhi-enquiries.asif-772.workers.dev/whatsapp" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+        <svg aria-hidden="true" focusable="false" width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path id="whatsapp-glyph" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.174.199-.347.223-.644.075-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.372-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.58-.487-.501-.67-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479s1.065 2.876 1.213 3.074c.149.199 2.095 3.2 5.076 4.487.709.306 1.262.489 1.693.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.29.174-1.414-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.002-5.45 4.437-9.884 9.888-9.884a9.82 9.82 0 0 1 6.988 2.898 9.83 9.83 0 0 1 2.893 6.993c-.002 5.45-4.437 9.885-9.885 9.885m8.413-18.297A11.82 11.82 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.587 5.945L.057 24l6.305-1.654a11.88 11.88 0 0 0 5.683 1.447h.005c6.554 0 11.89-5.335 11.893-11.893.001-3.176-1.236-6.163-3.48-8.409Z"/></svg>
+      </a>
       <button type="button" id="mobileNavToggle" class="icon-btn burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav" onclick="toggleMobileNav(true)">☰</button>
     </div>
   </div>
@@ -1769,7 +1774,7 @@
 <div class="fab-stack">
   <a class="fab-whatsapp" href="https://raahhi-enquiries.asif-772.workers.dev/whatsapp" target="_blank" rel="noopener noreferrer" aria-label="Chat with Raahhi Tours on WhatsApp" title="Chat on WhatsApp">
     <svg aria-hidden="true" focusable="false" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.174.199-.347.223-.644.075-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.372-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.58-.487-.501-.67-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479s1.065 2.876 1.213 3.074c.149.199 2.095 3.2 5.076 4.487.709.306 1.262.489 1.693.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.29.174-1.414-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.002-5.45 4.437-9.884 9.888-9.884a9.82 9.82 0 0 1 6.988 2.898 9.83 9.83 0 0 1 2.893 6.993c-.002 5.45-4.437 9.885-9.885 9.885m8.413-18.297A11.82 11.82 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.587 5.945L.057 24l6.305-1.654a11.88 11.88 0 0 0 5.683 1.447h.005c6.554 0 11.89-5.335 11.893-11.893.001-3.176-1.236-6.163-3.48-8.409Z"/>
+      <use href="#whatsapp-glyph"/>
     </svg>
   </a>
 </div>
