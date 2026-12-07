@@ -25,7 +25,8 @@ export async function openPackageChat(request, env, packageId, origin) {
         body += decoder.decode(value,{stream:true});
       }
       const labels = new URLSearchParams(body+decoder.decode());
-      source = campaignSource(labels.get('platform'),labels.get('campaign'));
+      const label = key => labels.getAll(key).length === 1 ? labels.get(key) : null;
+      source = campaignSource(label('platform'),label('campaign'),label('medium'),pkg.page);
     } catch { return json({error:'invalid_campaign'},400); }
   }
   const route = whatsappRoute(request);

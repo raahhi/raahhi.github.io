@@ -107,3 +107,52 @@ test('package WhatsApp click only creates temporary context, then staff logs rea
   assert.equal(summary.groups.reduce((n,row)=>n+row.website,0),1);
   assert.equal(summary.groups.reduce((n,row)=>n+row.received,0),3);
 });
+
+test('Mumbai Google CPC survives direct or saved receipt only on its package and exact labels',async()=>{
+  const e=env(),token=await jwt(),slug='dubai-city-safari-value';
+  const page='https://raahhi.com/holidays/dubai/'+slug+'/',campaign='mumbai_city_safari_feb2027';
+  const label='Google Ads · Mumbai City & Safari',params=new URLSearchParams({platform:'Google',medium:'cpc',campaign});
+  async function open(id,body,country){
+    const request=new Request('https://api.test/whatsapp/package/'+id,{method:'POST',headers:{Origin:'https://raahhi.com','Content-Type':'application/x-www-form-urlencoded'},body});
+    Object.defineProperty(request,'cf',{value:{country}});
+    const response=await intake(request,e);assert.equal(response.status,302);
+    const link=new URL(response.headers.get('Location'));
+    assert.equal(link.pathname,country==='IN'?'/912066838876':'/97142087474');
+    const ref=link.searchParams.get('text').match(/WA-[0-9A-F]{14}/)[0];
+    assert(!link.href.includes(campaign));assert.deepEqual([...link.searchParams.keys()],['text']);
+    return e.DB.db.prepare('SELECT reference,source FROM package_whatsapp_refs WHERE reference=?').get(ref);
+  }
+  for(const [id,form] of [[slug,'platform=Google&campaign='+campaign],[slug,params+'&medium=social'],
+    [slug,params+'&campaign=other'],[slug,params.toString().replace('=cpc','=organic')],
+    [slug,params.toString().replace(campaign,'other')],['dubai-grand-stopover',params]]){
+    assert.equal((await open(id,form,'AE')).source,'Unknown');
+  }
+  const direct=await open(slug,params,'IN');assert.equal(direct.source,label);
+  assert.equal(e.DB.db.prepare('SELECT COUNT(*) n FROM enquiries').get().n,0);
+  const phone='+910000000000';
+  async function receive(reference,number=phone){
+    const entry={requestId:crypto.randomUUID(),reference,phone:number,source:'Unknown'};
+    return leads(await dashboard('/api/whatsapp-intake',token,{method:'POST',headers:{Origin:'https://leads.raahhi.com','X-RAAHHI-Request':'dashboard','Content-Type':'application/json'},body:JSON.stringify(entry)}),e,certs);
+  }
+  const first=await receive(direct.reference);assert.equal(first.status,201);
+  const {id}=await first.json();assert.equal((await (await receive(direct.reference)).json()).id,id);
+  assert.equal((await receive(direct.reference,'+12025550124')).status,409);
+  const manual=await (await leads(await dashboard('/api/leads/'+id,token),e,certs)).json();
+  assert.equal(manual.lead_source,label);
+  const details=[['Campaign platform','Google'],['Campaign medium','cpc'],['Campaign campaign',campaign]];
+  const save=body({kind:'holiday',phone,page,details});
+  const saved=await intake(post(save),e,proof);assert.equal(saved.status,201);
+  const {reference}=await saved.json();assert.equal((await (await intake(post(save),e,proof)).json()).reference,reference);
+  const groups=async()=>(await (await leads(await dashboard('/api/follow-up',token),e,certs)).json()).groups;
+  const before=(await groups()).find(g=>g.source===label);
+  assert.deepEqual([before.manual,before.website,before.received],[1,1,1]);
+  assert.equal((await (await receive(reference)).json()).matched,true);
+  assert.equal((await receive(reference,'+12025550124')).status,409);
+  await receive(reference);
+  const after=(await groups()).find(g=>g.source===label);
+  assert.deepEqual([after.manual,after.website,after.received],[1,1,2]);
+  for(const invalid of [{page:'https://raahhi.com/contact/'},{details:details.filter(([k])=>k!=='Campaign medium')}]){
+    assert.equal((await intake(post(body({kind:'holiday',phone,page,details,...invalid})),e,proof)).status,201);
+  }
+  assert.equal((await groups()).find(g=>g.source===label).website,1);
+});

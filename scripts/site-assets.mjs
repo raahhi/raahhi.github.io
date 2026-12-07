@@ -94,7 +94,7 @@ export async function compileSiteAssets(source, appScript, catalogue) {
     'const PACKAGE_ACCOMMODATION_OVERRIDES = ' + JSON.stringify(publicCatalogueData(JSON.parse(accommodation[1]))) + ';');
   const enquiryPayload = '  const payload={enquiryVersion:2,category:rows[0][1],kind,...identity,product:product||"",page:page.href,details};';
   if (!runtime.includes(enquiryPayload)) throw new Error('Enquiry attribution integration point changed');
-  runtime = runtime.replace(enquiryPayload, '  details.push(...(window.raahhiCampaign?.details()||[]));\n' + enquiryPayload);
+  runtime = runtime.replace(enquiryPayload, '  details.push(...(window.raahhiCampaign?.details(kind,page.href)||[]));\n' + enquiryPayload);
   runtime += '\n' + await readFile(new URL('./campaign-attribution.js',import.meta.url),'utf8');
   runtime += '\n' + await readFile(new URL('./meta-pixel.js',import.meta.url),'utf8');
   runtime += '\n' + await readFile(new URL('./visitor-runtime.js',import.meta.url),'utf8');

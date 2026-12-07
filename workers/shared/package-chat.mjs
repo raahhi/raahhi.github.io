@@ -23,7 +23,9 @@ export function whatsappRedirect(route, message = '') {
 }
 
 // Accept only coarse labels already recognized by the consent-gated website attribution.
-export function campaignSource(platform, campaign) {
+export function campaignSource(platform, campaign, medium, page) {
+  if (platform === 'Google' && medium === 'cpc' && campaign === 'mumbai_city_safari_feb2027' &&
+      page && page === packages.get('dubai-city-safari-value')?.page) return 'Google Ads · Mumbai City & Safari';
   return ['Facebook','Instagram'].includes(platform) && /^dubai_holiday_launch(?:_\d{6})?$/.test(campaign ?? '')
     ? 'Meta Ads · '+platform : 'Unknown';
 }

@@ -8126,7 +8126,7 @@ document.addEventListener("click",event=>{
   const form=document.createElement("form");
   form.method="post";
   form.action=link.href;
-  for(const key of ["platform","campaign"]){
+  for(const key of (campaign.platform==="Google" ? ["platform","medium","campaign"] : ["platform","campaign"])){
     const input=document.createElement("input");
     input.type="hidden";
     input.name=key;

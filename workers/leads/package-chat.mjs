@@ -69,6 +69,7 @@ export async function followUpOverview(env) {
     db.prepare(`SELECT e.page,e.intake,e.status,e.lead_source,e.qualification,e.whatsapp_received_at,
       e.first_replied_at,e.quoted_at,
       (SELECT json_extract(value,'$[1]') FROM json_each(e.details) WHERE json_extract(value,'$[0]')='Campaign platform' LIMIT 1) AS platform,
+      (SELECT json_extract(value,'$[1]') FROM json_each(e.details) WHERE json_extract(value,'$[0]')='Campaign medium' LIMIT 1) AS medium,
       (SELECT json_extract(value,'$[1]') FROM json_each(e.details) WHERE json_extract(value,'$[0]')='Campaign campaign' LIMIT 1) AS campaign
       FROM enquiries e WHERE e.created_at>=?`).bind(cutoff).all(),
     db.prepare(`SELECT page,COUNT(DISTINCT session_id) AS sessions FROM visitor_events
@@ -77,7 +78,7 @@ export async function followUpOverview(env) {
   ]);
   const groups = new Map();
   for (const row of cohort.results) {
-    const source = row.lead_source === 'Unknown' ? campaignSource(row.platform,row.campaign) : row.lead_source;
+    const source = row.lead_source === 'Unknown' ? campaignSource(row.platform,row.campaign,row.medium,row.page) : row.lead_source;
     const key = JSON.stringify([row.page,source]);
     const group = groups.get(key) || {page:row.page,source,website:0,manual:0,received:0,replied:0,qualified:0,quoted:0,booked:0};
     if (row.intake === 'website') group.website++;
