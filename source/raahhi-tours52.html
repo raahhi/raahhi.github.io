@@ -5643,8 +5643,8 @@ function hydrate(){
       actions.insertAdjacentHTML("beforeend", `<a class="contact-link" href="${path}">View general package options</a>`);
     } else {
       actions.insertAdjacentHTML("beforebegin", `<aside class="detail-section mumbai-offer-link" aria-label="Mumbai departure">
-        <strong>Mumbai · 27 February–3 March 2027</strong>
-        <p>${mumbaiPerPersonHTML()} for two eligible Indian passport holders sharing. Flights excluded. ${MUMBAI_HOTEL_FEE}</p>
+        <strong>Mumbai departure · Flexible travel dates</strong>
+        <p>${mumbaiPerPersonHTML()} based on two eligible Indian passport holders sharing one room. UAE tourist visa application included. Flights excluded. ${MUMBAI_HOTEL_FEE}</p>
         <a class="contact-link" href="${path}?offer=mumbai">View Mumbai offer and enquire</a>
       </aside>`);
     }
@@ -5798,7 +5798,7 @@ function optionPaxLabel(option){
   return [`${pax.adult} ${pax.adult===1?'adult':'adults'}`,pax.child ? `${pax.child} ${pax.child===1?'child':'children'}` : ''].filter(Boolean).join(' + ');
 }
 function selectedPriceContent(record, compact = false){
-  if(isDubaiCityPilot(record)) return compact ? mumbaiPerPersonHTML() : mumbaiPricingBasisHTML() + " " + MUMBAI_PILOT_DATES;
+  if(isDubaiCityPilot(record)) return compact ? mumbaiPerPersonHTML() : mumbaiPricingBasisHTML() + " " + MUMBAI_DATE_AND_CHARGE_NOTE;
   const price = selectedProductPrice(record), option = selectedProductOption(record);
   const review = record.country && VISA_SCOPED_REVIEWS[slugify(record.country)];
   let html = priceHTML(price);
@@ -5934,7 +5934,7 @@ function renderHolidayEnquiryFields(context){
   const travellers=Number(context.details.find(([key])=>key==='Travellers')?.[1])||2;
   const hotels=optionConfiguration(record)?.options || [];
   host.hidden=false;
-  host.innerHTML=`<fieldset class="holiday-enquiry-preferences"><legend>Your holiday preferences</legend><p class="form-note">${isDubaiCityPilot(record) ? mumbaiPricingBasisHTML()+" "+MUMBAI_PILOT_DATES+" A different room, hotel category or group needs a separate quote. "+DUBAI_CITY_PILOT_TERMS : "These preferences help us prepare your quote. Hotel availability and any changes to the starting price are confirmed with you."}</p>
+  host.innerHTML=`<fieldset class="holiday-enquiry-preferences"><legend>Your holiday preferences</legend><p class="form-note">${isDubaiCityPilot(record) ? mumbaiPricingBasisHTML()+" "+MUMBAI_DATE_AND_CHARGE_NOTE+" A different room, hotel category or group needs a separate quote. "+DUBAI_CITY_PILOT_TERMS : "These preferences help us prepare your quote. Hotel availability and any changes to the starting price are confirmed with you."}</p>
     <div class="enquiry-field-grid">${enquiryField('holidayArrival','Arrival date (optional)','date','',`min="${todayISO()}" onchange="holidayDateChanged()"`)}${enquiryField('holidayDeparture','Departure date (optional)','date','',`min="${todayISO()}" onchange="holidayDateChanged()"`)}</div>
     <label class="enquiry-check"><input type="checkbox" id="holidayFlexible" checked> Dates flexible / not decided</label>
     <div class="enquiry-field-grid">${enquiryField('holidayAdults','Adults','number',travellers,'min="1" max="99" required onchange="updateHolidayChildren()"')}${enquiryField('holidayChildren','Children under 18','number',0,'min="0" max="20" onchange="updateHolidayChildren()"')}</div><div id="holidayChildAges" class="enquiry-field-grid"></div>
@@ -6066,7 +6066,7 @@ function initCurrencies(){
 const MUMBAI_PILOT_INR = 36900;
 const pilotRupees = amount => new Intl.NumberFormat("en-IN", {style:"currency", currency:"INR", maximumFractionDigits:0}).format(amount);
 const DUBAI_CITY_PILOT_PRICE = pilotRupees(MUMBAI_PILOT_INR) + " per person before taxes";
-const MUMBAI_PILOT_BASIS = pilotRupees(2 * MUMBAI_PILOT_INR) + " for two adults sharing one twin room before taxes.";
+const MUMBAI_PILOT_BASIS = pilotRupees(2 * MUMBAI_PILOT_INR) + " for two adults before taxes, based on double sharing (one room for two).";
 // Rates are units per USD. Round only for the final display, including for the two-adult total.
 function mumbaiEstimate(rupees){
   if(displayCurrency === "INR") return "";
@@ -6094,14 +6094,14 @@ function mumbaiTwinBasisHTML(){
 function mumbaiPricingBasisHTML(){
   return mumbaiPerPersonHTML() + " " + mumbaiTwinBasisHTML() + " Settlement currency is INR.";
 }
-const MUMBAI_HOTEL_FEE = "Pay the hotel AED 10 per room per night, AED 40 for this four-night stay.";
-const MUMBAI_PILOT_DATES = "27 February–3 March 2027. " + MUMBAI_HOTEL_FEE + " We confirm availability and the full amount in writing before you commit.";
-const MUMBAI_HOTEL_TERMS = "For this room rate, cancellation is free through 20 February 2027. From 21 February the full room charge applies. Other services have separate cancellation terms in your quote.";
+const MUMBAI_HOTEL_FEE = "A local hotel levy is payable at the hotel. The amount depends on the property. Your quote will show the levy and any separate hotel deposit.";
+const MUMBAI_DATE_AND_CHARGE_NOTE = "Tell us your preferred travel dates. We confirm availability, applicable charges and the total for your dates in writing before you commit. " + MUMBAI_HOTEL_FEE;
+const MUMBAI_HOTEL_TERMS = "Cancellation charges depend on the hotel, room rate and travel dates. Your quote will include the hotel policy and separate cancellation terms for the other services.";
 function mumbaiOfferOpen(){
   return Date.now() < Date.parse("2027-02-27T00:00:00+04:00");
 }
 const MUMBAI_VISA_REFUSAL = "The UAE authorities do not refund the visa application fee if the application is refused.";
-const DUBAI_CITY_PILOT_TERMS = "For two eligible Indian passport holders travelling from Mumbai: four nights at Zain International Hotel in a Standard Twin with breakfast, three shared tours, private DXB transfers and UAE tourist visa applications. Flights are excluded. UAE authorities decide visa issuance. " + MUMBAI_VISA_REFUSAL;
+const DUBAI_CITY_PILOT_TERMS = "For two eligible Indian passport holders travelling from Mumbai. Includes four nights with breakfast at Zain International Hotel or an equivalent hotel, three shared tours, private DXB transfers and a UAE tourist visa application for each adult. Flights are excluded. UAE authorities decide visa issuance. " + MUMBAI_VISA_REFUSAL;
 function isDubaiCityPilot(record){
   return record?.id === "dubai-city-safari-value" && routeString() === "holidays/dubai/dubai-city-safari-value"
     && mumbaiOfferOpen() && new URLSearchParams(location.search).get("offer") === "mumbai";
@@ -6116,20 +6116,20 @@ function dubaiCityPilotHandoff(reference){
 function packageEnquiryNote(record){
   if(!isDubaiCityPilot(record)) return "";
   return `<section aria-label="Mumbai package price" class="mumbai-price" style="flex:0 0 100%;box-sizing:border-box;padding:14px 16px;background:#f2ece0;border-left:3px solid #b18142;border-radius:4px;">
-    <div style="font-size:13px;font-weight:700;color:#41392c;">Mumbai · 27 February–3 March 2027</div>
+    <div style="font-size:13px;font-weight:700;color:#41392c;">Mumbai departure · Flexible travel dates</div>
     <div style="font-size:clamp(26px,4.8vw,38px);font-weight:750;line-height:1.22;color:#15253d;margin:4px 0;">${pilotRupees(MUMBAI_PILOT_INR)} <span style="font-size:15px;font-weight:600;">per person before taxes</span>${mumbaiEstimateHTML(MUMBAI_PILOT_INR)}</div>
-    <div style="font-size:14px;line-height:1.5;">${mumbaiTwinBasisHTML()} Settlement currency is INR. ${MUMBAI_PILOT_DATES}</div>
+    <div style="font-size:14px;line-height:1.5;">${mumbaiTwinBasisHTML()} Settlement currency is INR. ${MUMBAI_DATE_AND_CHARGE_NOTE}</div>
     <div style="font-size:14px;line-height:1.5;margin-top:6px;">${DUBAI_CITY_PILOT_TERMS}</div>
   </section>`;
 }
 function enquiryPriceRows(record){
-  if(isDubaiCityPilot(record)) return [["Pricing basis",DUBAI_CITY_PILOT_PRICE+". "+MUMBAI_PILOT_BASIS],["Price note",MUMBAI_PILOT_DATES+" "+DUBAI_CITY_PILOT_TERMS]];
+  if(isDubaiCityPilot(record)) return [["Pricing basis",DUBAI_CITY_PILOT_PRICE+". "+MUMBAI_PILOT_BASIS],["Price note",MUMBAI_DATE_AND_CHARGE_NOTE+" "+DUBAI_CITY_PILOT_TERMS]];
   const pr=selectedProductPrice(record);
   return [["Starting price",pr.text],["Pricing basis",pr.basis],["Price note","Starting or reference option only; final availability, inclusions and amount confirmed before payment."],...optionEnquiryRows(record)];
 }
 
 function priceInfo(x){
-  if(isDubaiCityPilot(x)) return {known:false, text:DUBAI_CITY_PILOT_PRICE, basis:MUMBAI_PILOT_BASIS+" "+MUMBAI_PILOT_DATES};
+  if(isDubaiCityPilot(x)) return {known:false, text:DUBAI_CITY_PILOT_PRICE, basis:MUMBAI_PILOT_BASIS+" "+MUMBAI_DATE_AND_CHARGE_NOTE};
   const p = x && x.price;
   if(p && typeof p === "object" && typeof p.amount === "number" && p.amount > 0 && /^[A-Z]{3}$/.test(p.currency || "")){
     const amount = p.amount.toLocaleString("en", {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -7975,7 +7975,7 @@ function renderPkgDetail(id, expectedDest){
     return;
   }
   if(isDubaiCityPilot(p)){
-    p = {...p, incl:["Four nights at Zain International Hotel, Standard Twin with breakfast", "Dubai Marina lower-deck dinner cruise, classical city tour and evening desert safari, with shared transfers", "Private return transfers between DXB (T1/T3) and the hotel", "UAE tourist visa application, subject to eligibility"],
+    p = {...p, incl:["Four nights with breakfast for two adults sharing one room at Zain International Hotel or an equivalent hotel", "Dubai Marina lower-deck dinner cruise, classical city tour and evening desert safari, with shared transfers", "Private return transfers between DXB (T1/T3) and the hotel", "UAE tourist visa application, subject to eligibility"],
       exclusions:["Flights", "Anything not mentioned under inclusions."],
       quoteChecks:["The confirmed travel dates, hotel, room, cancellation terms and quote validity.",
         "The final amount for both adults and any charges collected locally.",
@@ -7995,7 +7995,7 @@ function renderPkgDetail(id, expectedDest){
   const sections = [];
   if(p.highlights && p.highlights.length) sections.push(`<div class="detail-section"><h2>Highlights</h2><div class="incl-grid">${p.highlights.map(h=>`<div class="incl-item">${h}</div>`).join("")}</div></div>`);
   if(p.itinerary && p.itinerary.length) sections.push(`<div class="detail-section"><h2>Day-by-day itinerary</h2>${p.quoteChecks ? '<p class="body-copy">Use this itinerary to plan your trip. Your written quote confirms the services included for your dates.</p>' : ""}${p.itinerary.map(d=>`<div class="itin-item"><div class="itin-time">${d.day}</div><p>${d.text}</p></div>`).join("")}</div>`);
-  const accPanel = isDubaiCityPilot(p) ? '<div class="detail-section"><h2>Hotel stay</h2><p>Four nights at Zain International Hotel in Deira, in one Standard Twin with breakfast for two. Zain also lists a separate AED 300 deposit per stay. Your quote will confirm check-in arrangements.</p></div>' : accommodationPanelHTML(p);
+  const accPanel = isDubaiCityPilot(p) ? '<div class="detail-section"><h2>Hotel stay</h2><p>Four nights with breakfast for two adults sharing one room. We use Zain International Hotel or an equivalent hotel and confirm the property, room type and any deposit for your dates before booking.</p></div>' : accommodationPanelHTML(p);
   if(accPanel) sections.push(accPanel);
   if((p.incl && p.incl.length) || (p.exclusions && p.exclusions.length)) sections.push(`<div class="detail-section"><h2>${(p.exclusions && p.exclusions.length) ? ((p.incl && p.incl.length) ? "Inclusions &amp; exclusions" : "Exclusions") : "What's included"}</h2><div class="incl-grid">
       ${(p.incl||[]).map(i=>`<div class="incl-item">✓ ${i}</div>`).join("")}${(p.exclusions||[]).map(i=>`<div class="incl-item no">✗ ${i}</div>`).join("")}</div></div>`);
@@ -8145,7 +8145,7 @@ function detailEnquiryHTML(record, kind, visaSlug){
   const title = kind === "visa" ? `${record.country} visa assistance` : record.title;
   if(kind === "holiday") return `<div class="detail-enquiry-actions">${packageEnquiryNote(record)}${packageChatLink(record)}${packageFormButton(record)}</div>
     <div class="mobile-enquiry-bar" role="region" aria-label="Enquire about ${escapeHTML(title)}">
-      <div class="mobile-enquiry-summary"><span>${isDubaiCityPilot(record) ? `<strong>${pilotRupees(MUMBAI_PILOT_INR)} per person</strong>${mumbaiEstimateHTML(MUMBAI_PILOT_INR)}Before taxes · 2 sharing<br>27 Feb–3 Mar` : selectedPriceHTML(record,true)}</span></div>${packageChatLink(record)}
+      <div class="mobile-enquiry-summary"><span>${isDubaiCityPilot(record) ? `<strong>${pilotRupees(MUMBAI_PILOT_INR)} per person</strong>${mumbaiEstimateHTML(MUMBAI_PILOT_INR)}Before taxes · 2 sharing<br>Flexible dates` : selectedPriceHTML(record,true)}</span></div>${packageChatLink(record)}
     </div>`;
   const action = enquiryAction(record, kind, visaSlug), label = enquiryLabel(record, kind);
   return `<div class="detail-enquiry-actions">
@@ -8582,7 +8582,7 @@ function pageMeta(c){
       if(isDubaiCityPilot(p)) m.robots = "noindex,nofollow";
       const name = titleWithPlace(p.title, p.dest, p.id), durT = hasRealValue(p.dur) ? durText(p.dur).replace(/\b\w/g, ch => ch.toUpperCase()) : "";
       m.path = URLS.holiday(p); m.title = `${name}${durT ? `, ${durT}` : ""} | ${S}`;
-      m.description = isDubaiCityPilot(p) ? `Mumbai, 27 Feb–3 Mar 2027. ${DUBAI_CITY_PILOT_PRICE} for two eligible Indian passport holders sharing. Pay AED 40 per room at the hotel. Flights excluded.` : p.quoteChecks ? `${p.title}: a ${durAdj(p.dur)} ${d} holiday. Compare the planned itinerary and confirm hotel, meals, tickets and transfers in your quote.` : `${p.title}: a ${durAdj(p.dur)} ${d} holiday package with ${joinList(p.incl || [])}. Day-by-day itinerary; price on enquiry.`;
+      m.description = isDubaiCityPilot(p) ? `Mumbai, flexible dates: ${DUBAI_CITY_PILOT_PRICE}, double sharing. UAE visa application included. Flights excluded. Local hotel levy payable.` : p.quoteChecks ? `${p.title}: a ${durAdj(p.dur)} ${d} holiday. Compare the planned itinerary and confirm hotel, meals, tickets and transfers in your quote.` : `${p.title}: a ${durAdj(p.dur)} ${d} holiday package with ${joinList(p.incl || [])}. Day-by-day itinerary; price on enquiry.`;
       m.bc = [home, {name:"Holidays", path:URLS.holidays}, {name:d, path:URLS.holidayDest(p.dest)}, {name:p.title, path:m.path}];
       const extra = (p.itinerary || []).length ? {"itinerary":{"@type":"ItemList", "numberOfItems":p.itinerary.length, "itemListElement":p.itinerary.map((it, i) => ({"@type":"ListItem", "position":i + 1, "name":`${it.day}: ${it.text}`}))}} : {};
       if(offer) extra.offers = offer;
@@ -9526,7 +9526,7 @@ PACKAGES.forEach(p=>{
   }];
 });
 function packageAccommodation(p){
-  if(isDubaiCityPilot(p)) return {nights:4, name:"Zain International Hotel", location:"Deira", board:"Breakfast at the hotel, Marina dinner cruise and safari dinner"};
+  if(isDubaiCityPilot(p)) return {nights:4, name:"Zain International Hotel or an equivalent hotel", location:"Dubai", board:"Breakfast at the hotel, Marina dinner cruise and safari dinner"};
   const incl = p.incl || [];
   const hotelItem = incl.find(i => /hotel/i.test(i));
   if(!hotelItem) return null; // the package doesn't list a hotel: show nothing

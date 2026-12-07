@@ -69,14 +69,16 @@ try {
     const breakdown=/\b(?:GST(?:IN)?|TCS|tax collected at source|tourism dirham)\b|(?:2|5)\s*%|₹(?:738|1,476|37,638|75,276|79,039|77,490|1,549|3,690)(?![\d,])/i;
     const visibleDraft=await page.locator('.page.active').textContent();
     assert(!breakdown.test(visibleDraft));
+    assert(!/27 Feb|3 March 2027|AED (?:40|300)\b|21 February/.test(visibleDraft));
+    assert(visibleDraft.includes('Zain International Hotel or an equivalent hotel'));
     assert.equal(await page.locator('.mumbai-tax-example').count(),0);
     const hero=await page.locator('.detail-heading .mumbai-price').innerText();
-    assert(hero.includes('27 February–3 March 2027') && hero.includes('AED 40 for this four-night stay'));
+    assert(hero.includes('Flexible travel dates') && hero.includes('local hotel levy is payable at the hotel'));
     assert(!/proposed price|dates are open|awaiting confirmation|Mumbai draft/i.test(visibleDraft));
-    assert((await page.locator('#pkgDetailMain').innerText()).includes('AED 300 deposit per stay'));
-    assert((await page.locator('#pkgDetailMain').textContent()).includes('From 21 February the full room charge applies.'));
+    assert((await page.locator('#pkgDetailMain').innerText()).includes('any deposit for your dates before booking'));
+    assert((await page.locator('#pkgDetailMain').textContent()).includes('Cancellation charges depend on the hotel, room rate and travel dates.'));
     assert(hero.includes('₹36,900 per person before taxes'));
-    assert(hero.includes('₹73,800 for two adults sharing one twin room before taxes'));
+    assert(hero.includes('₹73,800 for two adults before taxes, based on double sharing'));
     const expectedChat='https://raahhi-enquiries.asif-772.workers.dev/whatsapp/package/'+pkg;
     const chats=await page.locator('.page.active a.package-whatsapp').evaluateAll(links=>links.map(link=>link.href));
     assert(chats.length>=3 && chats.every(href=>href===expectedChat));
@@ -108,7 +110,7 @@ try {
     await page.locator('#holidayHotel').selectOption('');
     assert((await page.locator('#holidayEnquiryFields').textContent()).includes('needs a separate quote'));
     const quote=await page.locator('#callbackContextDetails').innerText();
-    assert(!breakdown.test(quote) && ['₹36,900 per person before taxes','₹73,800 for two adults sharing one twin room before taxes'].every(item=>quote.includes(item)));
+    assert(!breakdown.test(quote) && ['₹36,900 per person before taxes','₹73,800 for two adults before taxes, based on double sharing'].every(item=>quote.includes(item)));
     for(const id of ['#callbackContextDetails','#holidayEnquiryFields']){
       assert.equal(await page.locator(id+' [data-mumbai-estimate]').count(),2);
     }
