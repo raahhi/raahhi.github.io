@@ -201,7 +201,7 @@ async function writeBrandAssets() {
 
 try {
   const home = await snapshot('/');
-  assets = await compileSiteAssets(source, appScript.js, home.runtimeCatalogue);
+  assets = await compileSiteAssets(source, appScript.js, home.runtimeCatalogue, publishedURLs.pages.map(page=>page.path));
   if (home.siteUrl !== EXPECTED_ORIGIN) {
     throw new Error('Production origin mismatch: expected ' + EXPECTED_ORIGIN + ', got ' + home.siteUrl);
   }

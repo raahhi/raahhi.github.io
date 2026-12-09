@@ -35,3 +35,6 @@ try{
  await page.locator('#callbackSubmit').click();await page.waitForFunction(()=>document.getElementById('callbackForm').dataset.saving==='true');await page.evaluate(()=>{document.getElementById('callbackForm').requestSubmit();closeModal('contactModal');});assert(await page.locator('#contactModal').isVisible(),'Pending save cannot be discarded');release();await page.locator('#callbackDone').waitFor({state:'visible'});assert.equal(submissions.length,count+1,'Double submit sends only one request');
  assert.deepEqual(errors,[]);console.log('PASS real client-to-Worker-to-SQLite flow: validation, failed-save recovery, idempotency, activity/visa context, confirmed references, WhatsApp handoff, escaping and duplicate prevention.');
 }finally{await browser.close();server.close();sqlite.close();}
+
+// Run the consented ad measurement checks through the normal Pages test gate.
+await import('./check-google-ads-enquiry.mjs');
