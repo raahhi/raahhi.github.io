@@ -1,7 +1,7 @@
 /* Optional first-party analytics. Never read or transmit enquiry field values. */
 (()=>{
   if(new URLSearchParams(location.search).has('__prerender'))return;
-  const API='https://raahhi-enquiries.asif-772.workers.dev/api/activity',CHOICE='raahhi.analytics.choice.v3',SESSION='raahhi.analytics.session.v3';
+  const API='https://raahhi-enquiries.asif-772.workers.dev/api/activity',CHOICE='raahhi.analytics.choice.v3',GOOGLE_CHOICE='raahhi.google.ads.choice.v1',SESSION='raahhi.analytics.session.v3';
   const blocked=()=>navigator.globalPrivacyControl===true||navigator.doNotTrack==='1';
   const read=(storage,key)=>{try{return JSON.parse(window[storage].getItem(key)||'null');}catch{return null;}};
   const write=(storage,key,value)=>{try{window[storage].setItem(key,JSON.stringify(value));return true;}catch{return false;}};
@@ -67,19 +67,20 @@
   const panel=document.createElement('section');
   panel.id='analyticsChoice';
   panel.setAttribute('aria-label','Privacy choices');
-  panel.innerHTML=`<p>Allow optional site analytics and personalised Meta ads?</p>
+  panel.innerHTML=`<p>Allow optional site analytics, personalised Meta ads and Google Ads enquiry measurement?</p>
     <div class="consent-actions"><button type="button" data-all>Allow</button><button type="button" data-none>Decline</button></div>
     <a href="#consentPurposes" aria-expanded="false" aria-controls="consentPurposes">Privacy settings</a>
     <fieldset id="consentPurposes" hidden><legend>Choose what to allow</legend>
       <label><input type="checkbox" name="analytics"> Site analytics</label>
       <label><input type="checkbox" name="ads"> Meta advertising</label>
-      <p>Analytics measures visits and enquiry steps. Meta can receive page views and saved-enquiry events. <a href="/privacy/">Privacy policy</a></p>
+      <label><input type="checkbox" name="googleAds"> Google Ads enquiry measurement</label>
+      <p>Analytics measures visits and enquiry steps. Meta can receive page views and saved-enquiry events. Google Ads measures saved enquiries, not page visits or WhatsApp taps. <a href="/privacy/">Privacy policy</a></p>
       <button type="button" data-save>Save choices</button></fieldset>`;
   document.body.append(panel);
   const allow=panel.querySelector('[data-all]'),decline=panel.querySelector('[data-none]');
   const settings=panel.querySelector('[aria-controls]'),purposes=panel.querySelector('fieldset');
-  const analytics=panel.querySelector('[name=analytics]'),ads=panel.querySelector('[name=ads]');
-  const preferences=document.createElement('button');preferences.type='button';preferences.className='btn btn-line btn-sm';preferences.textContent='Analytics preferences';preferences.style.cssText='color:inherit;border:1px solid rgba(255,255,255,.3);margin:0;min-height:44px;padding:8px 12px';(document.querySelector('footer .bottom-bar')||document.querySelector('footer')||document.body).append(preferences);
+  const analytics=panel.querySelector('[name=analytics]'),ads=panel.querySelector('[name=ads]'),googleAds=panel.querySelector('[name=googleAds]');
+  const preferences=document.createElement('button');preferences.type='button';preferences.className='btn btn-line btn-sm';preferences.textContent='Analytics preferences';preferences.style.cssText='color:inherit;border:1px solid rgba(255,255,255,.3);margin:0;min-height:44px;padding:8px 12px';const preferencesHome=document.querySelector('footer .bottom-bar')||document.querySelector('footer')||document.body;preferencesHome.append(preferences);
   function stored(key){
     const entry=read('localStorage',key);
     return entry && ['allow','decline'].includes(entry.value) && Number.isFinite(entry.at) && entry.at<=Date.now() && Date.now()-entry.at<180*86400000 ? entry.value : null;
@@ -90,13 +91,15 @@
     if(open){
       analytics.checked=!blocked() && stored(CHOICE)==='allow';
       ads.checked=!blocked() && stored('raahhi.ads.choice.v1')==='allow';
+      googleAds.checked=!blocked() && stored(GOOGLE_CHOICE)==='allow';
       analytics.focus();
     }
   }
   let fromFooter=false;
-  function choice(measure,advertise){
+  function choice(measure,advertise,googleMeasurement){
     const value=measure&&!blocked()?'allow':'decline';
     window.raahhiMeta?.setConsent(advertise);
+    window.raahhiGoogleAds?.setConsent(googleMeasurement);
     write('localStorage','raahhi.analytics.choice.v2',{value:'decline',at:Date.now()});
     write('localStorage',CHOICE,{value,at:Date.now()});
     if(value==='decline')stop();
@@ -106,13 +109,13 @@
     if(fromFooter)preferences.focus();
     fromFooter=false;
   }
-  allow.addEventListener('click',()=>choice(true,true));
-  decline.addEventListener('click',()=>choice(false,false));
+  allow.addEventListener('click',()=>choice(true,true,true));
+  decline.addEventListener('click',()=>choice(false,false,false));
   settings.addEventListener('click',e=>{e.preventDefault();showSettings(purposes.hidden);});
-  panel.querySelector('[data-save]').addEventListener('click',()=>choice(analytics.checked,ads.checked));
+  panel.querySelector('[data-save]').addEventListener('click',()=>choice(analytics.checked,ads.checked,googleAds.checked));
   preferences.addEventListener('click',()=>{fromFooter=true;panel.hidden=false;showSettings(true);if(blocked())decline.focus();});
   panel.hidden=!!stored(CHOICE)||blocked();
-  if(blocked()){allow.disabled=true;analytics.disabled=true;ads.disabled=true;panel.querySelector('p').textContent='Your browser privacy preference keeps optional tracking off.';}
+  if(blocked()){allow.disabled=true;analytics.disabled=true;ads.disabled=true;googleAds.disabled=true;panel.querySelector('p').textContent='Your browser privacy preference keeps optional tracking off.';}
   else if(stored(CHOICE)==='allow')begin();
   function setClearance(){
     const controls=document.querySelectorAll('.page.active .mobile-enquiry-bar,.fab-stack');
@@ -122,6 +125,12 @@
       if(box.height && innerWidth<=900)clearance=Math.max(clearance,innerHeight-box.top);
     }
     panel.style.setProperty('--consent-clearance',clearance+'px');
+    if(preferencesHome.matches('.bottom-bar')){
+      // Keep the privacy control reachable beneath the fixed mobile enquiry bar.
+      if(innerWidth<=900&&document.querySelector('.page.active .mobile-enquiry-bar')){
+        preferencesHome.style.paddingBottom=Math.max(84,clearance+16)+'px';
+      }else preferencesHome.style.removeProperty('padding-bottom');
+    }
   }
   const sizeObserver=new ResizeObserver(setClearance);
   document.querySelectorAll('.mobile-enquiry-bar,.fab-stack').forEach(el=>sizeObserver.observe(el));
@@ -143,7 +152,7 @@
     engagement();flush();
   },true);
   const originalOpen=openModal;openModal=function(id){if(id==='contactModal'||id==='visaEnquiryModal')event('enquiry_open');return originalOpen.apply(this,arguments);};
-  const originalSave=saveWebsiteEnquiry;saveWebsiteEnquiry=async function(){event('save_started');flush();try{const result=await originalSave.apply(this,arguments);event(result?'enquiry_saved':'save_failed');if(result){try{window.raahhiMeta?.lead(result);}catch{}}flush();return result;}catch(e){event('save_failed');throw e;}};
+  const originalSave=saveWebsiteEnquiry;saveWebsiteEnquiry=async function(){const googleGrant=window.raahhiGoogleAds?.currentGrant();event('save_started');flush();try{const result=await originalSave.apply(this,arguments);event(result?'enquiry_saved':'save_failed');if(result){try{window.raahhiMeta?.lead(result);}catch{}try{window.raahhiGoogleAds?.lead(result,googleGrant);}catch{}}flush();return result;}catch(e){event('save_failed');throw e;}};
   window.addEventListener('scroll',()=>{if(!enabled)return;const total=document.documentElement.scrollHeight-innerHeight;scroll=Math.max(scroll,total>0?Math.min(100,Math.round(scrollY/total*100)):100);},{passive:true});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){engagement();visibleSince=null;flush();}else if(enabled){visibleSince=performance.now();}});
   window.addEventListener('pagehide',()=>{engagement();visibleSince=null;flush();});
