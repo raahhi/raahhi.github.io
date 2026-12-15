@@ -3700,6 +3700,31 @@ PRODUCT_FACT_CHECKS["desert-safari-abu-dhabi"] = {
     "Approximate activity start time; total duration not confirmed"
   ]
 };
+// Reference itinerary 5962. Keep dated option records, commercial rates and policy data separate.
+Object.assign(PRODUCT_FACT_CHECKS["evening-desert-safari"], {
+  selectedFactsCheckedOn:"2026-12-15",
+  verifiedFields:["Reference itinerary, central Dubai pickup areas, quad biking and sandboarding exclusions"],
+  highlights:["4x4 dune drive and sunset photo stop", "Camel ride and barbecue dinner", "Shared or private hotel transfer, depending on your option"],
+  exclusions:["Quad biking and sandboarding cost extra", "Alcohol, professional photos and personal expenses"],
+  itinerary:[
+    {time:"Hotel pickup",text:"Confirm your address and pickup window for the transfer you choose."},
+    {time:"Dune drive",text:"Ride over the dunes in a 4x4 and stop for sunset photos."},
+    {time:"At the camp",text:"The itinerary lists a camel ride, barbecue dinner and live entertainment. Check the programme for your date."},
+    {time:"Return",text:"Ask for the expected return time before making later plans."}
+  ],
+  pickup:"Round-trip hotel transfer is listed for central Dubai, including Deira, Bur Dubai, Sheikh Zayed Road and Dubai Marina. Share your address so we can confirm coverage, any extra charge and pickup time.",
+  restrictions:[
+    "Dune bashing is not recommended during pregnancy or for guests with back problems.",
+    "Infants cannot join the dune drive. Children must be accompanied by an adult throughout.",
+    "Check the age, safety and participation rules for any optional activity before adding it."
+  ],
+  faqs:[
+    {q:"Can I have a vehicle just for my group?",a:"Choose a private transfer for your group. Ask us to confirm whether the dune drive is also private and which camp facilities are shared."},
+    {q:"Are quad biking and sandboarding included?",a:"No. Both cost extra. Ask about availability and participation rules for your date."},
+    {q:"Can children come?",a:"Children need an accompanying adult throughout. Infants cannot join dune bashing. Tell us each child’s age so we can check suitable arrangements."},
+    {q:"When will I be back at my hotel?",a:"Return times depend on your location and option. Ask for an estimated return window with your quote."}
+  ]
+});
 TOURS.forEach(t => { if(PRODUCT_FACT_CHECKS[t.id]) Object.assign(t, PRODUCT_FACT_CHECKS[t.id]); });
 // Scoped operator refresh: hours and entrance guidance checked 18 November 2026.
 // This does not relabel prices, policies or all historical product facts as newly checked.
@@ -5649,6 +5674,8 @@ function hydrate(){
       </aside>`);
     }
   }
+  // A delayed load can cross the offer deadline. The normal package then applies.
+  document.documentElement.removeAttribute("data-mumbai-pending");
   const parts = routeString().split("/");
   if(parts[0] === "activities" && parts.length === 2){ activeTourDest = parts[1]; activeTourCat = "All"; }
   if(parts[0] === "holidays" && parts.length === 2) activePkgDest = parts[1];
@@ -5781,6 +5808,10 @@ const productOptionSelections = new Map();
 const productBaseInclusions = new Map();
 function productKey(record){ return record.id || slugify(record.country); }
 function optionConfiguration(record){ if(isDubaiCityPilot(record)) return null; return record.optionConfig || PRODUCT_OPTION_CATALOGUE[productKey(record)] || null; }
+function activityOptionLabels(record){
+  const options = optionConfiguration(record)?.options;
+  return options?.length ? options.map(o=>o.label) : (record.options || []);
+}
 function selectedProductOption(record){
   const id = productOptionSelections.get(productKey(record));
   return optionConfiguration(record)?.options?.find(option => option.id === id) || null;
@@ -6097,8 +6128,9 @@ function mumbaiPricingBasisHTML(){
 const MUMBAI_HOTEL_FEE = "A local hotel levy is payable at the hotel. The amount depends on the property. Your quote will show the levy and any separate hotel deposit.";
 const MUMBAI_DATE_AND_CHARGE_NOTE = "Tell us your preferred travel dates. We confirm availability, applicable charges and the total for your dates in writing before you commit. " + MUMBAI_HOTEL_FEE;
 const MUMBAI_HOTEL_TERMS = "Cancellation charges depend on the hotel, room rate and travel dates. Your quote will include the hotel policy and separate cancellation terms for the other services.";
+const MUMBAI_OFFER_END = "2027-02-27T00:00:00+04:00";
 function mumbaiOfferOpen(){
-  return Date.now() < Date.parse("2027-02-27T00:00:00+04:00");
+  return Date.now() < Date.parse(MUMBAI_OFFER_END);
 }
 const MUMBAI_VISA_REFUSAL = "The UAE authorities do not refund the visa application fee if the application is refused.";
 const DUBAI_CITY_PILOT_TERMS = "For two eligible Indian passport holders travelling from Mumbai. Includes four nights with breakfast at Zain International Hotel or an equivalent hotel, three shared tours, private DXB transfers and a UAE tourist visa application for each adult. Flights are excluded. UAE authorities decide visa issuance. " + MUMBAI_VISA_REFUSAL;
@@ -6144,6 +6176,7 @@ function offerNode(x, url){
   const pr = priceInfo(x);
   if(!pr.raw || pr.raw.reference || x.bookingMode === "official-only") return null; // Reference prices are not bookable offers.
   const o = {"@type":"Offer", "price":pr.raw.amount, "priceCurrency":pr.raw.currency, "url":url, "seller":{"@id":ORG_ID()}};
+  if(x.id === "dubai-city-safari-value") o.description = "General package starting price per person. Dates, occupancy and inclusions confirmed in your written quote.";
   if(pr.raw.validFrom) o.validFrom = pr.raw.validFrom;
   return o;
 }
@@ -6837,6 +6870,7 @@ function renderDubaiPlanningHub(){
     <section class="detail-section"><h2>Make your days work together</h2><p class="body-copy">Choose one main experience for each part of the day before adding more. Compare the time at the attraction with the full outing, including travel, pickup and boarding. Keep space for meals, rest and any fixed admission time rather than treating every listed duration as door-to-door.</p>
       ${comparisonTable("Build a Dubai plan",["Your trip","Start here","What to settle"],[
         ["First visit",`<a href="${URLS.guide("dubai-first-visit-planning")}">Flexible four-day outline</a>`,"Use the outline as a starting point, then adapt it to your arrival, departure and preferred experiences."],
+        ["City and desert",`<a href="${URLS.activity(byId("evening-desert-safari"))}">Evening Desert Safari</a>`,`Already have a hotel? Check the pickup area for the safari. For a stay with sightseeing and a free day, compare the four-night ${citySafariLink()}.`],
         ["Travelling with children",`<a href="${URLS.guide("dubai-family-planning")}">Family activity planning</a>`,"Check each child's age or height conditions, transfer arrangements and time for breaks."],
         ["Choosing a skyline visit",`<a href="${URLS.comparison(comparisonBySlug("dubai-observation-decks"))}">Compare observation decks</a>`,"Select the venue and ticket level first; a different ticket can include a different experience."]
       ].map(row=>`<tr>${row.map((v,i)=>i?`<td>${v}</td>`:`<th scope="row">${v}</th>`).join("")}</tr>`))}
@@ -7136,6 +7170,24 @@ function holidayAccommodationNote(list){
     "Hotel examples and any stated alternatives are subject to availability. The final hotel and room type are confirmed in your quote before booking."
   ].join(" ");
 }
+function onDubaiPackagePilotPage(){
+  const route = routeString();
+  return route === "holidays/dubai" || route === "holidays/dubai/dubai-city-safari-value";
+}
+// Official FAQ checked 15 Dec 2026. Recheck on an opening announcement, before promising a visit.
+function museumOpeningNote(){
+  return 'Main exhibitions are closed. Reopening is expected in the first quarter of 2027, with no exact date confirmed. Check the <a class="contact-link" href="https://museumofthefuture.ae/en/get-help">official museum FAQ</a> before planning a visit.';
+}
+function pilotPackageHighlights(p, highlights, compact){
+  if(p.id !== "dubai-family-theme-park-week" || !onDubaiPackagePilotPage()) return highlights;
+  return highlights.map(stop=>stop === "Aquaventure and Museum of the Future"
+    ? (compact ? "Aquaventure · Museum of the Future main exhibitions closed" : "Aquaventure")
+    : stop);
+}
+function citySafariLink(){
+  const trip = PACKAGES.find(p=>p.id === "dubai-city-safari-value");
+  return `<a class="contact-link" href="${URLS.holiday(trip)}">${escapeHTML(trip.title)}</a>`;
+}
 function dubaiPackageChooserHTML(list){
   const groups = [
     {title:"One-night stays", choices:[
@@ -7157,6 +7209,11 @@ function dubaiPackageChooserHTML(list){
   };
   return `<section class="detail-section" aria-labelledby="dubaiPackageChooserTitle">
     <h2 id="dubaiPackageChooserTitle">Choose a Dubai holiday package</h2>
+    <p class="body-copy">Allow for your arrival and departure times first. For a short stop, choose one main outing. For a family trip, check age and height limits before choosing a park.</p>
+    <div class="notice-box"><strong>Four nights with one free day</strong>
+      <p class="body-copy">${citySafariLink()} combines a first-night Marina cruise, a city tour on day two and an evening safari on day three. Day four is free. If you arrive late, check cruise boarding before choosing this plan.</p>
+      <p class="body-copy">Compare quotes for the same room occupancy. Check which meals, tickets and shared or private transfers are included, then add any hotel levy or supplements. Flights are separate for this itinerary.</p>
+    </div>
     <div class="comparison-choices package-choices">${groups.map(({title,choices})=>{
       const links=choices.map(link).join("");
       return links ? `<article class="comparison-choice"><h3>${escapeHTML(title)}</h3><ul>${links}</ul></article>` : "";
@@ -7178,7 +7235,9 @@ function holidayDestGuideHTML(slug){
   const mixed = !planned && list.some(p => p.itineraryHighlights);
   const rows = list.map(p => {
     const a = packageAccommodation(p);
-    return `<tr><th scope="row">${link(p)}</th><td>${hasRealValue(p.dur) ? durText(p.dur) : "Confirmed on enquiry"}</td>${showPrices ? `<td>${priceInfo(p).known ? priceBlockHTML(p, true) : PACKAGE_PRICE_MISSING}</td>` : ""}<td>${a ? escapeHTML(accommodationSummary(a)) : "Not listed"}</td><td>${mixed && p.itineraryHighlights ? "Planned: " : ""}${escapeHTML((p.itineraryHighlights || p.incl || []).join(", "))}</td></tr>`;
+    const museum = p.id === "dubai-family-theme-park-week" && slug === "dubai";
+    const stops = pilotPackageHighlights(p, p.itineraryHighlights || p.incl || [], false);
+    return `<tr><th scope="row">${link(p)}</th><td>${hasRealValue(p.dur) ? durText(p.dur) : "Confirmed on enquiry"}</td>${showPrices ? `<td>${priceInfo(p).known ? priceBlockHTML(p, true) : PACKAGE_PRICE_MISSING}</td>` : ""}<td>${a ? escapeHTML(accommodationSummary(a)) : "Not listed"}</td><td>${mixed && p.itineraryHighlights ? "Planned: " : ""}${escapeHTML(stops.join(", "))}${museum ? `<br><strong>Museum of the Future</strong> · ${museumOpeningNote()}` : ""}</td></tr>`;
   }).join("");
   const accText = [
     `${withHotel.length === list.length ? `All ${list.length}` : `${withHotel.length} of ${list.length}`} ${d} packages list a hotel stay.`,
@@ -7189,7 +7248,7 @@ function holidayDestGuideHTML(slug){
   const notes = [
     holidayPriceNote(list),
     transfers.length ? `${transfers.length === list.length ? "Every" : `${transfers.length} of ${list.length}`} ${d} ${transfers.length === 1 && transfers.length !== list.length ? "package lists" : "packages list"} transfers among the inclusions.` : "",
-    "No package lists a visa among its inclusions. <a href=\"/visas/united-arab-emirates/\">UAE visa assistance</a> is a separate RAAHHI TOURS service.",
+    slug === "dubai" ? 'Check flight costs and visa eligibility separately. Any visa application must be specified in your quote. <a href="/visas/united-arab-emirates/">Check UAE visa requirements</a>.' : "No package lists a visa among its inclusions. <a href=\"/visas/united-arab-emirates/\">UAE visa assistance</a> is a separate RAAHHI TOURS service.",
     destHasTours(slug) ? `Want to add day trips? The <a href="${URLS.activityDest(slug)}">${d} activities</a> are listed separately and can be enquired about on their own.` : "",
   ].filter(Boolean);
   return `<section class="dest-guide" aria-labelledby="pkgDestGuideTitle">
@@ -7379,7 +7438,7 @@ function renderPlanningGuideBody(g){
     ["Day 1: city orientation",link("dubai-city-tour"),"Use the confirmed route to decide which neighbourhoods you still want to explore independently. Check whether stops are photo stops or include admission."],
     ["Day 2: Downtown",link("burj-khalifa-top")+"; optionally "+link("dubai-aquarium"),"Choose the deck level and time slot before comparing prices. Add a second attraction only if its entry window and your transport plan leave enough time."],
     ["Day 3: desert evening",link("evening-desert-safari"),"Keep the earlier part of the day flexible. Confirm pickup coverage, shared or private transport, the dinner option and your return arrangements."],
-    ["Day 4: one final experience",link("museum-of-the-future")+" or "+link("the-view-at-the-palm")+"; alternatively "+link("dhow-cruise-marina"),"Choose the experience that interests your group rather than fit every landmark into one day. Protect your airport-transfer and flight buffer."]
+    ["Day 4: one final experience",link("the-view-at-the-palm")+" or "+link("dhow-cruise-marina")+"<br>"+link("museum-of-the-future")+" · "+museumOpeningNote(),"Leave enough time for the airport transfer and your flight."]
   ];
   const faq=family ? [
     {q:"How do I choose activities for children of different ages?",a:"Start with each child’s age, height, interests and assistance needs. Compare the restrictions on the individual activity pages, then ask our executive to confirm the ticket rules for your dates. Avoid assuming that one child ticket covers every ride."},
@@ -7393,7 +7452,7 @@ function renderPlanningGuideBody(g){
   const html=guideHead(g)+`<p class="lede" style="margin-top:18px;">${family ? "Build the day around the people travelling, then choose the tickets. This guide helps families compare the practical details that can change an otherwise similar-looking day out." : "Use one main experience as the anchor for each day, then fit meals, travel and rest around it. The sequence below is a flexible starting point for a first Dubai visit."}</p>
     <div class="notice-box"><strong>A planning suggestion from RAAHHI TOURS</strong><p class="body-copy">This flexible plan draws on the linked activity listings. Ask our team to confirm tickets, opening times, pickup and availability for your dates. The activities can be quoted individually or combined in a tailored package.</p></div>
     <section class="detail-section"><h2>${family ? "Choose the type of day that suits your family" : "A flexible four-day outline"}</h2>${comparisonTable("Planning choices and checks",[family?"Type of day":"Day","Activity options","What to settle first"],rows.map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`))}</section>
-    <section class="detail-section"><h2>Before asking for a quote</h2><ul class="plain-list"><li>Choose your actual travel dates, hotel area and a realistic daily pace.</li><li>List adults, children’s ages and any accessibility or assistance requirements.</li><li>Decide which admissions, meals and transfers you want included.</li><li>Compare standard, upgraded and private options by their inclusions, not just the headline price.</li><li>Ask for the final total, payment currency and cancellation conditions in writing.</li></ul></section>
+    ${family ? "" : `<p class="body-copy">Prefer a hotel package? The ${citySafariLink()} is a separate five-day itinerary with a Marina cruise, city tour, evening safari and a free day. Check the first evening’s boarding time against your flight arrival.</p>`}<section class="detail-section"><h2>Before asking for a quote</h2><ul class="plain-list"><li>Choose your actual travel dates, hotel area and a realistic daily pace.</li><li>List adults, children’s ages and any accessibility or assistance requirements.</li><li>Decide which admissions, meals and transfers you want included.</li><li>Compare standard, upgraded and private options by their inclusions, not just the headline price.</li><li>Ask for the final total, payment currency and cancellation conditions in writing.</li></ul></section>
     <section class="detail-section"><h2>Transport, meals and timing</h2><p class="body-copy">Keep time between admission slots and transfers; the activity duration is not a door-to-door travel estimate. Check whether pickup covers your hotel and whether a meal is included or needs its own budget. Share flight details if your plan includes an airport transfer. If a venue, child rule or pickup arrangement is unclear, settle it before payment.</p></section>
     <section class="detail-section"><h2>Compare the individual options</h2><ul class="link-list"><li><a href="/compare/dubai-observation-decks/">Observation-deck ticket differences</a></li><li><a href="/compare/dubai-dinner-cruises/">Dinner-cruise inclusions and arrangements</a></li><li><a href="/guides/dubai-desert-safari/">Desert safari options and restrictions</a></li><li><a href="/holidays/dubai/">${family ? "Choose a Dubai holiday package for your family" : "Dubai holiday packages"}</a></li>${family ? '<li><a href="/compare/uae-water-parks/">Compare UAE water parks</a></li>' : ""}<li><a href="/guides/choose-a-uae-emirate/">Compare Dubai, Abu Dhabi and Ras Al Khaimah</a></li><li><a href="/visas/united-arab-emirates/">UAE entry and visa preparation</a></li></ul></section>
     <section class="detail-section"><h2>Planning questions</h2>${qaHTML(faq)}</section>
@@ -7581,7 +7640,7 @@ function packageCardHighlights(p){
 
 function pkgCard(p){
   const images = p.images.slice(0,1);
-  const href = URLS.holiday(p), highlights = packageCardHighlights(p), price = priceInfo(p);
+  const href = URLS.holiday(p), highlights = pilotPackageHighlights(p, packageCardHighlights(p), true), price = priceInfo(p);
   return `<article class="pkg-card reveal">
     <div class="pkg-media">${slideshowHTML(images, p.title, "", {href, meta:`${destName(p.dest)} · ${durText(p.dur)}`, deferSlides:true})}${hasRealValue(p.dur) ? `<span class="pkg-dur">${p.dur}</span>` : ""}</div>
     <div class="pkg-body">
@@ -7896,9 +7955,12 @@ function renderTourDetail(id, expectedDest, opts){
   if(t.itinerary && t.itinerary.length) sections.push(`<div class="detail-section"><h2>What to expect</h2>${t.itinerary.map(step=>`<div class="itin-item"><div class="itin-time">${step.time||''}</div><p>${step.text||''}</p></div>`).join("")}</div>`);
   else if(/^(tour|cruise|event)$/.test(t.productType || "")) sections.push(`<div class="detail-section"><h2>What to expect</h2>${p14("Detailed itinerary available on enquiry.")}</div>`);
   const verifiedOptions = optionConfiguration(t)?.options || [];
-  const displayedOptions = verifiedOptions.length ? verifiedOptions.map(o=>o.label) : (t.options || []);
+  const displayedOptions = activityOptionLabels(t);
   if(displayedOptions.length) sections.push(`<div class="detail-section"><h2 id="activity-options">Options</h2><ul class="link-list">${displayedOptions.map(o=>`<li>${escapeHTML(o)}</li>`).join("")}</ul>${p14(verifiedOptions.length ? "Choose an option above to review its inclusions and cancellation terms. Dates, group pricing and availability are confirmed in your quote." : "These are preferences to discuss with our team; the available option and its inclusions are confirmed in your quote.")}</div>`);
   if(t.restrictions && t.restrictions.length) sections.push(`<div class="detail-section"><h2 id="activity-eligibility">Restrictions &amp; eligibility</h2>${t.restrictions.map(p14).join("")}</div>`);
+  if(t.id === "evening-desert-safari"){
+    sections.push(`<p class="index-note">Transfer choices and supplier cancellation terms were recorded on ${checkedDateHTML("2026-10-25")}. Pickup times are indicative. Your written quote confirms the vehicle arrangements, availability and cancellation charges for your date.</p>`);
+  }
   if(["evening-desert-safari","premium-desert-safari"].includes(t.id)) sections.push(safariPremiumComparison(t));
   if(t.id === "overnight-desert-safari") sections.push(`<div class="detail-section"><h2 id="activity-pickup">Meeting point &amp; pickup</h2>${p14(overnightFact(t,"transfer"))}</div>`);
   else if(t.pickup || t.meetingPoint) sections.push(`<div class="detail-section"><h2 id="activity-pickup">Meeting point &amp; pickup</h2>${t.meetingPoint ? p14(`<strong>Meeting point:</strong> ${t.meetingPoint}`) : ""}${t.pickup ? p14(`<strong>Pickup:</strong> ${t.pickup}`) : ""}</div>`);
@@ -7985,6 +8047,14 @@ function renderPkgDetail(id, expectedDest){
       quoteChecks:["The confirmed travel dates, hotel, room, cancellation terms and quote validity.",
         "The final amount for both adults and any charges collected locally.",
         "Meal arrangements, transfer zones, pickup times and the visa application terms."]};
+  } else if(p.id === "dubai-city-safari-value"){
+    // The reference supports the outline and examples only, never rates or the separate Mumbai offer.
+    p = {...p, selectedFactsCheckedOn:"2026-12-15",
+      verifiedFields:["General itinerary and hotel examples only"],
+      description:"This four-night stay starts with a Dubai Marina cruise, followed by city sightseeing, an evening safari and a free day. The general price is per person. Tell us your dates, the number of adults and children, and how you want to share rooms.",
+      quoteChecks:[...p.quoteChecks,
+        "Flights are excluded. If you need flights, request a separate quote. Visa assistance depends on your passport and eligibility and is included only if agreed in writing.",
+        "Check the total for your group, hotel levy, any supplements and cancellation terms before booking."]};
   }
   const dn = destName(p.dest), price = priceInfo(p), acc = packageAccommodation(p);
   if(breadcrumb) breadcrumb.innerHTML = breadcrumbHTML([{label:"Home", href:"/"}, {label:"Holidays", href:"/holidays/"}, {label:dn, href:URLS.holidayDest(p.dest)}, {label:p.title, href:URLS.holiday(p)}]);
@@ -8025,7 +8095,7 @@ function renderPkgDetail(id, expectedDest){
   document.getElementById("pkgDetailMain").innerHTML = `
     <h1>${p.title}</h1>
     ${psti.note ? `<div class="status-banner status-${pst}" role="status"><strong>${psti.label}.</strong> ${psti.note}</div>` : ""}
-    <div class="detail-tags">${statusTagHTML(p)}<span class="tag">${dn}</span>${hasRealValue(p.dur) ? `<span class="tag">${p.dur}</span>` : ""}</div>
+    <div class="detail-tags">${p.id === "dubai-city-safari-value" && !isDubaiCityPilot(p) ? '<span class="tag">General package</span>' : ""}${statusTagHTML(p)}<span class="tag">${dn}</span>${hasRealValue(p.dur) ? `<span class="tag">${p.dur}</span>` : ""}</div>
     ${detailEnquiryHTML(p, "holiday")}
     ${atAGlanceHTML(`${escapeHTML(p.title)} is ${hasRealValue(p.dur) ? `a ${durAdj(p.dur)}` : "a"} holiday package based in ${dn}.`, [["Destination", `<a class="contact-link" href="${URLS.holidayDest(p.dest)}">${dn}</a>`], ["Duration", hasRealValue(p.dur) ? durText(p.dur) : ""], ["Accommodation", acc ? escapeHTML(accommodationSummary(acc)) + (acc.name ? "" : ". Confirmed on enquiry") : "Hotel details not recorded; check the listed inclusions and confirm the accommodation basis"], ["Meals", acc && acc.board ? escapeHTML(acc.board) : p.quoteChecks ? "Confirm which breakfasts or other meals are covered in your quote" : "Meal arrangements not recorded; confirm in your quote"], ["Availability", psti.label], ["Price", selectedPriceHTML(p)]], "", freshnessSummaryHTML(p, "holiday"))}
     ${overview && !p.quoteChecks ? `<p class="pkg-overview">${overview}</p>` : ""}
@@ -8220,9 +8290,10 @@ function catalogueFactFaqs(record, kind){
   if(kind === "activity"){
     const included = list(record.inclusions);
     if(included.length) add(`What is included in ${name}?`, `The catalogue lists ${joinList(included.slice(0,3))}. ${included.length > 3 ? "Further inclusions and conditions are listed below. " : ""}<a class="contact-link" onclick="scrollToProductFact(event)" href="#activity-inclusions">Read the full inclusions and exclusions</a> for the option you want.`);
-    const checkedOptions = optionConfiguration(record)?.options || [];
-    const options = list(checkedOptions.length ? checkedOptions.map(o=>o.label) : record.options);
-    if(options.length) add(`How do the options for ${name} differ?`, `The listed choices are ${joinList(options.slice(0,3))}. <a class="contact-link" onclick="scrollToProductFact(event)" href="#activity-options">Review all options</a> and confirm the exact admission, activities and transfers before booking. An optional extra is not included in every ticket.`);
+    const options = list(activityOptionLabels(record));
+    if(record.id === "evening-desert-safari" && options.length){
+      add(`How do the options for ${name} differ?`, `Choose a safari and a transfer type. The Premium listing specifies a reserved BBQ area.<br>${options.join("<br>")}<br><a class="contact-link" onclick="scrollToProductFact(event)" href="#activity-options">Review all options</a> and confirm your pickup and cancellation terms in writing.`);
+    } else if(options.length) add(`How do the options for ${name} differ?`, `The listed choices are ${joinList(options.slice(0,3))}. <a class="contact-link" onclick="scrollToProductFact(event)" href="#activity-options">Review all options</a> and confirm the exact admission, activities and transfers before booking. An optional extra is not included in every ticket.`);
     const pickup = [record.meetingPoint && `Meeting point: ${text(record.meetingPoint)}`, record.pickup && text(record.pickup)].filter(Boolean);
     if(record.id === "overnight-desert-safari"){
       add("Where do I meet for Overnight Desert Safari?", overnightFact(record,"transfer"));
@@ -8789,6 +8860,25 @@ function prerenderSnapshot(m){
   });
   const app = doc.querySelector("#appScript");
   if(app) app.replaceWith(document.createComment("APP_SCRIPT"));
+  if(CURRENT.kind === "holiday" && CURRENT.p.id === "dubai-city-safari-value"){
+    // Pages serves one static document for both queries. Fence the general quote before
+    // first paint, including its sticky controls and Offer, until hydrate renders Mumbai.
+    const guard = doc.ownerDocument.createElement("script");
+    guard.textContent = `if(new URLSearchParams(location.search).get("offer")==="mumbai" && Date.now()<Date.parse(${JSON.stringify(MUMBAI_OFFER_END)})){
+      document.documentElement.setAttribute("data-mumbai-pending","");
+      document.querySelector('meta[name="robots"]').content="noindex,nofollow";
+      document.querySelectorAll('script[data-seo][type="application/ld+json"]').forEach(node=>node.remove());
+    }`;
+    const style = doc.ownerDocument.createElement("style");
+    style.setAttribute("data-mumbai-guard","");
+    style.textContent = "[data-mumbai-pending] #page-pkg-detail{display:none!important}html:not([data-mumbai-pending]) #mumbai-loading{display:none}";
+    doc.querySelector("head").append(style,guard);
+    const detail = doc.querySelector("#page-pkg-detail");
+    detail.insertAdjacentHTML("beforebegin", `<p id="mumbai-loading" class="container notice-box" role="status">Loading the Mumbai offer… If it does not appear, <a class="contact-link" href="${m.path}">view the general package</a>.</p>`);
+    const note = doc.ownerDocument.createElement("noscript");
+    note.textContent = "Only the general package and its starting price are shown here. Enable JavaScript to check the separate Mumbai offer.";
+    detail.querySelector("#pkgDetailHeading").prepend(note);
+  }
   const out = {path:m.path, kind:CURRENT.kind, robots:m.robots, title:m.title, routes:seoRoutes(), html:"<!DOCTYPE html>\n" + doc.outerHTML};
   if(CURRENT.kind === "home") Object.assign(out, {siteUrl:siteBase(), contactVerified:CONTACT_VERIFIED, robotsTxt:robotsTxt(), sitemapXml:sitemapXml(), llmsTxt:llmsTxt(), sitemapPaths:sitemapPaths()});
   const s = document.createElement("script");
@@ -9541,7 +9631,7 @@ function packageAccommodation(p){
   return Object.assign({
     name: null, orSimilar: false,
     category: stars ? `${stars}-star hotel` : null,
-    location: area ? area : null,
+    location: area && !(area.toLowerCase() === "stay" && onDubaiPackagePilotPage()) ? area : null,
     nights: nights ? parseInt(nights, 10) : null,
     board: incl.filter(i => MEAL_INCLUSIONS.includes(i)).join(", ") || null,
     categoryOnEnquiry: Boolean(p.quoteChecks),
