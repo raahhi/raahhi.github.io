@@ -98,3 +98,6 @@ try {
   assert.deepEqual(errors,[]);
   console.log('PASS four Dubai city categories, complete mapped membership, reciprocal links, primary breadcrumbs, search, four responsive widths and '+faqAudit.length+' focused static product FAQ blocks');
 } finally {await browser.close();server.close();}
+
+// Check the Dubai commercial entry points alongside the existing destination tests.
+await import("./check-dubai-search-pilot.mjs");
