@@ -59,38 +59,17 @@ export async function compileSiteAssets(source, appScript, catalogue, publicPath
   if(reviewStart < 0 || reviewEnd < reviewStart) throw new Error('Activity publication review boundaries missing');
   runtime = runtime.slice(0, reviewStart) + runtime.slice(reviewEnd + '// END activity publication review'.length);
   const summaryStart = 'function activitySummaryText(record){';
-  const searchOther = 'other:[t.desc,t.description,t.duration,t.timing,t.location,t.pickup,...(t.inclusions||[])].filter(hasRealValue).map(normalizeSearch)';
+  const searchOther = 'other:[t.desc,t.description,t.duration,t.timing,t.location,t.pickup,...(t.inclusions||[]),...activityOptionLabels(t)].filter(hasRealValue).map(normalizeSearch)';
   if (!runtime.includes(summaryStart) || !runtime.includes(searchOther)) throw new Error('Catalogue summary/search integration changed');
   runtime = runtime.replace(summaryStart, summaryStart + '\n  if(record._cardSummary) return record._cardSummary;')
     .replace(searchOther, 'other:[]');
-  const globalSearchStart = '  const q = normalizeSearch(query);\n  if(q !== globalSearchQuery)';
-  const tourSearchStart = '  const q = document.getElementById("tourSearch")?.value || "";';
   const openSearchStart = 'function openSearch(){';
   const searchDeclarations = 'let globalSearchQuery = "", globalSearchLimits = {};';
-  for(const marker of [globalSearchStart, tourSearchStart, openSearchStart, searchDeclarations]){
+  for(const marker of [openSearchStart, searchDeclarations]){
     if(!runtime.includes(marker)) throw new Error('Search-loading integration changed');
   }
   runtime = runtime.replace(searchDeclarations, SEARCH_LOADER_SOURCE + '\n' + searchDeclarations)
-    .replace(openSearchStart, openSearchStart + '\n  loadActivitySearch().catch(()=>{});')
-    .replace(globalSearchStart, `  const q = normalizeSearch(query);
-  if(q && !window.RAAHHI_CATALOGUE.searchReady){
-    box.innerHTML = '<p class="gs-hint">Loading matching results…</p>';
-    status.textContent = "Searching…";
-    loadActivitySearch().then(()=>globalSearch(document.getElementById("globalSearch").value)).catch(()=>{
-      box.innerHTML = '<p class="gs-hint">Search could not load. Try again or use the navigation links.</p>';
-      status.textContent = "Search temporarily unavailable.";
-    });
-    return;
-  }
-  if(q !== globalSearchQuery)`)
-    .replace(tourSearchStart, tourSearchStart + `
-  if(normalizeSearch(q) && !window.RAAHHI_CATALOGUE.searchReady){
-    document.getElementById("tourResultsCount").textContent = "Searching activities…";
-    loadActivitySearch().then(()=>renderTours()).catch(()=>{
-      document.getElementById("tourResultsCount").textContent = "Search could not load. Try again or browse by category.";
-    });
-    return;
-  }`);
+    .replace(openSearchStart, openSearchStart + '\n  loadActivitySearch().catch(()=>{});');
   // The package listing contains JSON source arrays embedded in an otherwise JavaScript catalogue.
   runtime = runtime.replace(/("sources"\s*:\s*)(\[\s*\{[^\[\]]*\}\s*\])/g, (full, key, list) =>
     supplierDomain.test(list) ? key + JSON.stringify(publicCatalogueData(JSON.parse(list))) : full);

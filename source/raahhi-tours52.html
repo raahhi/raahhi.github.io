@@ -256,7 +256,7 @@
     .category-picker{ display:block; }
     .category-picker label{ display:block; margin-bottom:8px; }
     .category-picker select{ width:100%; min-width:0; }
-    #toursBrowse .toolbar{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    #toursBrowse .toolbar{ display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
     #toursBrowse .search-inline{ grid-column:1 / -1; min-width:0; }
     #toursBrowse .toolbar .tour-select{ min-height:44px; width:100%; }
   }
@@ -310,7 +310,7 @@
   /* v51: visa autocomplete + progressive catalogue reveal */
   .visa-search-wrap{ position:relative; max-width:480px; margin:0 0 24px; }
   .visa-search-wrap .search-inline{ max-width:none; margin:0; }
-  .visa-search-suggestions{ position:absolute; left:0; right:0; top:calc(100% + 8px); z-index:40; background:var(--white); border:1px solid var(--line); border-radius:var(--radius-m); box-shadow:var(--shadow-3); padding:6px; max-height:320px; overflow-y:auto; }
+  .visa-search-suggestions{ position:relative; margin-top:8px; background:var(--white); border:1px solid var(--line); border-radius:var(--radius-m); box-shadow:var(--shadow-3); padding:6px; max-height:320px; overflow-y:auto; }
   .visa-search-suggestions[hidden]{ display:none; }
   .visa-search-suggestions a{ display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:8px; color:var(--navy-950); font-size:14.5px; font-weight:600; }
   .visa-search-suggestions a:hover, .visa-search-suggestions a[aria-selected="true"]{ background:var(--sand-100); }
@@ -923,7 +923,6 @@
   footer .bottom-bar{ padding-bottom:84px; }
   .footer-grid{ gap:28px; padding-bottom:32px; }
   @media(max-width:760px){
-    .header-actions .search-trigger{ width:44px; height:44px; }
     .comparison-choices{grid-template-columns:1fr;}
     .comparison-scroll{ overflow:visible; }
     .comparison-table{ display:block; width:100%; min-width:0; }
@@ -978,7 +977,6 @@
   .pc-price,.bb-price{overflow-wrap:anywhere;}
   @media(max-width:1100px){.header-actions>.btn-sm{display:none;}}
   @media(max-width:360px){.logo .brand-wordmark{width:80px;}.logo .logo-mark{width:36px;height:36px;}.logo .brand-divider{margin:0 6px;height:30px;}}
-  @media(max-width:640px){.currency-control select{width:72px;min-height:40px;}.header-actions{gap:6px;}.header-actions .search-trigger{display:none;}}
 
   /* Shared catalogue presentation: prices, hierarchy, browsing and product enquiries. */
   .product-card,.pkg-card{border-radius:var(--radius-m);box-shadow:var(--shadow-1);}
@@ -1127,7 +1125,44 @@
   .home-shortcuts .shortcut-arrow{top:50%;transform:translateY(-50%);right:16px;}
   @media(min-width:641px) and (max-width:1000px){.home-shortcuts a{gap:12px;padding-left:14px;}.home-shortcuts .shortcut-icon{flex-basis:44px;padding-right:10px;}.shortcut-icon svg{width:34px;height:38px;}.shortcut-title{font-size:17px;}}
   @media(max-width:640px){.logo .brand-signature{width:145px;height:58px;}.home-shortcuts a{display:flex;gap:16px;min-height:88px;padding:15px 42px 15px 18px;}.home-shortcuts .shortcut-icon{flex-basis:54px;padding-right:14px;}.shortcut-icon svg{width:38px;height:38px;}.shortcut-title{font-size:20px;}.home-shortcuts .wrap{gap:10px;}}
-  @media(max-width:360px){.logo .brand-signature{width:126px;height:54px;}}
+  .home-search{ display:none; }
+  .search-note{ margin:10px 0 16px; }
+  .search-box h3{ padding-right:40px; font-size:clamp(19px,5.1vw,24px); }
+  .search-note,.gs-hint.gs-help{ text-transform:none; font-size:14px; font-weight:500; letter-spacing:normal; line-height:1.55; color:var(--ink-600); }
+  .search-inline:focus-within{ outline:2px solid var(--navy-950); outline-offset:2px; }
+  .search-inline input:focus-visible{ outline:none; }
+  @media(max-width:980px){ .header-actions .search-trigger{ width:44px; height:44px; } }
+  @media(max-width:640px){ .search-inline input{ min-width:0; font-size:16px; } }
+  .search-box :is(.gs-item,.gs-chip):focus-visible,.home-search:focus-visible{ outline:3px solid var(--gold-500); outline-offset:2px; }
+  .search-box .gs-empty,.gs-hint{ overflow-wrap:anywhere; }
+  .gs-results,.gs-group,.gs-label,.gs-sub{ min-width:0; }
+  @media(min-width:521px){
+    .gs-item{ grid-template-columns:96px minmax(0,1fr); }
+    .gs-item .gs-type{ grid-row:1 / span 3; }
+    .gs-item .gs-label,.gs-item .gs-sub{ grid-column:2; }
+  }
+  @media(max-width:760px){
+    .home-search{ display:flex; align-items:center; gap:10px; text-align:left; min-height:48px; width:100%; max-width:420px;
+      padding:12px 16px; margin-top:20px; background:var(--white); color:var(--navy-950); border:1px solid var(--line); border-radius:var(--radius-m); font-size:15px; font-weight:600; }
+    .home-search svg{ flex:none; width:19px; height:19px; }
+    .gs-chip,.gs-browse a,.visa-search-suggestions a{ min-height:44px; }
+    .gs-browse a{ display:inline-flex;align-items:center; }
+    .search-box{ max-height:88dvh; }
+  }
+  @media(max-width:640px){
+    .currency-control select{ width:72px; min-height:40px; }
+    .header-actions{ gap:6px; }
+    .header-actions .search-trigger{ flex:none; }
+    .logo .brand-signature{ width:clamp(76px,calc(100vw - 268px),145px); height:58px; }
+  }
+  @media(max-width:360px){
+    .wrap.header-inner{ padding-inline:8px; }
+    .header-actions{ gap:4px; }
+    .currency-control select{ width:68px; }
+    .logo .brand-signature{ width:clamp(76px,calc(100vw - 238px),120px); height:54px; }
+    .home-search{ padding-inline:10px; gap:8px; font-size:14px; }
+    #searchModal{ padding:10px; }
+  }
 
   /* Match the approved hero illustration's desktop brand and card proportions. */
   @media(min-width:1100px){
@@ -1186,7 +1221,7 @@
     </nav>
     <div class="header-actions">
       <label class="currency-control"><span class="sr-only">Display currency</span><select data-currency-select aria-label="Display currency" onchange="setDisplayCurrency(this.value)" disabled><option value="USD">USD — US dollar</option></select></label>
-      <button type="button" class="search-trigger" aria-label="Search visas, activities and holidays" aria-haspopup="dialog" onclick="openSearch()" onkeydown="searchTriggerKey(event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="st-long">Search visas, activities &amp; holidays</span><span class="st-short">Search</span><kbd aria-hidden="true">/</kbd></button>
+      <button type="button" class="search-trigger" aria-controls="searchModal" aria-label="Search Raahhi Tours" aria-haspopup="dialog" onclick="this.focus(); openSearch()" onkeydown="searchTriggerKey(event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="st-long">Search Raahhi Tours</span><span class="st-short">Search</span><kbd aria-hidden="true">/</kbd></button>
       <a href="/contact/" class="btn btn-navy btn-sm">Contact Us</a>
       <a class="fab-whatsapp header-whatsapp" href="https://raahhi-enquiries.asif-772.workers.dev/whatsapp" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
         <svg aria-hidden="true" focusable="false" width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path id="whatsapp-glyph" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.174.199-.347.223-.644.075-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.372-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.58-.487-.501-.67-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479s1.065 2.876 1.213 3.074c.149.199 2.095 3.2 5.076 4.487.709.306 1.262.489 1.693.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.29.174-1.414-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.002-5.45 4.437-9.884 9.888-9.884a9.82 9.82 0 0 1 6.988 2.898 9.83 9.83 0 0 1 2.893 6.993c-.002 5.45-4.437 9.885-9.885 9.885m8.413-18.297A11.82 11.82 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.587 5.945L.057 24l6.305-1.654a11.88 11.88 0 0 0 5.683 1.447h.005c6.554 0 11.89-5.335 11.893-11.893.001-3.176-1.236-6.163-3.48-8.409Z"/></svg>
@@ -1205,8 +1240,7 @@
   <a href="/holidays/" onclick="toggleMobileNav(false)">Holidays</a>
   <a href="/about/" onclick="toggleMobileNav(false)">About</a>
   <a href="/contact/" onclick="toggleMobileNav(false)">Contact</a>
-  <!-- The header search icon is hidden at this width, so search is offered here instead -->
-  <button type="button" class="mobile-search" onclick="toggleMobileNav(false, {skipFocusRestore:true}); openSearch();">Search visas, activities &amp; holidays</button>
+  <button type="button" class="mobile-search" onclick="toggleMobileNav(false, {skipFocusRestore:true}); document.querySelector('.search-trigger').focus(); openSearch();">Search visas, activities &amp; holidays</button>
 </div>
 
 <!-- One real <main> landmark wraps every route; only the .active page div inside it is
@@ -1222,6 +1256,10 @@
       <div class="hero-content">
         <p class="eyebrow hero-eyebrow">RAAHHI TOURS</p>
         <h1>Visa assistance, UAE activities and holidays</h1>
+        <button type="button" id="homeSearch" class="home-search" aria-haspopup="dialog" aria-controls="searchModal" onclick="this.focus(); openSearch()" onkeydown="searchTriggerKey(event)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          Search trips, activities &amp; visas
+        </button>
         <p class="lede">Explore Dubai, Abu Dhabi and Ras Al Khaimah, or get visa assistance for <span data-catalogue-count="visas">40</span> destinations worldwide. Choose your trip and enquire for current prices and availability.</p>
       </div>
     </div>
@@ -1334,9 +1372,10 @@
         </div>
       </div>
       <div class="visa-search-wrap" id="visaSearchWrap">
-        <div class="search-inline">⌕ <input type="text" id="visaSearch" placeholder="Search by country name" aria-label="Search visa destinations by country name" role="combobox" aria-autocomplete="list" aria-controls="visaSearchSuggestions" aria-expanded="false" autocomplete="off" oninput="handleVisaSearchInput()" onkeydown="handleVisaSearchKeydown(event)"></div>
+        <div class="search-inline">⌕ <input type="search" id="visaSearch" maxlength="120" placeholder="Country, city or code, e.g. Dubai or UK" aria-label="Search visa destinations by country, city or code" role="combobox" aria-autocomplete="list" aria-controls="visaSearchSuggestions" aria-expanded="false" autocomplete="off" oninput="handleVisaSearchInput()" onkeydown="handleVisaSearchKeydown(event)"></div>
         <div class="visa-search-suggestions" id="visaSearchSuggestions" role="listbox" aria-label="Matching visa destinations" hidden></div>
       </div>
+      <p class="search-note" id="visaResultsCount" role="status" hidden></p>
       <div class="grid-cards" id="visaGrid"></div>
       <div class="load-more-wrap" id="visaLoadMore" hidden>
         <p class="load-more-count" id="visaLoadMoreCount"></p>
@@ -1443,7 +1482,7 @@
       <div class="browse-controls">
       <div class="category-picker" id="tourFilters"></div>
       <div class="toolbar">
-        <div class="search-inline">⌕ <input type="text" id="tourSearch" placeholder="Search activities" aria-label="Search activities in this destination" oninput="resetTourPagination(); renderTours()"></div>
+        <div class="search-inline">⌕ <input type="search" aria-controls="tourGrid" id="tourSearch" maxlength="120" autocomplete="off" placeholder="Search activities" aria-label="Search activities in this destination" oninput="resetTourPagination(); renderTours()"></div>
         <select id="tourAvailFilter" class="tour-select" aria-label="Filter by listing status" onchange="resetTourPagination(); renderTours()" hidden></select>
         <select id="tourDurFilter" class="tour-select" aria-label="Filter by duration" onchange="resetTourPagination(); renderTours()" hidden></select>
       </div>
@@ -1510,8 +1549,9 @@
     <div class="wrap">
       <h2 class="grid-title" id="pkgGridTitle"></h2>
       <div class="toolbar" id="pkgToolbar">
-        <div class="search-inline">⌕ <input type="text" id="pkgSearch" placeholder="Search holiday packages" aria-label="Search holiday packages in this destination" oninput="resetPkgPagination(); renderPkgGrid()"></div>
+        <div class="search-inline">⌕ <input type="search" aria-controls="pkgGrid" id="pkgSearch" maxlength="120" autocomplete="off" placeholder="Search holiday packages" aria-label="Search holiday packages in this destination" oninput="resetPkgPagination(); renderPkgGrid()"></div>
       </div>
+      <p class="search-note" id="pkgResultsCount" role="status" hidden></p>
       <div class="pkg-grid" id="pkgGrid"></div>
       <div class="load-more-wrap" id="pkgLoadMore" hidden>
         <p class="load-more-count" id="pkgLoadMoreCount"></p>
@@ -1855,12 +1895,12 @@
 <div class="modal-backdrop" id="searchModal">
   <div class="modal-box search-box" role="dialog" aria-modal="true" aria-labelledby="searchTitle">
     <button type="button" class="modal-close" aria-label="Close search" onclick="closeModal('searchModal')">✕</button>
-    <h3 style="font-size:24px;" id="searchTitle">Search RAAHHI TOURS</h3>
+    <h3 id="searchTitle">Search RAAHHI TOURS</h3>
     <p class="gs-scope" id="searchScope">Searches <span data-catalogue-count="visas">40</span> visa destinations, <span data-catalogue-count="tours">36</span> UAE activities, <span data-catalogue-count="packages">25</span> UAE holiday packages, <span data-catalogue-count="guides">3</span> guides, <span data-catalogue-count="categories">11</span> categories and <span data-catalogue-count="comparisons">4</span> comparisons.</p>
     <form role="search" onsubmit="event.preventDefault()" class="gs-field">
       <label for="globalSearch" class="sr-only">Search visas, activities and holidays</label>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="search" id="globalSearch" placeholder="Search visas, activities & holidays" autocomplete="off" spellcheck="false" aria-describedby="searchScope globalSearchStatus" aria-controls="globalSearchResults" oninput="window.globalSearch(this.value)" onkeydown="window.globalSearchKey(event)">
+      <input type="search" id="globalSearch" maxlength="120" placeholder="Search visas, activities & holidays" autocomplete="off" spellcheck="false" aria-describedby="searchScope globalSearchStatus" aria-controls="globalSearchResults" oninput="window.globalSearch(this.value)" onkeydown="window.globalSearchKey(event)">
     </form>
     <p id="globalSearchStatus" class="sr-only" aria-live="polite"></p>
     <div id="globalSearchResults" class="gs-results" onkeydown="globalSearchKey(event)"></div>
@@ -4562,16 +4602,16 @@ function renderActivityPage(dest,page){
     ${planningLinksHTML(dest,URLS.activityPage(dest,page),GUIDES.filter(g=>g.dest===dest))}`;
 }
 
-const GRID_ROWS_STEP = 4;
-let visaRowsVisible = GRID_ROWS_STEP;
-let tourRowsVisible = GRID_ROWS_STEP;
-let pkgRowsVisible = GRID_ROWS_STEP;
-function gridColumnCount(kind){
-  const w = window.innerWidth || document.documentElement.clientWidth || 1200;
-  if(kind === "visa") return w <= 560 ? 1 : w <= 1080 ? 2 : 4;
-  return w <= 640 ? 1 : w <= 980 ? 2 : 3;
+// Keep the published first slice intact on every screen. Count actual cards
+// so rotating the phone or returning from a detail can never hide a loaded row.
+const VISA_PAGE_SIZE=16, PACKAGE_PAGE_SIZE=12;
+let visaLimit=VISA_PAGE_SIZE, tourLimit=ACTIVITY_PAGE_SIZE, pkgLimit=PACKAGE_PAGE_SIZE;
+function nextGridBatch(kind){
+  const w=window.innerWidth || document.documentElement.clientWidth || 1200;
+  // Add four rows at the current width, independent of the previous width.
+  if(kind==="visa") return w<=560 ? 4 : w<=1080 ? 8 : VISA_PAGE_SIZE;
+  return w<=640 ? 4 : w<=980 ? 8 : PACKAGE_PAGE_SIZE;
 }
-function gridVisibleLimit(kind, rows){ return gridColumnCount(kind) * rows; }
 function updateLoadMore(id, countId, shown, total){
   const wrap = document.getElementById(id), count = document.getElementById(countId);
   if(!wrap) return;
@@ -4579,12 +4619,18 @@ function updateLoadMore(id, countId, shown, total){
   wrap.hidden = !hasMore;
   if(count) count.textContent = `Showing ${Math.min(shown, total)} of ${total}`;
 }
-function resetVisaPagination(){ visaRowsVisible = GRID_ROWS_STEP; }
-function resetTourPagination(){ tourRowsVisible = GRID_ROWS_STEP; document.getElementById("tourPageLinks")?.replaceChildren(); }
-function resetPkgPagination(){ pkgRowsVisible = GRID_ROWS_STEP; }
-function loadMoreVisas(){ visaRowsVisible += GRID_ROWS_STEP; renderVisaGrid(); }
-function loadMoreTours(){ tourRowsVisible += GRID_ROWS_STEP; renderTours(); }
-function loadMorePackages(){ pkgRowsVisible += GRID_ROWS_STEP; renderPkgGrid(); }
+function resetVisaPagination(){ visaLimit=VISA_PAGE_SIZE; }
+function resetTourPagination(){ tourLimit=ACTIVITY_PAGE_SIZE; document.getElementById("tourPageLinks")?.replaceChildren(); }
+function resetPkgPagination(){ pkgLimit=PACKAGE_PAGE_SIZE; }
+function revealMore(id,render){
+  const grid=document.getElementById(id);
+  const previous=grid.querySelectorAll("article").length;
+  render();
+  grid.querySelectorAll("article h3 a")[previous]?.focus();
+}
+function loadMoreVisas(){ visaLimit+=nextGridBatch("visa"); revealMore("visaGrid",renderVisaGrid); }
+function loadMoreTours(){ tourLimit+=ACTIVITY_PAGE_SIZE; revealMore("tourGrid",renderTours); }
+function loadMorePackages(){ pkgLimit+=nextGridBatch("package"); revealMore("pkgGrid",renderPkgGrid); }
 
 let activeTourCat = "All";
 let activeTourDest = null;
@@ -4677,7 +4723,6 @@ function setActiveTourDest(slug){
 function renderTourFilters(){
   const inScope = activeTourDest ? TOURS.filter(t=>t.dest===activeTourDest) : TOURS;
   const catsPresent = TOUR_CATS.filter(c => c==="All" || inScope.some(t=>t.cat===c));
-  renderExtraFilters(inScope);
   if(!catsPresent.includes(activeTourCat)) activeTourCat = "All";
   const picker = document.getElementById("tourFilters");
   let select = document.getElementById("tourCategoryFilter");
@@ -4697,38 +4742,42 @@ function renderTourFilters(){
   }
   links.innerHTML = ACTIVITY_CATEGORIES.filter(c=>inScope.some(t=>t.cat===c.name)).slice(0,5).map(c=>{const local=CITY_ACTIVITY_CATEGORIES.find(x=>x.dest===activeTourDest && x.name===c.name);return `<a href="${URLS.activityCategory(local || c)}">${escapeHTML(local ? local.title : c.name)}</a>`;}).join("");
 }
-function setTourCat(c){ activeTourCat = c; resetTourPagination(); renderTourFilters(); renderTours(); }
+function setTourCat(c){
+  activeTourCat=c;
+  document.getElementById("tourCategoryFilter").value=c;
+  resetTourPagination();
+  renderTours();
+}
 function clearTourSearch(){
   document.getElementById("tourSearch").value = "";
   ["tourAvailFilter", "tourDurFilter"].forEach(id => { const e = document.getElementById(id); if(e) e.value = ""; });
   setTourCat("All");
+  document.getElementById("tourSearch").focus();
 }
 function renderTours(){
   if(!activeTourDest) return;
-  resetSlideGesture(); // discard a gesture started on the previous grid
+  resetSlideGesture();
   const q = document.getElementById("tourSearch")?.value || "";
-  const scope=ACTIVITY_SEARCH_INDEX.filter(e=>e.t.dest===activeTourDest && (activeTourCat==="All" || e.t.cat===activeTourCat) && passesExtraFilters(e.t));
-  const list=(normalizeSearch(q)?rankEntries(scope,q):scope).map(e=>e.t);
+  if(pendingSearch(document.getElementById("tourSearch"),renderTours)) return;
+  const intent = searchIntent(q);
+  const scope = ACTIVITY_SEARCH_INDEX.filter(e=>e.t.dest===activeTourDest);
+  const matches = q.trim()?rankEntries(scope,q,intent):scope;
+  const list = filterActivities(scope.map(e=>e.t),matches);
+  const filtered = q.trim() || activeTourCat!=="All" || document.getElementById("tourAvailFilter").value || document.getElementById("tourDurFilter").value;
   document.getElementById("tourGridTitle").textContent = activeTourCat === "All" ? `All ${destName(activeTourDest)} activities` : `${activeTourCat} in ${destName(activeTourDest)}`;
-  document.getElementById("tourResultsCount").textContent = `${list.length} ${list.length === 1 ? "activity" : "activities"} ${normalizeSearch(q) || activeTourCat !== "All" || document.getElementById("tourAvailFilter")?.value || document.getElementById("tourDurFilter")?.value ? `${list.length === 1 ? "matches" : "match"} your filters` : "to explore"}`;
-  // The first static slice has 24 cards at every width; Load More progressively adds the next slice.
-  const shown = list.slice(0, ACTIVITY_PAGE_SIZE * tourRowsVisible / GRID_ROWS_STEP);
-  // The search text is never echoed back into this HTML.
-  document.getElementById("tourGrid").innerHTML = list.length ? shown.map(tourCard).join("") : `
-    <div>
-      <p style="color:var(--ink-400); margin:0;">No ${destName(activeTourDest)} activities match your search${activeTourCat!=="All" ? " in this category" : ""}${(document.getElementById("tourAvailFilter")?.value || document.getElementById("tourDurFilter")?.value) ? " with the selected filters" : ""}.</p>
-      <button type="button" class="btn btn-navy btn-sm" style="margin-top:14px;" onclick="clearTourSearch()">Clear search and filters</button>
-    </div>`;
+  document.getElementById("tourResultsCount").textContent = `${list.length} ${list.length === 1 ? "activity" : "activities"} ${filtered ? `${list.length === 1 ? "matches" : "match"} your filters` : "to explore"}`;
+  const shown = list.slice(0,tourLimit);
+  const grid = document.getElementById("tourGrid");
+  grid.innerHTML = list.length ? shown.map(e=>tourCard(e.t,e.quote?e.why:"")).join("") :
+    `<div>${searchHelp(intent,"tourSearch") || `<p class="gs-hint gs-help">No ${destName(activeTourDest)} activities match your search and filters.</p>`}</div>`;
   updateLoadMore("tourLoadMore", "tourLoadMoreCount", shown.length, list.length);
   const pageLinks=document.getElementById("tourPageLinks");
-  if(pageLinks) pageLinks.innerHTML=normalizeSearch(q)||activeTourCat!=="All"||document.getElementById("tourAvailFilter")?.value||document.getElementById("tourDurFilter")?.value ? "" : activityPaginationHTML(activeTourDest,1);
-  initSlideshows(document.getElementById("tourGrid"));
-  // Prepare the current destination photo without advancing the gallery.
+  if(pageLinks) pageLinks.innerHTML=filtered || tourLimit>ACTIVITY_PAGE_SIZE ? "" : activityPaginationHTML(activeTourDest,1);
+  initSlideshows(grid);
   const heroIntro = document.getElementById("toursDestIntro");
   if(heroIntro) initSlideshows(heroIntro);
   initReveal();
 }
-
 
 // Every package's price is currently the "X – X" placeholder; hasRealValue() treats that as
 // missing, so this wording is shown instead (same wording as Activities). A genuine price is shown as-is.
@@ -4811,14 +4860,27 @@ function renderPkgGrid(){
   resetSlideGesture(); // grid rebuilds on every destination change and search keystroke -- always start clean
   const q = document.getElementById("pkgSearch")?.value || "";
   const inDest = PACKAGES.filter(p=>p.dest===activePkgDest), scope=PACKAGE_SEARCH_INDEX.filter(e=>e.p.dest===activePkgDest);
-  const list=(normalizeSearch(q)?rankEntries(scope,q):scope).map(e=>e.p);
+  const intent=searchIntent(q,"package");
+  const list=q.trim()?rankEntries(scope,q,intent):scope;
   // No search box over a destination that has no packages at all.
   document.getElementById("pkgToolbar").style.display = inDest.length ? "" : "none";
-  const shown = list.slice(0, gridVisibleLimit("package", pkgRowsVisible));
+  const shown = list.slice(0, pkgLimit);
   // The search text is never echoed back into this HTML.
-  document.getElementById("pkgGrid").innerHTML = list.length ? shown.map(pkgCard).join("")
+  const notice=document.getElementById("pkgResultsCount");
+  notice.hidden=!q.trim();
+  notice.textContent=q.trim() ? `${list.length} matching ${list.length===1?"package":"packages"}` : "";
+  if(list[0]?.quote){
+    const first=list[0];
+    notice.append(" · "+first.why);
+    if(first.url!==URLS.holiday(first.p)){
+      const link=document.createElement("a");
+      link.href=first.url; link.className="contact-link"; link.textContent="View the Mumbai offer";
+      notice.append(" ",link,". The card below shows the general package separately.");
+    }
+  }
+  document.getElementById("pkgGrid").innerHTML = list.length ? shown.map(e=>pkgCard(e.p)).join("")
     : inDest.length ? `<div>
-        <p style="color:var(--ink-400); margin:0;">No ${destName(activePkgDest)} packages match your search.</p>
+        ${searchHelp(intent,"pkgSearch") || `<p class="gs-hint gs-help">No ${destName(activePkgDest)} packages match your search.</p>`}
         <button type="button" class="btn btn-navy btn-sm" style="margin-top:14px;" onclick="clearPkgSearch()">Clear search</button>
       </div>`
     : `<p style="color:var(--ink-400);">No holiday packages are listed for ${destName(activePkgDest)} yet. You can browse <a class="contact-link" href="/activities/${activePkgDest}/">${destName(activePkgDest)} tours &amp; attractions</a>, or <a class="contact-link" href="/contact/">get in touch</a> about planning a trip.</p>`;
@@ -4832,7 +4894,9 @@ function renderPkgGrid(){
 
 function clearPkgSearch(){
   document.getElementById("pkgSearch").value = "";
+  resetPkgPagination();
   renderPkgGrid();
+  document.getElementById("pkgSearch").focus();
 }
 
 
@@ -7800,20 +7864,31 @@ const AVAIL_FILTERS = [
   {v:"confirm", label:"Confirm availability", test:t => publicStatusOf(t) === "unable-to-verify"},
   {v:"reopening", label:"Check reopening", test:t => publicStatusOf(t) === "temporarily-closed"},
 ];
-function renderExtraFilters(scope){
-  const av = document.getElementById("tourAvailFilter"), du = document.getElementById("tourDurFilter");
-  if(!av || !du) return;
-  const avOpts = AVAIL_FILTERS.filter(f => scope.some(f.test));
-  const keepA = av.value; av.innerHTML = `<option value="">Any listing status</option>` + avOpts.map(f => `<option value="${f.v}">${f.label} (${scope.filter(f.test).length})</option>`).join("");
-  av.value = avOpts.some(f => f.v === keepA) ? keepA : ""; av.hidden = avOpts.length < 2;
-  const groups = DURATION_GROUPS.filter(g => scope.some(t => durationGroup(t.duration) === g));
-  const keepD = du.value; du.innerHTML = `<option value="">Any duration</option>` + groups.map(g => `<option value="${escapeHTML(g)}">${g} (${scope.filter(t => durationGroup(t.duration) === g).length})</option>`).join("");
-  du.value = groups.includes(keepD) ? keepD : ""; du.hidden = groups.length < 2;
-}
-function passesExtraFilters(t){
-  const a = document.getElementById("tourAvailFilter")?.value || "", d = document.getElementById("tourDurFilter")?.value || "";
-  const f = AVAIL_FILTERS.find(x => x.v === a);
-  return (!f || f.test(t)) && (!d || durationGroup(t.duration) === d);
+// Each menu counts matches under the other active filters and search.
+// Keep zero-count selections visible so a changed search can be undone.
+function filterActivities(scope, matches){
+  const category = document.getElementById("tourCategoryFilter");
+  const status = document.getElementById("tourAvailFilter");
+  const duration = document.getElementById("tourDurFilter");
+  const categoryPass = t=>activeTourCat==="All" || t.cat===activeTourCat;
+  const statusPass = AVAIL_FILTERS.find(f=>f.v===status.value)?.test || (()=>true);
+  const durationPass = t=>!duration.value || durationGroup(t.duration)===duration.value;
+  const setMenu = (select,all,label,options,rows)=>{
+    const selected=select.value || all;
+    const option = (v,name,count)=>`<option value="${escapeHTML(v)}"${!count && v!==all && v!==selected?" disabled":""}>${escapeHTML(name)} (${count})</option>`;
+    select.innerHTML = option(all,label,rows.length)+options.map(f=>option(f.v,f.label,rows.filter(f.test).length)).join("");
+    select.value = options.some(f=>f.v===selected) ? selected : all;
+    select.hidden = options.length<2 && select.value===all;
+  };
+  const tours = matches.map(e=>e.t);
+  const categories = TOUR_CATS.filter(c=>c!=="All" && scope.some(t=>t.cat===c)).map(c=>({v:c,label:c,test:t=>t.cat===c}));
+  const statuses = AVAIL_FILTERS.filter(f=>scope.some(f.test));
+  const lengths = DURATION_GROUPS.filter(g=>scope.some(t=>durationGroup(t.duration)===g))
+    .map(g=>({v:g,label:g,test:t=>durationGroup(t.duration)===g}));
+  setMenu(category,"All","All categories",categories,tours.filter(t=>statusPass(t)&&durationPass(t)));
+  setMenu(status,"","Any listing status",statuses,tours.filter(t=>categoryPass(t)&&durationPass(t)));
+  setMenu(duration,"","Any duration",lengths,tours.filter(t=>categoryPass(t)&&statusPass(t)));
+  return matches.filter(({t})=>categoryPass(t)&&statusPass(t)&&durationPass(t));
 }
 function renderVisaAddons(){
   const el = document.getElementById("visaAddons"); if(!el) return;
@@ -7823,7 +7898,7 @@ function renderVisaAddons(){
 function activityDestinationName(t){
   return t.id === "musandam-dibba-tour" ? "Musandam, Oman" : destName(t.dest);
 }
-function tourCard(t){
+function tourCard(t,searchNote){
   const images = t.images.slice(0,1);
   const href = itemURL(t), price = priceInfo(t);
   // The `badge` field (Popular / New / …) is never rendered: no data backs popularity or recency claims.
@@ -7832,7 +7907,7 @@ function tourCard(t){
     <div class="pc-content">
       <h3><a href="${href}">${t.title}</a></h3>
       <div class="pc-meta">${statusTagHTML(t)}<span>${t.cat}</span>${hasRealValue(t.duration) ? `<span>${t.duration}</span>` : ""}</div>
-      <p class="pc-summary">${escapeHTML(activitySummaryText(t))}</p>
+      <p class="pc-summary">${escapeHTML(activitySummaryText(t))}</p>${typeof searchNote==="string" && searchNote ? `<p class="search-note">${escapeHTML(searchNote)}</p>` : ""}
       <div class="pc-foot" style="margin-top:auto;">
         ${t.bookingMode === "official-only" ? `<div class="pc-price" style="font-family:'Inter',sans-serif; font-size:14px;">Tickets from the operator</div>` : price.known || t.price?.component ? `<div class="pc-price">${coverPriceHTML(t)}</div>`
           : `<div class="pc-price" style="font-family:'Inter',sans-serif; font-size:14px; font-weight:600; color:var(--ink-600);">${priceHTML(price)}</div>`}
@@ -7881,14 +7956,7 @@ function renderHomeSelections(){
 
 let visaSuggestionIndex = -1;
 function matchingVisas(q){
-  const needle = String(q || "").toLowerCase().trim();
-  if(!needle) return [];
-  return VISAS.filter(v => v.country.toLowerCase().includes(needle)).sort((a,b) => {
-    const aa = a.country.toLowerCase(), bb = b.country.toLowerCase();
-    const ap = aa.startsWith(needle), bp = bb.startsWith(needle);
-    if(ap !== bp) return ap ? -1 : 1;
-    return a.country.localeCompare(b.country);
-  });
+  return q.trim() ? rankEntries(VISA_SEARCH_INDEX,q,searchIntent(q,"visa")).map(e=>e.v) : [];
 }
 function closeVisaSuggestions(){
   const box = document.getElementById("visaSearchSuggestions"), input = document.getElementById("visaSearch");
@@ -7901,8 +7969,9 @@ function renderVisaSuggestions(){
   if(!input || !box) return;
   const q = input.value.trim(), matches = matchingVisas(q).slice(0, 8);
   visaSuggestionIndex = -1;
+  input.removeAttribute("aria-activedescendant");
   if(!q || !matches.length){ closeVisaSuggestions(); return; }
-  box.innerHTML = matches.map((v,i) => `<a href="${URLS.visa(v)}" role="option" id="visaSuggestion-${i}" aria-selected="false" onclick="closeVisaSuggestions()"><span class="vs-flag" aria-hidden="true">${v.flag}</span><span>${v.country}</span><span class="vs-match">Open →</span></a>`).join("");
+  box.innerHTML = matches.map((v,i) => `<a href="${URLS.visa(v)}" role="option" tabindex="-1" id="visaSuggestion-${i}" aria-selected="false" onclick="closeVisaSuggestions()"><span class="vs-flag" aria-hidden="true">${v.flag}</span><span>${v.country}</span><span class="vs-match">Open →</span></a>`).join("");
   box.hidden = false;
   input.setAttribute("aria-expanded", "true");
 }
@@ -7919,11 +7988,12 @@ function setVisaSuggestionIndex(next){
 function handleVisaSearchKeydown(e){
   const box = document.getElementById("visaSearchSuggestions");
   if(e.key === "Escape"){ closeVisaSuggestions(); return; }
+  if(box?.hidden && e.key==="ArrowDown") renderVisaSuggestions();
   if(!box || box.hidden) return;
   const opts = [...box.querySelectorAll('[role="option"]')];
   if(e.key === "ArrowDown"){ e.preventDefault(); setVisaSuggestionIndex(visaSuggestionIndex + 1); }
   else if(e.key === "ArrowUp"){ e.preventDefault(); setVisaSuggestionIndex(visaSuggestionIndex <= 0 ? opts.length - 1 : visaSuggestionIndex - 1); }
-  else if(e.key === "Enter" && visaSuggestionIndex >= 0){ e.preventDefault(); opts[visaSuggestionIndex]?.click(); }
+  else if(e.key === "Enter" && (visaSuggestionIndex >= 0 || opts.length === 1)){ e.preventDefault(); opts[Math.max(0,visaSuggestionIndex)]?.click(); }
 }
 function handleVisaSearchInput(){
   resetVisaPagination();
@@ -7936,9 +8006,13 @@ function renderVisaGrid(){
   const index = document.getElementById("visaDestinationIndex");
   if(index && !index.hasChildNodes()) index.innerHTML = `<h3 id="visaDestinationIndexTitle">Browse all visa destinations</h3>
     <ul class="link-list">${[...VISAS].sort((a,b)=>a.country.localeCompare(b.country)).map(v=>`<li><a href="${URLS.visa(v)}">${escapeHTML(v.country)} visa assistance</a></li>`).join("")}</ul>`;
-  const q = (document.getElementById("visaSearch")?.value || "").toLowerCase();
-  const list = VISAS.filter(v => v.country.toLowerCase().includes(q));
-  const shown = list.slice(0, gridVisibleLimit("visa", visaRowsVisible));
+  const q = document.getElementById("visaSearch")?.value.trim() || "";
+  const list = q ? matchingVisas(q) : VISAS;
+  const notice=document.getElementById("visaResultsCount");
+  notice.hidden=!q;
+  const note=q && list.length ? searchIntent(q,"visa").note : "";
+  notice.textContent=q ? `${list.length} matching ${list.length===1?"destination":"destinations"}${note?" · "+note:""}` : "";
+  const shown = list.slice(0, visaLimit);
   // The card is an <article>; the country link's ::after covers it, so the whole card opens the page.
   // Visa cards use a single cover; the full destination gallery is on the detail page.
   document.getElementById("visaGrid").innerHTML = list.length ? shown.map(v => {
@@ -7963,12 +8037,16 @@ function renderVisaGrid(){
         </div>
       </div>
     </article>`;
-  }).join("") : `<p style="color:var(--ink-400);">No destinations match your search.</p>`;
+  }).join("") : `<div><p class="gs-hint gs-help">No destinations match your search.</p>
+    <button type="button" class="browse-reset" onclick="document.getElementById('visaSearch').value=''; handleVisaSearchInput(); document.getElementById('visaSearch').focus()">Clear search</button></div>`;
   updateLoadMore("visaLoadMore", "visaLoadMoreCount", shown.length, list.length);
   initSlideshows(document.getElementById("visaGrid"));
   initReveal(); // rebuilt cards start at opacity 0 until observed -- without this, search results stay invisible
 }
 
+document.getElementById("visaSearchWrap")?.addEventListener("focusout", e=>{
+  if(e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) closeVisaSuggestions();
+});
 document.addEventListener("pointerdown", e => {
   const wrap = document.getElementById("visaSearchWrap");
   if(wrap && !wrap.contains(e.target)) closeVisaSuggestions();
@@ -9272,7 +9350,7 @@ const SEARCH_WORDS = {activities:"activity", experiences:"experience", holidays:
 function normalizeSearch(s){
   return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()
     .replace(/\bwaterparks?\b/g,"water park").replace(/\bthemeparks?\b/g,"theme park").replace(/\babudhabi\b/g,"abu dhabi")
-    .replace(/(\d+)n\s*(\d+)d\b/g,"$1n $2d").split(/\s+/).map(w=>SEARCH_WORDS[w]||w).join(" ");
+    .replace(/(\d+)n\s*(\d+)d\b/g,"$1n $2d").split(/\s+/).map(w=>Object.hasOwn(SEARCH_WORDS,w)?SEARCH_WORDS[w]:w).join(" ");
 }
 const SEARCH_FILLER = new Set(["find","show","me","in","the","a","an","to","of","and","for"]);
 function searchAliases(values){ return (values||[]).map(v=>({norm:normalizeSearch(v),hint:""})).filter(a=>a.norm); }
@@ -9304,12 +9382,171 @@ function scoreEntry(entry, q){
   if(parts.some(p => !p)) return null;
   return {score: Math.round(Math.min(...parts.map(p => p.score)) * 0.9), why: parts.map(p => p.why).find(Boolean) || ""};
 }
-function rankEntries(index, query){
-  const q = normalizeSearch(query);
-  if(!q) return [];
-  return index.map((e, i) => ({e, i, m: scoreEntry(e, q)})).filter(x => x.m)
-    .sort((a, b) => b.m.score - a.m.score || a.i - b.i).map(x => Object.assign({}, x.e, {score: x.m.score, why: x.m.why}));
+// Resolve roles before matching catalogue copy. An origin or a passport is not
+// the visa destination, and an itinerary day is not a package length.
+const SEARCH_INTENT = {
+  words:{visas:"visa",hotels:"hotel",pickups:"pickup",flights:"flight",dubia:"dubai",duabi:"dubai",
+    dubay:"dubai",saffari:"safari",safri:"safari",safary:"safari",desrt:"desert",khalifah:"khalifa",
+    ferari:"ferrari",ferrary:"ferrari",ballon:"balloon",abudhabi:"abu dhabi",
+    mumbay:"mumbai",ballons:"balloon",balloons:"balloon",shengen:"schengen",viza:"visa"},
+  numbers:{one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10},
+  visaCities:["dubai","abu dhabi","sharjah","ajman","ras al khaimah","rak","fujairah","umm al quwain"],
+  // Only the airport and city pairs identified in the transfer listings.
+  airports:[
+    {id:"dubai-airport-transfer",code:"dxb",city:"dubai",pickupOnly:true},
+    {id:"al-maktoum-dwc-airport-transfer",code:"dwc",city:"dubai"},
+    {id:"abu-dhabi-airport-transfer",code:"auh",city:"abu dhabi",pickupOnly:true},
+    {id:"dubai-abu-dhabi-airport-transfer",code:"dxb",city:"abu dhabi"},
+    {id:"dubai-airport-to-ras-al-khaimah-transfer",code:"dxb",city:"ras al khaimah"}
+  ]
+};
+function searchPhrase(value){
+  return normalizeSearch(value).replace(/\bu a e\b/g,"uae").replace(/\bu s a\b/g,"usa")
+    .replace(/\bu k\b/g,"uk").replace(/\bu s\b/g,"us").replace(/\babu dabi\b/g,"abu dhabi")
+    .replace(/\bpick up\b/g,"pickup").replace(/\bdrop off\b/g,"dropoff").replace(/\bair port\b/g,"airport")
+    .replace(/\b(?:buj|burj) (?:kalifa|khalifa|khalif)\b/g,"burj khalifa")
+    .replace(/\b([a-z]+)(?= (?:night|day|park)\b)/g,(_,w)=>Object.hasOwn(SEARCH_INTENT.numbers,w)?SEARCH_INTENT.numbers[w]:w)
+    .replace(/\b(\d+)([nd])(?=\d)/g,"$1$2 ").replace(/\b(\d+)\s*(n|d|nights?|days?)\b/g,(_,n,u)=>n+(u[0]==="n"?" night":" day"))
+    .split(" ").map(w=>Object.hasOwn(SEARCH_INTENT.words,w)?SEARCH_INTENT.words[w]:w).join(" ");
 }
+function visaIntent(q){
+  const arrival = /\b(?:on arrival|arrival visa|voa)\b/.test(q);
+  // Prefer the named target even when the country of application also has a visa page.
+  const target = q.match(/\bfrom .+?\bto (.+)$/)?.[1] || q.split(/\bfrom\b/)[0];
+  const country = target.replace(/\bfor (?:(?:indian|uk|us|british) passport holders?|indians?|(?:dubai|uae|uk) residents?|(?:british|us|uk) citizens?)\b/g," ")
+    .replace(/\b(?:\d+ day|on arrival|voa|arrival|visit|visitor|tourist|visa|application|assistance|to|for|in|a|the|evisa|transit)\b/g," ")
+    .replace(/\s+/g," ").trim();
+  const destination = SEARCH_INTENT.visaCities.includes(country) || (!country && arrival) ? "uae" : country;
+  const note = arrival ? "Check entry rules for your passport and residence. Visa on arrival is not guaranteed."
+    : /\b\d+ day\b/.test(q) ? "Ask which visa durations and fees apply to your passport and dates."
+    : /\b(?:for|from)\b/.test(q) ? "Confirm eligibility for your passport and place of residence." : "";
+  const exact = VISA_SEARCH_INDEX.find(e=>e.title===destination || e.aliases.some(a=>a.norm===destination));
+  return {kind:"visa",q:destination,note,slug:exact?.slug};
+}
+function airportIntent(q){
+  const codes = q.match(/\b(?:dxb|dwc|auh|shj|rkt|fuj|aan)\b/g)||[];
+  const city = part=>part.match(/\b(?:dubai|abu dhabi|sharjah|ras al khaimah|rak|ajman|fujairah)\b/)?.[0]?.replace(/^rak$/,"ras al khaimah");
+  const [start,end] = q.split(/\bto\b/);
+  const departure = /\b(?:dropoff|departure|departing|return)\b/.test(q) ||
+    (end ? /\bhotel\b/.test(start) || /\b(?:airport|dxb|dwc|auh|shj|rkt|fuj|aan)\b/.test(end) : /\bhotel (?:to )?airport\b/.test(q));
+  const terminal = end ? (departure ? end : start) : q;
+  const hotel = end ? (departure ? start : end) : "";
+  const airport = city(terminal);
+  const code = codes[0] || (q.includes("al maktoum") ? "dwc" : airport==="dubai" ? "dxb" : airport==="abu dhabi" ? "auh" : "");
+  const destination = city(hotel) || (!end && q.includes("hotel") ? city(q) : "");
+  const routes = SEARCH_INTENT.airports.filter(r=>(!code || r.code===code) && (!destination || r.city===destination));
+  // Unknown or conflicting endpoints are not permission to substitute DXB.
+  const generic = q.split(" ").every(w=>["airport","transfer","pickup","dropoff","hotel","private","from","to","the"].includes(w));
+  const unknown = new Set(codes).size>1 || (!code && (airport || end || !generic)) ||
+    (hotel && (/\bairport\b/.test(hotel) || (!destination && !/\bhotel\b/.test(hotel))));
+  return {kind:"airport",q,routes:unknown?[]:routes,departure,
+    empty:"No listed transfer matches these endpoints. Ask for a quote with the airport code, hotel and direction."};
+}
+function searchIntent(value, directory=""){
+  const q = searchPhrase(value);
+  if(!q) return {kind:"none",q};
+  const stay = /\b(?:\d+ night|holiday|package|itinerary|land only|without flight)\b/.test(q);
+  const mumbai = /\b(?:dubai\b.*\bfrom mumbai|mumbai to dubai)\b/.test(q) || (directory==="package" && /^(?:from )?mumbai$/.test(q));
+  const withVisa = /\b(?:(?:with|incl|including|includes?) (?:uae |dubai )?(?:tourist )?visa|visa (?:included|inclusive))\b/.test(q);
+  if(directory==="visa" || (/\b(?:visa|evisa|voa)\b/.test(q) && !stay && !withVisa && !/\b(?:sim|addon|add on)\b/.test(q))) return visaIntent(q);
+  if(/\bsafari\b/.test(q) && /\bdessert\b/.test(q)){
+    return {kind:"none",q,suggestion:q.replace(/\bdessert\b/g,"desert")};
+  }
+  if(/\bsafari\b/.test(q) && /\b(?:without|no|avoid|skip)\b.*\b(?:dune|bashing)\b/.test(q)){
+    return {kind:"none",q,empty:"No listed option confirms a safari without dune bashing. Ask about the route and suitability before choosing."};
+  }
+  if(/\b(?:airport|dxb|dwc|auh|shj|rkt|fuj|aan)\b/.test(q) && !stay && !mumbai) return airportIntent(q);
+  const days = q.match(/\b(\d+) day\b/), nights = q.match(/\b(\d+) night\b/);
+  if(stay || withVisa || mumbai || (days && Number(days[1])>1) || directory==="package"){
+    if(withVisa && !(mumbai && mumbaiOfferOpen())){
+      return {kind:"none",q,empty:"No general package confirms visa inclusion for this search. Ask for a written quote covering your dates, passport and visa requirements."};
+    }
+    const words = (mumbai && q==="mumbai" ? "dubai" : q).replace(/\b(?:\d+ (?:day|night)|holiday|package|stay|trip|itinerary)\b/g," ")
+      .replace(/\b(?:from mumbai|mumbai to|from mumbai to|with (?:uae )?(?:tourist )?visa|visa (?:included|inclusive)|without flight|land only)\b/g," ")
+      .replace(/\s+/g," ").trim();
+    const places=DESTINATIONS.map(d=>normalizeSearch(d.name)).filter(name=>(" "+words+" ").includes(" "+name+" "));
+    return {kind:"package",q,words,place:places.length===1?places[0]:"",days:days?.[1],nights:nights?.[1],mumbai,land:/\b(?:without flight|land only)\b/.test(q)};
+  }
+  return {kind:"catalogue",q};
+}
+function searchMatch(e,intent){
+  const {kind,q} = intent;
+  if(kind==="none") return null;
+  if(kind==="visa"){
+    if(!e.v || (intent.slug && intent.slug!==e.slug)) return null;
+    const names = [e.title,...e.aliases.map(a=>a.norm)];
+    const exact = names.includes(q);
+    if(q && !exact && !names.some(name=>wordPrefix(name,q) && name.length>3)) return null;
+    const member = e.aliases.find(a=>a.norm===q)?.hint;
+    return {score:exact?110:80,why:[member,intent.note].filter(Boolean).join(" · "),quote:!!intent.note};
+  }
+  if(kind==="airport"){
+    const route = intent.routes.find(r=>r.id===e.t?.id);
+    if(!route) return null;
+    const why = intent.departure && route.pickupOnly
+      ? "Listed prices are for airport pickup only. Ask for a hotel-to-airport quote."
+      : "Confirm the airport, direction, hotel zone and vehicle for a quote.";
+    return {score:100,why,quote:true};
+  }
+  if(kind==="package"){
+    const {days,nights,mumbai,land,words} = intent;
+    if(intent.place && !e.place.includes(intent.place)) return null;
+    if(!e.p) return !days && !nights && !mumbai && !land && e.type==="holiday" ? scoreEntry(e,q) : null;
+    const duration = /^(\d+)N\s*\/\s*(\d+)D$/i.exec(e.p.dur||"");
+    if((days && days!==duration?.[2]) || (nights && nights!==duration?.[1])) return null;
+    if((mumbai || land) && e.p.id!=="dubai-city-safari-value") return null;
+    // A stop on day 4 doesn't make a package Dubai-based or four nights long.
+    const match = words ? scoreEntry({...e,other:[],category:[]},words) : {score:60};
+    if(!match) return null;
+    if(mumbai){
+      return mumbaiOfferOpen()
+        ? {score:110,url:e.url+"?offer=mumbai",quote:true,why:"From Mumbai for two eligible Indian passport holders sharing a room. Visa application included. Flights excluded. Confirm dates and charges."}
+        : {score:100,quote:true,why:"General package only. Ask for current terms for travel from Mumbai."};
+    }
+    return {...match,why:land?"Flights excluded.":match.why};
+  }
+  if(/\b(?:yas|ferrari world)\b/.test(q) && /\b[234] park\b/.test(q)){
+    const pass=q.match(/\b[234] park\b/)[0];
+    if(!e.t || !e.other.some(text=>text.includes("yas island "+pass+" "))) return null;
+    const hit=scoreEntry(e,q);
+    return hit && {...hit,score:hit.score+(e.t.id==="yas-island-theme-parks-pass"?30:0),why:"Choose the matching park pass and confirm the terms for your dates.",quote:true};
+  }
+  if(/\bburj khalifa\b/.test(q) && /\bsunset\b/.test(q)){
+    return e.t?.id==="burj-khalifa-top" && scoreEntry(e,q.replace(/\bsunset\b/,"").trim())
+      ? {score:105,why:"Ask about entry times and prices around sunset for your date.",quote:true} : null;
+  }
+  if(/\bferrari world\b/.test(q) && /\bwith transfer\b/.test(q)){
+    return e.t?.id==="ferrari-world-abu-dhabi" && scoreEntry(e,q.replace(/\bwith transfer\b/,"").trim())
+      ? {score:105,why:"Select a transfer option and check pickup coverage and price.",quote:true} : null;
+  }
+  const match = scoreEntry(e,q);
+  if(!match) return null;
+  if(/\bsafari park\b/.test(q) && ![e.title,...e.aliases.map(a=>a.norm)].some(name=>name.includes("safari park"))) return null;
+  if(/\bsafari\b/.test(q) && !/\b(?:hatta|mountain|park|zoo|wildlife)\b/.test(q)){
+    if(e.t && e.t.cat!=="Desert Safari") return null;
+    if(/\bdubai\b/.test(q) && e.t && e.t.dest!=="dubai") return null;
+    if(e.t?.id==="evening-desert-safari" && /^(?:dubai (?:desert )?safari|(?:desert )?safari (?:in )?dubai)$/.test(q)) return {score:105};
+  }
+  return match;
+}
+function rankEntries(index, query, intent=searchIntent(query)){
+  return index.map((e,i)=>({e,i,m:searchMatch(e,intent)})).filter(x=>x.m)
+    .sort((a,b)=>b.m.score-a.m.score || a.i-b.i).map(x=>({...x.e,...x.m}));
+}
+function searchHelp(intent,field){
+  if(intent.suggestion){
+    return `<p class="gs-hint gs-help">Did you mean <button type="button" class="gs-chip" data-search-field="${field}" data-suggestion="${escapeHTML(intent.suggestion)}">${escapeHTML(intent.suggestion)}</button>?</p>`;
+  }
+  return intent.empty ? `<p class="gs-hint gs-help">${escapeHTML(intent.empty)} <a class="contact-link" href="/contact/">Ask the team</a></p>` : "";
+}
+document.addEventListener("click",event=>{
+  const button=event.target.closest("button[data-search-field]");
+  if(!button) return;
+  const input=document.getElementById(button.dataset.searchField);
+  input.value=button.dataset.suggestion;
+  input.dispatchEvent(new Event("input",{bubbles:true}));
+  input.focus();
+});
 
 /* ---- Visa entries for the global search ---- */
 const VISA_SEARCH_INDEX = VISAS.map(v => {
@@ -9334,7 +9571,7 @@ const ACTIVITY_SEARCH_INDEX = TOURS.map(t => ({type:"activity", t, url:URLS.acti
   sub:destName(t.dest)+" · "+t.cat+(publicStatusOf(t)==="seasonal"?" · Seasonal":""),
   title:normalizeSearch(t.title), aliases:searchAliases([...(t.aliases||[]),...(t.options||[])]), place:searchPlaces(t.dest),
   category:[normalizeSearch(t.cat),normalizeSearch("activity "+(t.productType||""))],
-  other:[t.desc,t.description,t.duration,t.timing,t.location,t.pickup,...(t.inclusions||[])].filter(hasRealValue).map(normalizeSearch)}));
+  other:[t.desc,t.description,t.duration,t.timing,t.location,t.pickup,...(t.inclusions||[]),...activityOptionLabels(t)].filter(hasRealValue).map(normalizeSearch)}));
 const PACKAGE_SEARCH_INDEX = PACKAGES.map(p => ({type:"holiday",p,url:URLS.holiday(p),label:p.title,
   sub:destName(p.dest)+(hasRealValue(p.dur)?" · "+p.dur:""),title:normalizeSearch(p.title),aliases:[],place:searchPlaces(p.dest),
   category:[normalizeSearch("holiday package"),normalizeSearch(p.dur)],
@@ -9362,29 +9599,66 @@ const GLOBAL_SEARCH_INDEX = [
   ...COMPARISONS.map(c=>({type:"comparison",url:URLS.comparison(c),label:c.title,sub:`${comparisonTours(c).length} listings · Side-by-side comparison`,title:normalizeSearch(c.title),aliases:[],place:[...new Set(comparisonTours(c).flatMap(t=>searchPlaces(t.dest)))],category:["compare comparison",...comparisonTours(c).map(t=>normalizeSearch(t.cat))],other:[normalizeSearch(c.intro)]})),
 ];
 const SEARCH_GROUPS = [{type:"attraction",heading:"Attraction planning",label:"Attraction",limit:4}, {type:"visa", heading:"Visas", label:"Visa", limit:6}, {type:"activity", heading:"Activities", label:"Activity", limit:8}, {type:"holiday", heading:"Holidays", label:"Holiday", limit:6}, {type:"guide", heading:"Guides", label:"Guide", limit:3}, {type:"category", heading:"Categories", label:"Category", limit:4}, {type:"comparison", heading:"Comparisons", label:"Comparison", limit:4}];
-const SEARCH_SUGGESTIONS = ["Japan", "UK", "Desert safari", "Abu Dhabi", "Theme parks", "5N / 6D"];
+const SEARCH_SUGGESTIONS = ["Dubai visa", "Desert safari", "Dubai 4 nights", "Yas 2 parks"];
 
+// Only published builds split activity details into an on-demand index.
+// Discard late completions for obsolete queries, including a cleared search.
+const searchRequests = new Map();
+function pendingSearch(input,render){
+  searchRequests.delete(input);
+  if(!input?.value.trim() || typeof loadActivitySearch!=="function" || window.RAAHHI_CATALOGUE?.searchReady) return false;
+  const request={};
+  searchRequests.set(input,request);
+  const global = input.id==="globalSearch";
+  const status = document.getElementById(global?"globalSearchStatus":"tourResultsCount");
+  const box = document.getElementById(global?"globalSearchResults":"tourGrid");
+  const message = global?"Searching…":"Searching activities…";
+  status.textContent=message;
+  box.replaceChildren();
+  if(global) box.textContent=message;
+  else {
+    document.getElementById("tourLoadMore").hidden=true;
+    document.getElementById("tourPageLinks")?.replaceChildren();
+  }
+  loadActivitySearch().then(()=>{
+    if(searchRequests.get(input)!==request) return;
+    render(input.value);
+    request.afterRender?.();
+  },()=>{
+    if(searchRequests.get(input)!==request) return;
+    status.textContent="Search could not load. Try again or use the navigation links.";
+    if(global) box.textContent=status.textContent;
+    const retry=document.createElement("button");
+    retry.type="button"; retry.className="gs-chip"; retry.textContent="Retry search";
+    retry.onclick=()=>{input.focus(); render(input.value);};
+    box.append(retry);
+  });
+  return true;
+}
 let globalSearchQuery = "", globalSearchLimits = {};
 function globalSearch(query){
   const box = document.getElementById("globalSearchResults");
   const status = document.getElementById("globalSearchStatus");
   const q = normalizeSearch(query);
-  if(q !== globalSearchQuery){ globalSearchQuery=q; globalSearchLimits={}; }
-  if(!q){
+  if(pendingSearch(document.getElementById("globalSearch"),globalSearch)) return;
+  if(q !== globalSearchQuery){ globalSearchQuery=q; globalSearchLimits={}; box.closest(".search-box").scrollTop=0; }
+  if(!query.trim()){
     box.innerHTML = `<p class="gs-hint">Try:</p><div class="gs-suggest">${SEARCH_SUGGESTIONS.map(s => `<button type="button" class="gs-chip" onclick="setGlobalSearch('${s}')">${escapeHTML(s)}</button>`).join("")}</div>`;
     status.textContent = "";
     return;
   }
-  const ranked = rankEntries(GLOBAL_SEARCH_INDEX, query);
+  const intent = searchIntent(query);
+  const ranked = rankEntries(GLOBAL_SEARCH_INDEX, query, intent);
   if(!ranked.length){
     box.innerHTML = `
       <p class="gs-empty">No matching catalogue pages found for “${escapeHTML(query.trim())}”.</p>
+      ${searchHelp(intent,"globalSearch")}
       <div class="gs-browse"><span>Browse instead:</span>
         <a href="/visas/" onclick="closeModal('searchModal')">All visa destinations</a>
         <a href="/activities/" onclick="closeModal('searchModal')">UAE activities</a>
         <a href="/holidays/" onclick="closeModal('searchModal')">UAE holiday packages</a>
       </div>`;
-    status.textContent = "No results.";
+    status.textContent = "No results. " + (intent.suggestion ? `Did you mean ${intent.suggestion}?` : intent.empty||"");
     return;
   }
   // Groups are ordered by their best match, so the most relevant kind of result comes first.
@@ -9396,7 +9670,7 @@ function globalSearch(query){
       <ul>${items.slice(0, limit).map(r => `<li><a class="gs-item" href="${escapeHTML(r.url)}" onclick="closeModal('searchModal')">
         <span class="gs-type">${g.label}</span>
         <span class="gs-label">${escapeHTML(r.label)}</span>
-        <span class="gs-sub">${escapeHTML(r.sub)}${r.why ? " · " + escapeHTML(r.why) : ""}</span>${r.t||r.p||r.v ? `<span class="gs-sub">${r.t?.price?.scoped ? priceBlockHTML(r.t,true) : priceHTML(priceInfo(r.t||r.p||r.v))}</span>` : ""}</a></li>`).join("")}</ul>
+        <span class="gs-sub">${escapeHTML(r.sub)}${r.why ? " · " + escapeHTML(r.why) : ""}</span>${!r.quote && (r.t||r.p||r.v) ? `<span class="gs-sub">${r.t?.price?.scoped ? priceBlockHTML(r.t,true) : priceHTML(priceInfo(r.t||r.p||r.v))}</span>` : ""}</a></li>`).join("")}</ul>
       ${items.length > limit ? `<button type="button" class="gs-chip" onclick="moreGlobalSearch('${g.type}')">Show ${Math.min(g.limit,items.length-limit)} more ${g.heading.toLowerCase()}</button>` : ""}
     </section>`; }).join("");
   const counts = groups.map(({g, items}) => `${items.length} ${items.length === 1 ? g.label.toLowerCase() : g.heading.toLowerCase()}`);
@@ -9417,7 +9691,7 @@ function openSearch(){
 }
 function globalSearchKey(e){
   const box = document.getElementById("globalSearchResults"), input = document.getElementById("globalSearch");
-  if(e.key === "Enter" && e.target === input){ e.preventDefault(); const first = box.querySelector("a.gs-item"); if(first){ closeModal("searchModal"); location.href = first.getAttribute("href"); } return; }
+  if(e.key === "Enter" && e.target === input){ e.preventDefault(); const first = box.querySelector("a.gs-item"); if(first) first.click(); return; }
   listKeyNav(e, input, box, null); // Escape is handled by the modal (closes it and restores focus)
 }
 // "/" opens the global search from anywhere except while typing in a field.
@@ -10356,18 +10630,121 @@ document.querySelectorAll("[data-contact]").forEach(el => {
     } else el.removeAttribute("href");
   }
 });
-let _lastGridColumns = {visa:gridColumnCount("visa"), tour:gridColumnCount("tour"), package:gridColumnCount("package")};
-let _gridResizeTimer = null;
-window.addEventListener("resize", () => {
-  clearTimeout(_gridResizeTimer);
-  _gridResizeTimer = setTimeout(() => {
-    const next = {visa:gridColumnCount("visa"), tour:gridColumnCount("tour"), package:gridColumnCount("package")};
-    if(next.visa !== _lastGridColumns.visa && document.getElementById("page-visas")?.classList.contains("active")) renderVisaGrid();
-    if(next.tour !== _lastGridColumns.tour && activeTourDest && document.getElementById("page-tours")?.classList.contains("active")) renderTours();
-    if(next.package !== _lastGridColumns.package && activePkgDest && document.getElementById("page-packages")?.classList.contains("active")) renderPkgGrid();
-    _lastGridColumns = next;
-  }, 140);
-});
+// Each history entry owns its directory and optional search dialog. Nothing is
+// added to links, analytics, persistent storage or the enquiry form.
+function directoryKind(){
+  if(activeTourDest) return "tour";
+  if(activePkgDest) return "pkg";
+  if(document.querySelector(".catalogue-page-grid")) return "slice";
+  return document.querySelector("#page-visas.active") ? "visa" : "";
+}
+function saveSearchView(link){
+  const kind=directoryKind();
+  const modal=document.querySelector("#searchModal.open");
+  if(!kind && !modal && !history.state?.catalogueView) return;
+  const value=id=>document.getElementById(id)?.value || "";
+  const hit=link?.closest("#globalSearchResults, #tourGrid, .catalogue-pagination, .catalogue-page-grid, #pkgResultsCount, #pkgGrid, #visaGrid");
+  const view={
+    path:location.pathname, kind,
+    query:kind ? value(kind+"Search") : "",
+    category:activeTourCat, status:value("tourAvailFilter"), duration:value("tourDurFilter"),
+    limit:kind==="tour"?tourLimit:kind==="pkg"?pkgLimit:visaLimit,
+    focus:hit ? link.getAttribute("href") : "", suggestion:!!link?.closest("#visaSearchSuggestions"),
+    pager:hit?.matches(".catalogue-pagination") ? [...document.querySelectorAll(".catalogue-pagination a")].indexOf(link) : -1,
+    scroll:window.scrollY,
+    modal:modal ? {query:value("globalSearch"),limits:globalSearchLimits,scroll:modal.querySelector(".search-box").scrollTop,
+      home:_modalOpener?.id==="homeSearch"} : null
+  };
+  // Do not let an unavailable browser history API interfere with navigation.
+  try{history.replaceState({...history.state,catalogueView:view},"");}catch{}
+}
+function expireSearchOffer(){
+  if(mumbaiOfferOpen()) return;
+  // The browser can keep a fully rendered document past the existing cutoff.
+  document.querySelector(".mumbai-offer-link")?.remove();
+  if(CURRENT?.p?.id==="dubai-city-safari-value" && document.querySelector(".mumbai-price")){
+    renderPkgDetail(CURRENT.p.id,CURRENT.p.dest);
+    applySeo();
+    updateCurrencyDisplays();
+  }
+  const selector='a[href$="?offer=mumbai"]';
+  if(document.querySelector("#pkgResultsCount "+selector)) renderPkgGrid();
+  if(document.querySelector("#globalSearchResults "+selector)) globalSearch(document.getElementById("globalSearch").value);
+}
+function restoreSearchView(view){
+  const kind=directoryKind();
+  const field=kind ? document.getElementById(kind+"Search") : null;
+  if(field && view.kind===kind){
+    field.value=view.query;
+    if(kind==="tour"){
+      tourLimit=view.limit||ACTIVITY_PAGE_SIZE;
+      activeTourCat=view.category;
+      document.getElementById("tourCategoryFilter").value=activeTourCat;
+      document.getElementById("tourAvailFilter").value=view.status;
+      document.getElementById("tourDurFilter").value=view.duration;
+      renderTours();
+    }else if(kind==="pkg"){
+      pkgLimit=view.limit||PACKAGE_PAGE_SIZE;
+      renderPkgGrid();
+    }else{
+      visaLimit=view.limit||VISA_PAGE_SIZE;
+      closeVisaSuggestions();
+      renderVisaGrid();
+    }
+  }
+  if(view.modal){
+    const trigger=view.modal.home && document.getElementById("homeSearch");
+    (trigger?.offsetWidth?trigger:document.querySelector(".search-trigger"))?.focus({preventScroll:true});
+    document.getElementById("globalSearch").value=view.modal.query;
+    globalSearchQuery=normalizeSearch(view.modal.query);
+    globalSearchLimits=view.modal.limits;
+    openSearch();
+  }
+  const focus=()=>{
+    const selector=view.modal ? "#globalSearchResults a" :
+      "#tourGrid h3 a, .catalogue-page-grid h3 a, #pkgResultsCount a, #pkgGrid h3 a, #visaGrid h3 a";
+    const target=view.pager>=0 ? document.querySelectorAll(".catalogue-pagination a")[view.pager] :
+      [...document.querySelectorAll(selector)].find(a=>a.getAttribute("href")===view.focus);
+    const fallback=view.modal?document.getElementById("globalSearch"):field;
+    if(view.focus || view.suggestion || view.modal) (target || fallback)?.focus({preventScroll:true});
+    window.scrollTo({top:view.scroll,behavior:"instant"});
+    if(view.modal) document.querySelector("#searchModal .search-box").scrollTop=view.modal.scroll;
+    if(target && (target.getBoundingClientRect().top<document.getElementById("site-header").offsetHeight || target.getBoundingClientRect().bottom>innerHeight)){
+      target.scrollIntoView({block:"center",behavior:"instant"});
+    }
+  };
+  // Wait for the same lazy index as the renderer, without reapplying a saved
+  // query if the visitor already started typing or left the dialog.
+  const request=searchRequests.get(view.modal?document.getElementById("globalSearch"):field);
+  if(request){
+    request.afterRender=()=>{
+      if(!view.modal || document.querySelector("#searchModal.open")) focus();
+    };
+  }else focus();
+}
+if(PRERENDERED){
+  let leaving=false;
+  document.addEventListener("click",event=>{
+    const link=event.target.closest("a[href]");
+    if(!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+      link.target==="_blank" || link.origin!==location.origin || link.getAttribute("href").startsWith("#")) return;
+    // Capture before closing a search dialog or removing a visa suggestion.
+    saveSearchView(link);
+    leaving=true;
+  },true);
+  window.addEventListener("pagehide",()=>{ if(!leaving) saveSearchView(); });
+  window.addEventListener("pageshow",event=>{
+    leaving=false;
+    expireSearchOffer();
+    const view=history.state?.catalogueView;
+    if(!view || view.path!==location.pathname) return;
+    if(event.persisted || performance.getEntriesByType("navigation")[0]?.type==="back_forward"){
+      // Native form restoration can happen after pageshow.
+      setTimeout(()=>restoreSearchView(view),0);
+    }
+  });
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden) expireSearchOffer();});
+}
 
 document.querySelectorAll("[data-visa-count]").forEach(el => { el.textContent = VISAS.length; }); // never a hard-coded statistic
 // data-catalogue-count="visas|tours|packages[:destination]" -- catalogue counts, always from the data.

@@ -1,3 +1,4 @@
+import {checkDiscovery} from './check-discovery.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
@@ -53,4 +54,5 @@ try{
  assert(await live.evaluate(()=>['/activities/dubai/page/1/','/activities/dubai/page/02/','/activities/dubai/page/99/','/activities/dubai/page/2/extra/','/activities/ras-al-khaimah/page/2/'].every(p=>routeKind(p).kind==='notfound')));
  assert.deepEqual(errors,[]);
  console.log('PASS 169 activities in independent no-JS 24-card slices; exact schema/order, self canonicals, prev/next/start, strict routes, progressive Load More, full-destination filters and four viewport widths');
+ await checkDiscovery(browser,origin);
 }finally{await browser.close();server.close();}
