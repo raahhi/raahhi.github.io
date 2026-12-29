@@ -108,16 +108,20 @@ try {
     const graph = await page.locator('script[type="application/ld+json"]').first().textContent();
     assert(!/"@type"\s*:\s*"Offer"/.test(graph));
     await page.locator('.detail-heading button').filter({hasText:'Request a callback or email'}).click();
+    await page.locator('#holidayEnquiryFields summary').click();
     await page.locator('#holidayHotelCategory').selectOption('4-star');
+    const upgrade=await page.locator('#callbackContextDetails').innerText();
+    assert.match(upgrade,/Separate quote/);
+    assert(!upgrade.includes('₹36,900')&&!upgrade.includes('₹73,800'));
     assert.equal(await page.locator('#holidayHotel option').count(),1);
     await page.locator('#holidayHotelCategory').selectOption('as-listed');
-    await page.locator('#holidayHotel').selectOption('');
+    assert.equal(await page.locator('#holidayHotel').inputValue(),'');
+    assert.equal(await page.locator('#holidayHotel').isVisible(),false,'No empty hotel selector for this offer');
     assert((await page.locator('#holidayEnquiryFields').textContent()).includes('needs a separate quote'));
     const quote=await page.locator('#callbackContextDetails').innerText();
     assert(!breakdown.test(quote) && ['₹36,900 per person before taxes','₹73,800 for two adults before taxes, based on double sharing'].every(item=>quote.includes(item)));
-    for(const id of ['#callbackContextDetails','#holidayEnquiryFields']){
-      assert.equal(await page.locator(id+' [data-mumbai-estimate]').count(),2);
-    }
+    assert.equal(await page.locator('#callbackContextDetails [data-mumbai-estimate]').count(),2);
+    assert.equal(await page.locator('#holidayEnquiryFields [data-mumbai-estimate]').count(),0,'The form displays a single current price basis');
     await page.evaluate(()=>window.dispatchEvent(new StorageEvent('storage',{key:'raahhi.currency',newValue:'JPY'})));
     await checkAmounts(page,'JPY');
     // Simulate isolated supplier/display rate fixtures. The public USD records are never rewritten.

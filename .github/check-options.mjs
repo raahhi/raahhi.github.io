@@ -173,7 +173,8 @@ try{
  const shuttle=registry[overnight].options.find(x=>x.label.startsWith('Desert Safari & Overnight Camp')&&x.label.endsWith('Without transfer'));
  await nightPicker.selectOption(shuttle.id);
  const overnightGuests=page.locator('#tourEnqGuests');
- await overnightGuests.press('ArrowUp');await overnightGuests.press('ArrowUp');
+ assert.equal(await overnightGuests.inputValue(),'','No assumed guest count');
+ for(let n=0;n<4;n++) await overnightGuests.press('ArrowUp');
  assert.equal(await overnightGuests.inputValue(),'4');
  await page.locator('.mobile-enquiry-bar button').click();
  const context=await page.locator('#callbackContextDetails').textContent();
@@ -377,7 +378,10 @@ try{
  assert((await page.locator('.page.active .bb-price').textContent()).includes('Price confirmed on enquiry for this option'));
  assert.equal(await page.locator('.page.active .bb-price [data-usd-cents]').count(),0,'Unpriced hotel preferences do not inherit a starting price');
  await page.locator('#pkgEnqTravellers').fill('3');await page.evaluate(()=>enquireAboutProduct('holiday','dubai-grand-stopover'));
- assert.equal(await page.locator('#holidayAdults').inputValue(),'3');
+ assert.equal(await page.locator('#holidayTravellers').inputValue(),'3');
+ assert.equal(await page.locator('#holidayAdults').inputValue(),'','A total is not a confirmed adult count');
+ assert(!await page.locator('#holidayAdults').isVisible());
+ await page.locator('#holidayEnquiryFields summary').click();
  await page.locator('#holidayHotelCategory').selectOption('5-star');
  assert((await page.locator('#callbackContextDetails').textContent()).includes('Price confirmed on enquiry for the requested hotel category'),'A category upgrade cannot inherit the base package price');
  await page.locator('#holidayHotel').selectOption(hotel.id);
