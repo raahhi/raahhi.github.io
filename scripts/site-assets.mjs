@@ -52,6 +52,12 @@ export async function compileSiteAssets(source, appScript, catalogue, publicPath
   if(!optionDeclaration) throw new Error('Missing checked product option register');
   const otherOptions = Object.fromEntries(Object.entries(JSON.parse(optionDeclaration[1])).filter(([id])=>!activityIds.has(id)));
   runtime = runtime.replace(optionDeclaration[0], ()=>'const PRODUCT_OPTION_CATALOGUE = '+JSON.stringify(publicCatalogueData(otherOptions))+';');
+  // The activity review has already run in the authoring page that supplied
+  // catalogue.tours. Never reapply it to the smaller, per-route detail chunks.
+  const reviewStart = runtime.indexOf('// BEGIN activity publication review');
+  const reviewEnd = runtime.indexOf('// END activity publication review');
+  if(reviewStart < 0 || reviewEnd < reviewStart) throw new Error('Activity publication review boundaries missing');
+  runtime = runtime.slice(0, reviewStart) + runtime.slice(reviewEnd + '// END activity publication review'.length);
   const summaryStart = 'function activitySummaryText(record){';
   const searchOther = 'other:[t.desc,t.description,t.duration,t.timing,t.location,t.pickup,...(t.inclusions||[])].filter(hasRealValue).map(normalizeSearch)';
   if (!runtime.includes(summaryStart) || !runtime.includes(searchOther)) throw new Error('Catalogue summary/search integration changed');

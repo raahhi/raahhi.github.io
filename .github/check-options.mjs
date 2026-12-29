@@ -1,3 +1,4 @@
+import {checkCommercialScope} from './check-commercial-scope.mjs';
 import {checkBalloonOptions} from './check-balloon-options.mjs';
 import {mockEnquiryDelivery} from './enquiry-test-fixture.mjs';
 import {chromium} from 'playwright';
@@ -48,7 +49,7 @@ for(const [key,config] of Object.entries(registry)){
    assert.equal(option.policy.status,'unconfirmed');
    assert.deepEqual(option.policy.paragraphs,[]);
   }else{
-   assert.equal(option.policy.status,'verified','Published choices carry checked source terms');
+   assert.equal(option.policy.status,'verified','Original option evidence retains source terms for review');
    assert(option.policy.paragraphs.length&&option.policy.source===config.source);
    verifiedPolicyCount++;
   }
@@ -73,6 +74,7 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base='htt
 const browser=await chromium.launch();
 try{
  await checkBalloonOptions(browser,base);
+ await checkCommercialScope(browser,base,registry,prices);
  const page=await browser.newPage({viewport:{width:390,height:900}}),errors=[],requests=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));
  await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
@@ -440,5 +442,5 @@ try{
   await open('/visas/united-arab-emirates/');await page.evaluate(()=>openVisaEnquiry('united-arab-emirates'));await page.screenshot({path:dir+'/visa-enquiry-mobile.png'});
  }
  assert.deepEqual(errors,[]);
- console.log(`PASS ${Object.keys(registry).length} mappings; ${optionCount} checked choices; ${pricedCount} exact USD discounts; option/policy synchronization; holiday and visa validation, summaries, currency integrity and mobile layouts`);
+ console.log(`PASS ${Object.keys(registry).length} mappings; ${optionCount} archived choices; ${pricedCount} exact USD discounts; option/policy synchronization; holiday and visa validation, summaries, currency integrity and mobile layouts`);
 }finally{await browser.close();server.close();}

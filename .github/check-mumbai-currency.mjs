@@ -12,6 +12,10 @@ const errors = [];
 const types = {'.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.webp':'image/webp','.svg':'image/svg+xml','.json':'application/json'};
 const table = JSON.parse(source.match(/^const FX_RATES = (.*);$/m)[1]);
 
+// A link click can commit the navigation before the new header is parsed.
+// Check the actual visible and enabled control on this page and after reloads.
+const waitForCurrency = page=>page.locator('[data-currency-select]:enabled').waitFor({state:'visible'});
+
 async function fixture(viewport){
   const context = await browser.newContext({viewport});
   const page = await context.newPage();
@@ -32,7 +36,7 @@ async function fixture(viewport){
   await page.getByRole('link',{name:'View Mumbai offer and enquire'}).click();
   assert.equal(new URL(page.url()).search,'?offer=mumbai');
   const select = page.locator('[data-currency-select]');
-  await page.waitForFunction(()=>!document.querySelector('[data-currency-select]').disabled);
+  await waitForCurrency(page);
   return {page,select,context};
 }
 
@@ -62,7 +66,7 @@ try {
     for(const code of codes){
       await select.selectOption(code);
       await checkAmounts(page,code);
-      await page.reload(); await page.waitForFunction(()=>!document.querySelector('[data-currency-select]').disabled);
+      await page.reload(); await waitForCurrency(page);
       assert.equal(await select.inputValue(),code); await checkAmounts(page,code);
     }
     await select.selectOption('INR');
@@ -148,6 +152,7 @@ try {
     const linked = page.locator('tr').filter({has:page.locator('a[href="'+path+'"]')});
     assert((await linked.locator('[data-usd-cents="42300"]').textContent()) === 'USD 423.00',await linked.innerText());
     const cards = page.locator('.card, .pkg-card').filter({has:page.locator('a[href="'+path+'"]')});
+    assert.equal((await cards.first().locator('.price-label').innerText()).trim(),'Starting from');
     assert.equal(await cards.first().locator('[data-usd-cents="42300"]').textContent(),'USD 423.00');
     console.log('PASS', width+'×'+height, '18 currencies, first load and reloads, hotel reset, callback, FX edge cases, public package and hub.');
     await page.clock.setFixedTime(new Date('2027-02-27T00:01:00+04:00'));
