@@ -93,6 +93,41 @@ function intersections(){
   return {coords:[panel.top,panel.bottom,sticky?.top],choice:panel.width>0 && panel.top>=0 && panel.top<innerHeight,blocked:actions.filter(a=>area(panel,a.getBoundingClientRect())>0).map(a=>a.className),sticky:area(panel,sticky)};
 }
 
+// A first visit may be interrupted by a rotation or by resizing a window.
+// A visible button also has to be above the sticky controls and hit-testable.
+async function checkChoiceFocus(browser,width,height){
+  const f=await fixture(browser,width,height),{p,open}=f;
+  try{
+    await open(variant);
+    const panel=p.locator('#analyticsChoice');
+    await panel.getByRole('link',{name:'Privacy settings'}).press('Enter');
+    await p.keyboard.press('Space');
+    await p.setViewportSize(width===1440?{width:390,height:844}:{width:height,height:width});
+    const focusClear=async selector=>{
+      await p.waitForFunction(s=>{
+        const el=document.querySelector('#analyticsChoice '+s);
+        if(!el || el!==document.activeElement)return false;
+        const r=el.getBoundingClientRect(),bar=document.querySelector('.page.active .mobile-enquiry-bar').getBoundingClientRect();
+        return r.top>=document.getElementById('site-header').getBoundingClientRect().bottom &&
+          r.bottom<=(bar.height?bar.top:innerHeight) && document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el;
+      },selector,{timeout:4000});
+    };
+    await focusClear('[name=analytics]');
+    assert(await panel.locator('[name=analytics]').isChecked());
+    await p.keyboard.press('Space');
+    for(const target of ['[name=ads]','[name=googleAds]','a[href="/privacy/"]','[data-save]']){
+      await p.keyboard.press('Tab');await focusClear(target);
+    }
+    await p.keyboard.press('Enter');
+    assert(!await panel.isVisible());
+    await p.setViewportSize({width,height});
+    await open(variant);
+    assert(!await panel.isVisible());
+    assert.equal(f.saves.length+f.chats.length+f.traffic.length+f.tracking.length,0);
+    console.log('PASS keyboard-accessible privacy controls after resize from',width,height);
+  }finally{await f.close();}
+}
+
 async function checkLayout(browser,width,height){
   const f=await fixture(browser,width,height),{p,open,choice}=f;
   try{
@@ -621,6 +656,7 @@ async function checkGuardAndGroup(browser){
 
 export async function checkEnquiryJourney(browser){
   for(const [w,h] of widthPairs)await checkLayout(browser,w,h);
+  for(const [w,h] of [[320,568],[390,844],[1440,900]])await checkChoiceFocus(browser,w,h);
   for(const w of [390,1440]){
     await checkFocus(browser,w);
     await checkDirect(browser,w);

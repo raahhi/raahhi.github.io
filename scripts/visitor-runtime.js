@@ -116,6 +116,26 @@
   placeChoice();
   mobile.addEventListener('change',placeChoice);
   short.addEventListener('change',placeChoice);
+  // Native Tab scrolling cannot see the sticky header or enquiry bar.
+  // Recheck the focused inline choice after layout, including on rotation.
+  function revealChoice(){
+    const control=document.activeElement;
+    if(!panel.hasAttribute('data-inline') || panel.hidden || !panel.contains(control))return;
+    requestAnimationFrame(()=>{
+      if(control!==document.activeElement || panel.hidden || !panel.hasAttribute('data-inline'))return;
+      const rect=control.getBoundingClientRect();
+      const bar=document.querySelector('.page.active .mobile-enquiry-bar')?.getBoundingClientRect();
+      const top=(document.getElementById('site-header')?.getBoundingClientRect().bottom||0)+8;
+      const bottom=(bar?.height?bar.top:innerHeight)-8;
+      if(rect.height && bottom>top && (rect.top<top || rect.bottom>bottom)){
+        window.scrollBy({top:(rect.top+rect.bottom-top-bottom)/2,behavior:'instant'});
+      }
+    });
+  }
+  panel.addEventListener('focusin',event=>{
+    if(event.target.matches(':focus-visible,input'))revealChoice();
+  });
+  window.addEventListener('resize',revealChoice);
   function choice(measure,advertise,googleMeasurement){
     const value=measure&&!blocked()?'allow':'decline';
     window.raahhiMeta?.setConsent(advertise);
