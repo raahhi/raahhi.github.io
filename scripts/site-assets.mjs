@@ -38,8 +38,8 @@ export async function compileSiteAssets(source, appScript, catalogue, publicPath
   // Lists retain card/filter facts. Long detail copy belongs to its activity page and the
   // complete full-text search index loads on demand. Authoring/prerender stays unchanged.
   let runtime = originalRuntime.slice(0, dataStart) +
-    'window.RAAHHI_MEDIA=window.RAAHHI_CATALOGUE.media;\n' +
-    'const TOURS = window.RAAHHI_CATALOGUE.tours.map(t=>Object.assign({},t,window.RAAHHI_CATALOGUE.detail?.[t.id]||{}));\n' +
+    'window.RAAHHI_MEDIA=window.RAAHHI_CATALOGUE?.media;\n' +
+    'const TOURS = (window.RAAHHI_CATALOGUE?.tours||[]).map(t=>Object.assign({},t,window.RAAHHI_CATALOGUE.detail?.[t.id]||{}));\n' +
     addon + '\n' + originalRuntime.slice(dataEnd);
   // Activity prices already travel in the shared catalogue. Do not ship a second
   // copy of their source/rate metadata in the runtime price registry.
@@ -100,6 +100,12 @@ export async function compileSiteAssets(source, appScript, catalogue, publicPath
   if (!googleAdsRuntime.includes(publicPathMarker) || !publicPaths.length) throw new Error('Google Ads public-route allowlist is missing');
   runtime += '\n' + googleAdsRuntime.replace(publicPathMarker, JSON.stringify(publicPaths));
   runtime += '\n' + await readFile(new URL('./visitor-runtime.js',import.meta.url),'utf8');
+  // A failed catalogue fetch must leave the server-rendered listings intact.
+  // Keep the classic global handlers, but skip page activation and optional
+  // runtimes together. They also stayed off when this dependency failed before.
+  const activation = '// BEGIN published page activation';
+  if(runtime.split(activation).length!==2) throw Error('Page activation boundary changed');
+  runtime = runtime.replace(activation,'if (TOURS.length) {') + '\n}';
   const [js, css] = await Promise.all([
     // Classic script transform, deliberately without wrapping or module
     // format. Only local identifiers may be shortened (see UI regressions).
@@ -132,7 +138,7 @@ export async function compileSiteAssets(source, appScript, catalogue, publicPath
       if (Object.hasOwn(compact, key)) { detail[key] = compact[key]; delete compact[key]; }
     }
     if (Object.keys(detail).length) {
-      const content = 'window.RAAHHI_CATALOGUE.detail=' + JSON.stringify({[t.id]:detail}) + ';';
+      const content = 'if(window.RAAHHI_CATALOGUE)window.RAAHHI_CATALOGUE.detail=' + JSON.stringify({[t.id]:detail}) + ';';
       detailUrls.set(t.id, asset('activity-' + t.id, 'js', content));
       detailSizes.push({bytes:Buffer.byteLength(content), gzipBytes:gzipSync(content).length});
     }

@@ -13,7 +13,7 @@ const clear=el=>{
 
 export async function checkAccess(browser,origin){
   for(const [width,height] of [[320,568],[390,844],[1440,900]]){
-    for(const mode of ['no-script','missing-app','missing-options','interactive']){
+    for(const mode of ['no-script','missing-app','missing-options','missing-catalogue','interactive']){
       const ctx=await browser.newContext({javaScriptEnabled:mode!=='no-script',viewport:{width,height},
         hasTouch:width<600,serviceWorkers:'block',reducedMotion:'reduce'});
       const failures=[];
@@ -22,6 +22,7 @@ export async function checkAccess(browser,origin){
           const q=r.request(),url=new URL(q.url());
           if(q.method()==='GET' && url.origin===origin){
             if(mode==='missing-app' && /^\/assets\/app\..*\.js$/.test(url.pathname))return r.abort();
+            if(mode==='missing-catalogue' && /^\/assets\/catalogue\..*\.js$/.test(url.pathname))return r.abort();
             if(mode==='missing-options' && /^\/assets\/activity-.*\.js$/.test(url.pathname))return r.abort();
             return r.continue();
           }
@@ -50,6 +51,14 @@ export async function checkAccess(browser,origin){
             assert(await email.evaluate(visibleFocus));
             if(path===holiday)assert.match(await p.locator('.detail-heading .package-whatsapp').first().getAttribute('href'),/\/whatsapp\/package\/dubai-city-safari-value$/);
             if(width<900 && [safari,uae].includes(path))assert(await p.locator('.mobile-enquiry-bar .email-fallback').evaluate(clear));
+          }
+          if(mode==='missing-catalogue'){
+            await p.goto(origin+'/');
+            assert.equal(await p.locator('main [data-catalogue-count="tours"]').textContent(),'169');
+            await p.keyboard.press('/');
+            assert.equal(await p.locator('#searchModal:visible').count(),0);
+            assert.equal(await p.locator('html[data-interactive]').count(),0);
+            assert.equal(await p.locator('#analyticsChoice:visible').count(),0);
           }
           if(mode!=='missing-options'){
             await p.goto(origin+'/activities/dubai/');

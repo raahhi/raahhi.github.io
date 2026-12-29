@@ -10666,7 +10666,7 @@ function globalSearchKey(e){
 }
 // "/" opens the global search from anywhere except while typing in a field.
 document.addEventListener("keydown", e => {
-  if(e.defaultPrevented || e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+  if(!TOURS.length || e.defaultPrevented || e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
   const t = e.target;
   if(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
   if(document.querySelector(".modal-backdrop.open")) return;
@@ -11698,6 +11698,7 @@ function restoreSearchView(view){
     };
   }else focus();
 }
+// BEGIN published page activation
 if(PRERENDERED){
   // Timers can be suspended in background tabs. Also check on activation,
   // visibility and pageshow so a stale offer cannot dispatch a general chat.
