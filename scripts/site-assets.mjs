@@ -20,7 +20,7 @@ export function publicCatalogueData(value) {
 
 // Keep the authoring preview intact. Only the published assets are optimized.
 // Top-level names must survive: static HTML uses inline event handlers.
-export async function compileSiteAssets(source, appScript, catalogue, publicPaths) {
+export async function compileSiteAssets(source, appScript, catalogue, publicPaths, media) {
   const styles = source.match(/<style>([\s\S]*?)<\/style>/);
   if (!styles) throw new Error('Missing shared stylesheet');
   const auditStart = appScript.indexOf('const MEDIA_SOURCES = {');
@@ -38,6 +38,7 @@ export async function compileSiteAssets(source, appScript, catalogue, publicPath
   // Lists retain card/filter facts. Long detail copy belongs to its activity page and the
   // complete full-text search index loads on demand. Authoring/prerender stays unchanged.
   let runtime = originalRuntime.slice(0, dataStart) +
+    'window.RAAHHI_MEDIA=window.RAAHHI_CATALOGUE.media;\n' +
     'const TOURS = window.RAAHHI_CATALOGUE.tours.map(t=>Object.assign({},t,window.RAAHHI_CATALOGUE.detail?.[t.id]||{}));\n' +
     addon + '\n' + originalRuntime.slice(dataEnd);
   // Activity prices already travel in the shared catalogue. Do not ship a second
@@ -58,6 +59,18 @@ export async function compileSiteAssets(source, appScript, catalogue, publicPath
   const reviewEnd = runtime.indexOf('// END activity publication review');
   if(reviewStart < 0 || reviewEnd < reviewStart) throw new Error('Activity publication review boundaries missing');
   runtime = runtime.slice(0, reviewStart) + runtime.slice(reviewEnd + '// END activity publication review'.length);
+  // The published script hydrates completed HTML. Keep author diagnostics,
+  // static export and crawler-file generation in the build only.
+  for (const [from,to] of [
+    ['function sitemapPaths(){','/* ============ DESTINATION MEDIA'],
+    ['function validateMedia(){','/* ============ INIT ============']
+  ]) {
+    const start=runtime.indexOf(from), end=runtime.indexOf(to,start);
+    if(start<0 || end<0)throw Error('Build helper boundary changed: '+from);
+    runtime=runtime.slice(0,start)+runtime.slice(end);
+  }
+  runtime=runtime.replace('if(!IS_PRERENDER_RUN) validateProducts();','')
+    .replace('if(IS_PRERENDER_RUN) prerenderSnapshot(meta);','');
   const summaryStart = 'function activitySummaryText(record){';
   const searchOther = 'other:[t.desc,t.description,t.duration,t.timing,t.location,t.pickup,...(t.inclusions||[]),...activityOptionLabels(t)].filter(hasRealValue).map(normalizeSearch)';
   if (!runtime.includes(summaryStart) || !runtime.includes(searchOther)) throw new Error('Catalogue summary/search integration changed');
@@ -88,9 +101,14 @@ export async function compileSiteAssets(source, appScript, catalogue, publicPath
   runtime += '\n' + googleAdsRuntime.replace(publicPathMarker, JSON.stringify(publicPaths));
   runtime += '\n' + await readFile(new URL('./visitor-runtime.js',import.meta.url),'utf8');
   const [js, css] = await Promise.all([
-    transform(runtime, {loader:'js', target:'es2020', minifyWhitespace:true, minifySyntax:true, minifyIdentifiers:false, legalComments:'none'}),
+    // Classic script transform, deliberately without wrapping or module
+    // format. Only local identifiers may be shortened (see UI regressions).
+    transform(runtime, {loader:'js', target:'es2020', minify:true, charset:'utf8', legalComments:'none'}),
     transform(styles[1], {loader:'css', minify:true, legalComments:'none'})
   ]);
+  if(/\b(?:sitemapPaths|sitemapXml|robotsTxt|llmsTxt|addEmailFallbacks|prerenderSnapshot|validateProducts|validateMedia)\s*\(/.test(js.code)){
+    throw Error('A public path still calls a build helper');
+  }
   const files = new Map();
   function asset(name, extension, content) {
     if (extension === 'js' && (supplierDomain.test(content) || /\bRayna Tours\b/i.test(content))) {
@@ -105,7 +123,7 @@ export async function compileSiteAssets(source, appScript, catalogue, publicPath
   const scriptUrl = asset('app', 'js', js.code);
   const styleUrl = asset('site', 'css', css.code);
   const detailKeys = ['description', 'faqs', 'importantInformation', 'exclusions', 'cancellationPolicy', 'sources',
-    'highlights', 'restrictions', 'itinerary', 'pickup', 'meetingPoint', 'inclusions', 'location', 'timing', 'optionConfig'];
+    'highlights', 'restrictions', 'itinerary', 'pickup', 'meetingPoint', 'inclusions', 'location', 'timing', 'optionConfig', 'choiceGuide'];
   const detailUrls = new Map();
   const detailSizes = [];
   const tours = catalogue.tours.map(t => {
@@ -122,7 +140,7 @@ export async function compileSiteAssets(source, appScript, catalogue, publicPath
   });
   const searchContent = 'window.RAAHHI_SEARCH_OTHER=' + JSON.stringify(catalogue.searchOther) + ';';
   const searchUrl = asset('search', 'js', searchContent);
-  const catalogueContent = 'window.RAAHHI_CATALOGUE=' + JSON.stringify({tours, searchUrl, searchReady:false}) + ';';
+  const catalogueContent = 'window.RAAHHI_CATALOGUE=' + JSON.stringify({tours, searchUrl, searchReady:false, media}) + ';';
   const catalogueUrl = asset('catalogue', 'js', catalogueContent);
   const images = new Map();
   for (const match of source.matchAll(/data:image\/(png|jpeg);base64,([A-Za-z0-9+/=\s]+)(?=")/g)) {

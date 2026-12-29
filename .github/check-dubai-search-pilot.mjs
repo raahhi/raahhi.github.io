@@ -80,7 +80,12 @@ try{
         assert(!await page.locator('#page-pkg-detail').isVisible());
         assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'noindex,nofollow');
         assert.equal(await page.locator('script[type="application/ld+json"]').count(),0);
-        await page.locator('#mumbai-loading a').click();
+        const fallback=page.locator('#mumbai-loading');
+        assert.equal(await fallback.locator('a').count(),2);
+        const email=fallback.getByRole('link',{name:'email Raahhi',exact:true});
+        assert(await email.isVisible());
+        assert.equal(await email.getAttribute('href'),'mailto:inquire@raahhi.com');
+        await fallback.getByRole('link',{name:'view the general package',exact:true}).click();
         assert.equal(page.url(),site+trip);
         assert(await page.locator('#page-pkg-detail').isVisible());
       }

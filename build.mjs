@@ -5,6 +5,7 @@ import { join, dirname } from 'node:path';
 import { chromium } from 'playwright';
 import { compileSiteAssets } from './scripts/site-assets.mjs';
 import { loadLocalMedia } from './scripts/local-media.mjs';
+import { responsiveMedia } from './scripts/responsive-media.mjs';
 import { indexNowKey } from './scripts/indexnow.mjs';
 import { faviconSvg as ivoryFavicon } from './workers/leads/favicon.mjs';
 import {validateRegistry, registryAtRef, validatePublishedGraph} from './scripts/published-urls.mjs';
@@ -18,7 +19,30 @@ const publishedURLs = JSON.parse(await readFile(join(ROOT, 'source', 'published-
 validateRegistry(publishedURLs, registryAtRef(process.env.RAAHHI_URL_BASELINE || 'HEAD'));
 // Image errors can fire while the parser is still reading the page, before app.js loads.
 // hydrate() drains this queue using the real fallback handler once the app is ready.
-const EARLY_IMAGE_FALLBACK = '<script data-image-fallback-bootstrap>window.__imgFallbackQueue=[];window.imgFallback=function(el){window.__imgFallbackQueue.push(el);};</script>';
+// Keep the loaded layout during normal startup. If the deferred code never
+// runs, expose the email alternatives even on a stalled connection.
+const EARLY_IMAGE_FALLBACK = `<script data-image-fallback-bootstrap>
+window.__imgFallbackQueue=[];window.imgFallback=function(el){window.__imgFallbackQueue.push(el)};
+(function(){
+  var root=document.documentElement;
+  root.setAttribute("data-boot","");
+  // Layout hint only. The consent handler still owns every decision,
+  // expiry, privacy signal and optional script. Never write a preference.
+  try{
+    if(!navigator.globalPrivacyControl && navigator.doNotTrack!=="1" &&
+       /^(home|activity|holiday|visa)$/.test(root.dataset.prerendered) &&
+       localStorage.getItem("raahhi.analytics.choice.v3")===null) root.setAttribute("data-choice-space","");
+  }catch{}
+  function done(){
+    clearTimeout(timer);
+    root.removeAttribute("data-boot");
+    root.removeAttribute("data-choice-space");
+    root.removeAttribute("data-offer-space");
+  }
+  var timer=setTimeout(done,8000);
+  document.addEventListener("DOMContentLoaded",done,{once:true});
+})();
+</script>`;
 
 function attachHydrationScripts(html, data = {}) {
   const branded = html.replace(/<link\b[^>]*\brel\s*=\s*(?:"(?:(?:shortcut|alternate)\s+)?icon"|'(?:(?:shortcut|alternate)\s+)?icon'|icon(?=[\s>]))[^>]*>/gi, '')
@@ -44,8 +68,8 @@ function sitemapUrlCount(xml) {
 
 const localMedia = await loadLocalMedia(ROOT);
 const authorSource = await readFile(SOURCE_FILE, 'utf8');
-const source = authorSource.replace('</head>', localMedia.bootstrap + '</head>');
-const appScript = extractAppScript(source);
+let source = authorSource;
+const appScript = extractAppScript(authorSource);
 const brandFiles = new Map();
 for (const filename of await readdir(join(ROOT, 'source', 'brand'))) {
   if (/\.(svg|webp)$/.test(filename)) brandFiles.set('/assets/brand/' + filename, await readFile(join(ROOT, 'source', 'brand', filename)));
@@ -79,6 +103,9 @@ const browser = await chromium.launch({ headless: true });
 async function snapshot(route) {
   const page = await browser.newPage();
   try {
+    // The static images already carry srcset. Hydration gets the same map
+    // in the cacheable catalogue instead of repeating it in every document.
+    await page.addInitScript(media => { window.RAAHHI_MEDIA=media; }, localMedia.map);
     await page.goto(localOrigin + route + '?__prerender', { waitUntil: 'domcontentloaded', timeout: 45000 });
     await page.waitForSelector('#__prerender', { state: 'attached', timeout: 15000 });
     const detailKind = await page.evaluate(() => CURRENT.kind);
@@ -200,8 +227,9 @@ async function writeBrandAssets() {
 }
 
 try {
+  source = await responsiveMedia(browser, authorSource, brandFiles, localMedia);
   const home = await snapshot('/');
-  assets = await compileSiteAssets(source, appScript.js, home.runtimeCatalogue, publishedURLs.pages.map(page=>page.path));
+  assets = await compileSiteAssets(source, appScript.js, home.runtimeCatalogue, publishedURLs.pages.map(page=>page.path), localMedia.map);
   if (home.siteUrl !== EXPECTED_ORIGIN) {
     throw new Error('Production origin mismatch: expected ' + EXPECTED_ORIGIN + ', got ' + home.siteUrl);
   }

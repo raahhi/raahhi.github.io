@@ -19,5 +19,5 @@ export async function loadLocalMedia(root) {
     }
     map[original] = {variants};
   }
-  return {map,files,bootstrap:'<script data-local-media>window.RAAHHI_MEDIA='+JSON.stringify(map).replace(/</g,'\\u003c')+';</script>'};
+  return {map,files};
 }
