@@ -1,3 +1,4 @@
+import {checkMalaysiaEntry} from './check-malaysia-entry.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
@@ -114,7 +115,7 @@ try{
   kenya:{route:/Electronic Travel Authorisation/,processing:/Typically three working days/,validity:/90 days to travel from issuance/,stay:/Determined at entry/,stale:/2–5 working days/},
   kuwait:{route:/Single-entry tourist visa/,processing:/issuing authority/,validity:/30 days to enter from issuance/,stay:/Up to 90 days from entry/,stale:/3–10 working days|eVisa \/ Sticker/},
   lebanon:{route:/Visit visa route depends/,leadTime:/embassy applications at least one month/,stay:/As specified on the visa/,stale:/5–12 working days/},
-  malaysia:{route:/Social visit eVisa where required/,processing:/2–7 working days after payment and complete eVisa submission/,waiver:/up to 30 days for eligible Indian nationals through 31 December 2026/,stale:/3–7 working days/},
+  malaysia:{route:/Social visit eVisa where required/,leadTime:/at least seven working days before departure/,processing:/2–7 working days after payment and complete eVisa submission/,checkedOn:'2026-12-29',stale:/3–7 working days|The published waiver covers/},
   morocco:{route:/Single-entry eVisa/,processing:/72 hours counted on Moroccan working days/,validity:/Up to 180 days from issuance/,stay:/Up to 30 days/,stale:/3–7 working days|eVisa \/ Exemption/},
   'new-zealand':{route:/Visitor Visa where required or NZeTA/,processing:/Allow 72 hours for an NZeTA.*weekly wait times/,validity:/NZeTA usually valid for two years/,stay:/Visa-waiver visits are usually up to three months/,stale:/NZeTA \/ Visa/},
   oman:{route:/Tourist eVisa where required/,leadTime:/recommends applying at least four days ahead/,waiver:/visa-free for up to 14 days/,stale:/1–5 working days/},
@@ -174,7 +175,7 @@ try{
   const review=staticPage.locator('.sources-and-freshness');
   const sources=await review.locator('.source-list a').evaluateAll(anchors=>anchors.map(a=>a.href));
   const dates=await review.locator('.source-list time').evaluateAll(times=>times.map(time=>time.dateTime));
-  assert(sources.length>0&&sources.length===dates.length&&dates.every(date=>date==='2026-11-19'),path+' review is scoped to individual sources');
+  assert(sources.length>0&&sources.length===dates.length&&dates.every(date=>date===(expected.checkedOn||'2026-11-19')),path+' review is scoped to individual sources');
   const graph=JSON.parse(await staticPage.locator('script[type="application/ld+json"]').textContent())['@graph'];
   const pageNode=graph.find(node=>node.url==='https://raahhi.com'+path);
   assert.deepEqual(pageNode.citation,sources,path+' structured sources match visible links');
@@ -182,6 +183,7 @@ try{
   assert(!expected.stale.test(await staticPage.locator('main').textContent()),path+' stale visible claims removed');
   assert(!expected.stale.test(JSON.stringify(graph)),path+' stale structured claims removed');
  }
+ await checkMalaysiaEntry(browser,origin,staticPage);
  await staticContext.close();
  const p=await browser.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
  await p.goto(origin+'/preview.html#/faq');
