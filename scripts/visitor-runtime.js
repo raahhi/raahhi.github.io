@@ -76,7 +76,24 @@
       <label><input type="checkbox" name="googleAds"> Google Ads enquiry measurement</label>
       <p>Analytics measures visits and enquiry steps. Meta can receive page views and saved-enquiry events. Google Ads measures saved enquiries, not page visits or WhatsApp taps. <a href="/privacy/">Privacy policy</a></p>
       <button type="button" data-save>Save choices</button></fieldset>`;
-  document.body.append(panel);
+  // Let first-time visitors scroll past the choice without covering another
+  // control. Reuse the same panel and its purpose settings at every width.
+  const mobile=matchMedia('(max-width:900px)');
+  const short=matchMedia('(max-height:680px)');
+  function placeChoice(){
+    if(fromFooter) return;
+    const anchor=document.querySelector('.page.active .detail-heading '+(short.matches?'h1':'.detail-tags')) ||
+      (mobile.matches && document.querySelector('.page.active #homeSearch'));
+    const focus=panel.contains(document.activeElement) && document.activeElement;
+    if(anchor){
+      panel.dataset.inline='';
+      anchor.after(panel);
+    }else{
+      delete panel.dataset.inline;
+      document.body.append(panel);
+    }
+    if(focus) focus.focus({preventScroll:true});
+  }
   const allow=panel.querySelector('[data-all]'),decline=panel.querySelector('[data-none]');
   const settings=panel.querySelector('[aria-controls]'),purposes=panel.querySelector('fieldset');
   const analytics=panel.querySelector('[name=analytics]'),ads=panel.querySelector('[name=ads]'),googleAds=panel.querySelector('[name=googleAds]');
@@ -96,6 +113,9 @@
     }
   }
   let fromFooter=false;
+  placeChoice();
+  mobile.addEventListener('change',placeChoice);
+  short.addEventListener('change',placeChoice);
   function choice(measure,advertise,googleMeasurement){
     const value=measure&&!blocked()?'allow':'decline';
     window.raahhiMeta?.setConsent(advertise);
@@ -113,7 +133,7 @@
   decline.addEventListener('click',()=>choice(false,false,false));
   settings.addEventListener('click',e=>{e.preventDefault();showSettings(purposes.hidden);});
   panel.querySelector('[data-save]').addEventListener('click',()=>choice(analytics.checked,ads.checked,googleAds.checked));
-  preferences.addEventListener('click',()=>{fromFooter=true;panel.hidden=false;showSettings(true);if(blocked())decline.focus();});
+  preferences.addEventListener('click',()=>{fromFooter=true;delete panel.dataset.inline;document.body.append(panel);panel.hidden=false;setClearance();showSettings(true);if(blocked())decline.focus();});
   panel.hidden=!!stored(CHOICE)||blocked();
   if(blocked()){allow.disabled=true;analytics.disabled=true;ads.disabled=true;googleAds.disabled=true;panel.querySelector('p').textContent='Your browser privacy preference keeps optional tracking off.';}
   else if(stored(CHOICE)==='allow')begin();
@@ -124,6 +144,13 @@
       const box=control.getBoundingClientRect();
       if(box.height && innerWidth<=900)clearance=Math.max(clearance,innerHeight-box.top);
     }
+    const shortcuts=document.querySelector('.page.active .home-shortcuts');
+    if(shortcuts && !mobile.matches && !fromFooter && !panel.hidden){
+      // Keep the first desktop choice above the home directory shortcuts.
+      const r=shortcuts.getBoundingClientRect(), y=r.top+scrollY;
+      if(y<innerHeight && y+r.height>innerHeight-panel.offsetHeight-12)
+        clearance=Math.max(clearance,innerHeight-y);
+    }
     panel.style.setProperty('--consent-clearance',clearance+'px');
     if(preferencesHome.matches('.bottom-bar')){
       // Keep the privacy control reachable beneath the fixed mobile enquiry bar.
@@ -133,11 +160,31 @@
     }
   }
   const sizeObserver=new ResizeObserver(setClearance);
+  document.addEventListener('package-view-changed',()=>{
+    document.querySelectorAll('.page.active .mobile-enquiry-bar').forEach(el=>sizeObserver.observe(el));
+    setClearance();
+  });
   document.querySelectorAll('.mobile-enquiry-bar,.fab-stack').forEach(el=>sizeObserver.observe(el));
   window.addEventListener('resize',setClearance);
   setClearance();
-  const forms=new WeakSet();
-  document.addEventListener('focusin',e=>{const form=e.target.closest?.('#callbackForm,#visaEnqForm,#contactPageForm');if(enabled&&form&&!forms.has(form)){forms.add(form);event('form_start');}});
+  // Once per form per document. Only an actual edit counts. Focus, Tab,
+  // setup, consent toggles, synthetic events and retries never start a form.
+  const forms=new WeakSet(),scriptedToggle=new WeakSet();
+  document.addEventListener('click',e=>{
+    if(e.isTrusted || !e.target.matches?.('input[type=checkbox],input[type=radio]'))return;
+    // A scripted click can generate a trusted follow-on input event.
+    scriptedToggle.add(e.target);
+    queueMicrotask(()=>scriptedToggle.delete(e.target));
+  },true);
+  document.addEventListener('input',e=>{
+    const target=e.target,form=target.form;
+    if(!enabled || blocked() || !e.isTrusted || scriptedToggle.has(target) ||
+       !form?.matches('#callbackForm,#visaEnqForm,#contactPageForm') || forms.has(form) ||
+       !target.matches('input:not([type=hidden]),textarea,select') || target.disabled ||
+       target.readOnly || !target.getClientRects().length) return;
+    forms.add(form);
+    event('form_start');
+  },true);
   document.addEventListener('submit',e=>{if(!e.target.matches('#callbackForm,#visaEnqForm,#contactPageForm'))return;queueMicrotask(()=>{if(e.target.querySelector('.field-error:not([hidden])'))event('form_error');});},true);
   document.addEventListener('click',e=>{
     const a=e.target.closest?.('a[href]');

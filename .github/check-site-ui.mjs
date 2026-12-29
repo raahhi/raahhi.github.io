@@ -177,7 +177,7 @@ await mockEnquiryDelivery(p);
 
     assert.equal(await p.locator('.page.active .detail-heading .detail-enquiry-actions button').count(),1,route+' title enquiry action');
     assert.equal(await bar.isVisible(),width===390,route+' mobile-only bar');
-    assert.equal(await p.locator('.page.active .booking-box button').count(),1,route+' one primary enquiry action');
+    assert.equal(await p.locator('.page.active .booking-box button.btn').count(),1,route+' one primary form action, separate from copying preferences');
     if(width===390)assert.equal(await p.locator('.fab-stack').isVisible(),false,route+' WhatsApp shortcut does not overlap bar');
    }
    if(width===390){await p.getByRole('button',{name:'Open menu',exact:true}).click();assert.equal(await p.locator('#mobileNavToggle').getAttribute('aria-expanded'),'true');await p.locator('#mobile-nav').getByRole('button',{name:'Close menu',exact:true}).click();assert.equal(await p.locator('#mobileNavToggle').getAttribute('aria-expanded'),'false');}

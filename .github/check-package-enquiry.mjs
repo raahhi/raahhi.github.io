@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {mockEnquiryDelivery} from './enquiry-test-fixture.mjs';
+import {checkEnquiryJourney} from './check-enquiry-journey.mjs';
 
 const site = 'https://package.test';
 const path = '/holidays/dubai/dubai-grand-stopover/';
@@ -55,4 +56,5 @@ try {
     console.log('PASS package backup form at '+width+'px: failed save, pending retry and confirmed handoff');
     await page.close();
   }
+  await checkEnquiryJourney(browser);
 } finally { await browser.close(); }

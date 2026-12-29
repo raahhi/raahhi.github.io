@@ -42,7 +42,12 @@ try {
       assert(Math.abs(ab.width-db.width)<=1 && ab.height===db.height);
       if(sticky)assert(box.y+box.height<=sticky.y);
       if(process.env.CONSENT_PREVIEW_DIR && [1440,390].includes(width))await page.screenshot({path:join(process.env.CONSENT_PREVIEW_DIR,'consent-'+width+'.png')});
-      const geometry=()=>page.locator('.page.active h1').evaluate(el=>[el.offsetTop,el.offsetHeight,document.documentElement.scrollHeight]);
+      // The open desktop panel positions its heading container. Measure in
+      // document coordinates so a change of offsetParent cannot mimic a shift.
+      await page.evaluate(()=>document.fonts.ready);
+      const geometry=()=>page.locator('.page.active h1').evaluate(el=>[
+        Math.round(el.getBoundingClientRect().top+window.scrollY),el.offsetHeight,document.documentElement.scrollHeight
+      ]);
       const before=await geometry();
       if(['ads','analytics'].includes(mode)){
         await panel.getByRole('link',{name:'Privacy settings'}).focus();await page.keyboard.press('Enter');
@@ -51,7 +56,14 @@ try {
         await page.keyboard.press('Space');
         await panel.getByRole('button',{name:'Save choices'}).click();
       }else await (mode==='all'?allow:decline).click();
-      assert.deepEqual(await geometry(),before);
+      const after=await geometry();
+      assert.deepEqual(after.slice(0,2),before.slice(0,2),'First-visit choice preserves the page heading');
+      if(width>900)assert.deepEqual(after,before);
+      else{
+        // A user choice closes the inline region, freeing that space alone.
+        const released=before[2]-after[2];
+        assert(released>=box.height-2 && released<=box.height+30,'Only the consent panel collapses: '+released+' / '+box.height);
+      }
       const expected=[['all','analytics'].includes(mode),['all','ads'].includes(mode)];
       await page.reload();await panel.waitFor({state:'attached'});assert.equal(await panel.isVisible(),false);
       await footer.click();assert.deepEqual([await a.isChecked(),await d.isChecked()],expected);

@@ -1002,6 +1002,22 @@
   .detail-enquiry-actions .btn{background:var(--navy-950);color:var(--white);border-radius:8px;box-shadow:var(--shadow-1);}
   .detail-layout{grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:32px;margin-top:28px;align-items:start;}
   .detail-content,.detail-main,.detail-sidebar{min-width:0;}
+  /* Match the reading and keyboard order on narrow screens. On a wide
+     screen the same single picker stays beside the gallery and facts. */
+  @media(min-width:901px){
+    .detail-layout{row-gap:0;}
+    .detail-layout>.detail-sidebar{grid-area:1/2/3/3;}
+    .detail-layout>.detail-main{grid-area:2/1;}
+  }
+  .detail-sidebar :is(input,select){scroll-margin-block:150px 160px;}
+  .detail-sidebar :is(input,select):focus-visible{outline:3px solid var(--gold-text);outline-offset:3px;}
+  .detail-heading .preference-jump{display:inline-flex;min-height:44px;align-items:center;font-size:14px;margin-top:4px;}
+  @media(max-width:900px){
+    .detail-content .detail-section-nav{margin-bottom:0;}
+    .detail-layout{row-gap:16px;}
+    .detail-sidebar .booking-box .field{margin-top:14px;}
+    .detail-layout>.detail-main .at-a-glance{margin-top:0;}
+  }
   .detail-sidebar{position:sticky;top:108px;}
   .detail-sidebar .booking-box{position:static;padding:24px;border-radius:var(--radius-m);box-shadow:var(--shadow-1);container-type:inline-size;}
   .booking-box .bb-price{font:500 20px/1.5 Inter,system-ui,sans-serif;color:var(--navy-950);}
@@ -1099,6 +1115,36 @@
   .footer-identity{font-size:13px;line-height:1.8;margin-top:16px;}
   body:has(#page-contact.active) .fab-stack{display:none;}
   .enquiry-storage-note,.enquiry-save-state{margin-top:14px;line-height:1.6;}
+  #contactModal .modal-box{max-width:540px;}
+  #contactModal #callbackContext{margin:12px 0;padding:12px;line-height:1.4;}
+  #callbackContextKind{font-size:13px;}
+  #callbackContextTitle{margin:2px 0;font-weight:600;line-height:1.4;}
+  #callbackTitle:focus-visible{outline:2px solid var(--gold-text);outline-offset:3px;}
+  #callbackContextDetails p,#callbackIntro,#callbackForm .enquiry-storage-note{font-size:14px!important;line-height:1.45;}
+  #callbackContextDetails details{font-size:14px;}
+  #callbackContextDetails summary,.enquiry-optional summary{box-sizing:border-box;cursor:pointer;padding:10px 0;line-height:1.4;min-height:44px;color:var(--navy-950);font-weight:600;}
+  #callbackForm>.field,#callbackForm .enquiry-optional{margin-top:8px!important;}
+  #callbackForm .field label{margin-bottom:4px;}
+  #callbackForm .phone-entry select{padding-inline:10px;text-overflow:ellipsis;}
+  #callbackForm .enquiry-optional :is(input,select,textarea){box-sizing:border-box;}
+  #callbackContext .field{margin-bottom:0;}
+  #contactModal #callbackContext{gap:4px;}
+  #callbackContextDetails .package-cutoff{line-height:1.4;}
+  #callbackForm .enquiry-optional{border-top:1px solid var(--line);}
+  #callbackForm :is(input,select,textarea){font-size:16px;min-height:44px;max-width:100%;}
+  #callbackForm .enquiry-optional select{white-space:nowrap;text-overflow:ellipsis;}
+  #callbackForm .holiday-enquiry-preferences{margin:6px 0 14px;}
+  #callbackForm :is(input,select,textarea):focus-visible,.enquiry-optional summary:focus-visible{outline:2px solid var(--gold-text);outline-offset:2px;}
+  #callbackForm #callbackSubmit,#callbackForm .enquiry-storage-note{margin-top:10px!important;}
+  #callbackForm .form-note{line-height:1.45;}
+  .enquiry-save-state:empty{display:none;}
+  .enquiry-save-state:focus{outline:2px solid var(--gold-text);outline-offset:3px;}
+  @media(max-width:540px){
+    #contactModal{padding:10px;}
+    #contactModal .modal-box{padding:18px 16px;max-height:92dvh;}
+    #contactModal .modal-close{right:10px;top:10px;}
+    #callbackForm .phone-entry{grid-template-columns:minmax(98px,.8fr) minmax(0,1.2fr);}
+  }
   .enquiry-verification{margin-top:16px;max-width:100%;}
   #analyticsChoice{position:fixed;z-index:260;right:12px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--consent-clearance,0px)));width:min(310px,calc(100vw - 24px));max-height:calc(100dvh - var(--consent-clearance,0px) - 32px);overflow:auto;box-sizing:border-box;background:#fff;color:#19364a;padding:14px 16px;border:1px solid #d8caa4;border-radius:12px;box-shadow:0 3px 16px #182b4026;font:14px/1.45 system-ui;}
   #analyticsChoice p{margin:0 0 8px;}
@@ -1109,6 +1155,67 @@
   #analyticsChoice label{display:block;padding:6px 0;}
   #analyticsChoice :focus-visible{outline:2px solid #165ca3;outline-offset:2px;}
   #analyticsChoice[hidden]{display:none!important;}
+  @media(min-width:901px){
+    /* Reserve the right side of the heading on product pages where a
+       floating panel could hide the newly accessible booking controls. */
+    .detail-heading:has(>#analyticsChoice[data-inline]:not([hidden])){position:relative;padding-right:334px;min-height:184px;}
+    .detail-heading:has(>#analyticsChoice[data-inline]:not([hidden]) [aria-expanded="true"]){min-height:490px;}
+    .detail-heading #analyticsChoice[data-inline]{position:absolute;z-index:auto;top:0;right:0;bottom:auto;max-height:100%;}
+  }
+  /* A first visit must not put a floating control over another action. */
+  @media(max-width:900px){
+    #analyticsChoice[data-inline]{position:relative;inset:auto;z-index:auto;max-height:none;width:min(100%,490px);margin:12px 0;padding:11px 14px 5px;text-align:left;line-height:1.4;scroll-margin-block:84px 140px;}
+    #analyticsChoice[data-inline] p{font:inherit;color:inherit;margin:0 0 8px;}
+    #analyticsChoice[data-inline] a{padding-block:8px;}
+    #analyticsChoice[data-inline] fieldset{min-width:0;}
+    #analyticsChoice[data-inline] [data-save]{padding-inline:14px;margin:4px 0;}
+    #analyticsChoice[data-inline] :is(button,a,input){scroll-margin-block:88px 144px;}
+    .detail-heading .detail-tags{margin:10px 0 12px;}
+    :is(#page-tour-detail,#page-pkg-detail,#page-visa-detail)>section:first-child{padding-top:16px;}
+    .detail-heading .detail-enquiry-actions{gap:10px;}
+  }
+  @media(max-width:360px){
+    .detail-heading h1{font-size:26px;}
+    .detail-heading .detail-tags{gap:6px;}
+    #analyticsChoice[data-inline]{font-size:13px;padding:10px 12px 4px;}
+  }
+  .mumbai-offer-link,.package-scope{border-radius:10px;border:1px solid var(--line);background:var(--white);padding:14px 16px;line-height:1.48;font-size:14px;}
+  .mumbai-offer-link{margin:0 0 14px;background:#f6efdf;max-width:720px;border-color:#dac499;}
+  .mumbai-offer-link .contact-link,.package-switch{display:inline-flex;align-items:center;min-height:44px;}
+  .mumbai-offer-link p{line-height:inherit;margin:0;}
+  .mumbai-offer-link a,.package-switch,.detail-enquiry-actions .btn,.preference-jump{scroll-margin-block:90px 166px;}
+  .package-scope{flex:1 0 100%;box-sizing:border-box;}
+  .package-scope .price-amount{font-weight:700;}
+  .package-scope .price-label{margin-left:4px;}
+  .package-scope .price-basis{display:block;}
+  .package-scope strong,.mobile-enquiry-summary b{color:var(--navy-950);}
+  .package-switch{font-size:14px;}
+  .package-cutoff{display:block;font-size:13px;margin-top:4px;}
+  .offer-ended{flex-basis:100%;font-weight:600;color:var(--navy-950);}
+  .detail-enquiry-actions .package-whatsapp+button.btn{background:var(--white);color:var(--navy-950);border:1px solid var(--navy-950);box-shadow:none;}
+  .detail-enquiry-actions .package-whatsapp+button.btn:hover{background:var(--sand-100);}
+  .detail-enquiry-actions .btn small{display:block;font-size:13px;line-height:1.4;font-weight:500;}
+  .detail-enquiry-actions .btn:has(small){flex-direction:column;gap:1px;line-height:1.4;}
+  .mobile-enquiry-bar .package-whatsapp{flex-direction:column;gap:2px;}
+  .mobile-enquiry-bar .package-whatsapp .sticky-cutoff{font-weight:400;font-size:12px;line-height:1.2;}
+  .mobile-enquiry-summary b{display:block;font-size:13px;}
+  .mobile-enquiry-bar [hidden],.package-preview [hidden],[data-pair-price][hidden],[data-group-quote][hidden]{display:none!important;}
+  .mobile-enquiry-summary #chat-note-sticky{display:block;line-height:1.35;color:var(--ink-600);}
+  .package-preview{margin-top:10px;max-width:620px;color:var(--ink-600);font-size:14px;line-height:1.5;}
+  .package-preview p{font:inherit;color:inherit;margin:0;}
+  .trip-selection{margin-top:8px;padding:10px 12px 2px;background:var(--sand-100);border-radius:8px;overflow-wrap:anywhere;color:var(--navy-950);}
+  .trip-selection [data-copy-trip]{padding:0;min-height:44px;font:600 14px Inter,system-ui,sans-serif;color:var(--navy-950);background:none;border:0;cursor:pointer;text-decoration:underline;}
+  .trip-selection [role=status]:not(:empty){display:block;padding-bottom:8px;}
+  .package-preview [data-trip-text]{user-select:all;}
+  [data-group-quote]:not([hidden]){display:block;color:var(--navy-950);font-size:14px;}
+  .mobile-enquiry-summary span{overflow-wrap:anywhere;line-height:1.4;}
+  .mobile-enquiry-bar small{font-size:12px;line-height:1.35;font-weight:500;}
+  @media(max-width:640px){
+    .page.active .mobile-enquiry-bar{padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));gap:8px;}
+    .mobile-enquiry-bar .package-whatsapp{width:7.25rem;padding:10px 6px;font-size:14px;white-space:normal;text-align:center;line-height:1.25;}
+    .mumbai-offer-link,.package-scope{padding:10px 12px;}
+    .mumbai-offer-link .contact-link{min-height:44px;}
+  }
 .phone-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px}.phone-entry select,.phone-entry input{width:100%;min-width:0}
   /* Approved November 2026 signature and service cards. */
   .logo .brand-signature{width:196px;height:78px;object-fit:contain;object-position:left center;flex-shrink:0;}
@@ -1295,7 +1402,7 @@
     <div class="steps-row home-steps">
       <div class="step-card"><div class="step-num">1</div><h3>Browse</h3><p>Choose a visa destination, a UAE activity or a holiday package.</p></div>
       <div class="step-card"><div class="step-num">2</div><h3>Review the details</h3><p>Each page lists the facts on file: visa type and processing time, activity duration, or a package's itinerary and inclusions.</p></div>
-      <div class="step-card"><div class="step-num">3</div><h3>Enquire</h3><p>Select Start Visa Enquiry or Enquire. Submit your details to save an enquiry reference, then continue by email and press Send to speak with our team.</p></div>
+      <div class="step-card"><div class="step-num">3</div><h3>Enquire</h3><p>For a package, open WhatsApp and tap Send. Or save a form and use its reference to follow up by WhatsApp or email.</p></div>
       <div class="step-card"><div class="step-num">4</div><h3>Our team confirms</h3><p>The team confirms current prices, availability, visa requirements and hotel details with you.</p></div>
     </div>
     <p class="home-note">Nothing is booked, reserved or paid for on this website.</p>
@@ -1513,9 +1620,9 @@
           <div class="detail-gallery" id="tourDetailGallery"></div>
           <div class="media-credit" id="tourDetailCredit"></div>
           <nav class="detail-section-nav" id="tourDetailNav" aria-label="Product information" hidden></nav>
-          <div class="detail-main" id="tourDetailMain"></div>
         </div>
         <aside class="detail-sidebar" aria-label="Price and enquiry"><div class="booking-box" id="tourBookingBox"></div></aside>
+        <div class="detail-main" id="tourDetailMain"></div>
       </div>
     </div>
   </section>
@@ -1576,9 +1683,9 @@
           <div class="detail-gallery" id="pkgDetailGallery"></div>
           <div class="media-credit" id="pkgDetailCredit"></div>
           <nav class="detail-section-nav" id="pkgDetailNav" aria-label="Product information" hidden></nav>
-          <div class="detail-main" id="pkgDetailMain"></div>
         </div>
         <aside class="detail-sidebar" aria-label="Price and enquiry"><div class="booking-box" id="pkgBookingBox"></div></aside>
+        <div class="detail-main" id="pkgDetailMain"></div>
       </div>
     </div>
   </section>
@@ -1629,9 +1736,9 @@
       <div class="about-block">
         <h2>How enquiries work</h2>
         <ol class="about-list">
-          <li>Choose a visa destination, activity or holiday package and select Start Visa Enquiry or Enquire.</li>
-          <li>Enter your details and submit to save your enquiry. Continue by email and press Send to start the conversation.</li>
-          <li>Use the email button to open your message and press Send. A human sales executive helps you plan the trip. The team confirms prices, availability and requirements.</li>
+          <li>Choose a visa, activity or holiday. On a package, you can open WhatsApp directly and tap Send.</li>
+          <li>To save a request with our team, fill in the enquiry form. A successful save gives you a reference.</li>
+          <li>To follow up, choose WhatsApp or email, review the draft and press Send. Our team checks prices, availability and requirements.</li>
         </ol>
   <p>Nothing is booked or paid for on this website.</p>
 </div>
@@ -1684,12 +1791,11 @@
           <li>How many people are travelling</li>
           <li>For visas: your nationality and country of residence</li>
         </ul>
-        <p class="body-copy" style="margin-top:12px;">Submitting the form below saves your enquiry with our team. You will receive an enquiry reference on this page. Then choose Continue by email, review the message and press Send to speak with a real sales executive.</p>
+        <p class="body-copy" style="margin-top:12px;">Save a message with our team. Once you see your reference, you can follow up by WhatsApp or email.</p>
       </div>
       <div class="notice-box" id="contactPageDone" style="margin-top:34px;" hidden>
-        <div class="success-head"><span class="success-icon" aria-hidden="true">✓</span><div><p class="success-eyebrow">Message</p><h2 style="font-size:22px;" tabindex="-1" id="contactDoneTitle">Enquiry saved. Choose WhatsApp or email</h2></div></div>
-        <div class="visa-enq-box" id="contactMessagePreview"></div><p class="form-note">Your enquiry has been saved. An email is sent only when you press Send in your email app.</p>
-        <div class="next-steps"><h3>What happens next</h3><ol><li>Choose WhatsApp or email above.</li><li>Share it with our team on <a class="contact-link" href="tel:+97142087474">UAE: +97142087474</a> · <a class="contact-link" href="tel:+912066838876">India: +912066838876</a>, or <a class="contact-link" data-contact="email"></a>. Review the prefilled message and press Send in your chosen app. Opening an app does not itself send the enquiry.</li></ol></div>
+        <div class="success-head"><span class="success-icon" aria-hidden="true">✓</span><div><p class="success-eyebrow">Message</p><h2 style="font-size:22px;" tabindex="-1" id="contactDoneTitle">Enquiry saved</h2></div></div>
+        <div class="visa-enq-box" id="contactMessagePreview"></div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;"><button type="button" class="btn btn-line btn-sm" onclick="copyContactMessage(this)">Copy message</button><button type="button" class="btn btn-navy btn-sm" onclick="resetContactPage()">Write another message</button></div>
       </div>
       <form id="contactPageForm" style="margin-top:34px;" novalidate onsubmit="submitContactPage(event)">
@@ -1701,7 +1807,7 @@
         <div class="field" style="margin-top:16px;"><label for="contactPhone">Phone / WhatsApp</label><div class="phone-entry"><select id="contactPhoneCode" aria-label="Country calling code" autocomplete="tel-country-code"><option value="">Country code</option></select><input type="tel" id="contactPhone" maxlength="60" autocomplete="tel-national" placeholder="Mobile number" required aria-describedby="contactPhoneErr" oninput="clearFieldError(this)"></div><p class="field-error" id="contactPhoneErr" hidden></p></div>
         <div class="field" style="margin-top:16px;"><label for="contactMessage">Message</label><textarea id="contactMessage" maxlength="3000" placeholder="Tell us what you need help with..." required aria-describedby="contactMessageErr" oninput="clearFieldError(this)"></textarea><p class="field-error" id="contactMessageErr" hidden></p></div>
         <button class="btn btn-gold btn-block" style="margin-top:20px;">Save enquiry</button>
-      <p class="form-note enquiry-storage-note">Submitting saves your contact and travel details with RAAHHI TOURS. Then continue by email to speak with our team. <a href="/privacy/">Privacy policy</a>. No payment is taken.</p>
+      <p class="form-note enquiry-storage-note">RAAHHI TOURS saves your details. No booking or payment. <a href="/privacy/">Privacy policy</a>.</p>
       </form>
     </div>
   </section>
@@ -1728,7 +1834,7 @@
 <p class="eyebrow">RAAHHI TOURS policies</p><h1>Terms of service</h1>
 <p class="lede">Personal travel support, clear quotations and written confirmation before you commit.</p>
 <div class="about-block"><h2>Who you are dealing with</h2><p class="body-copy">RAAHHI TOURS is the trading name of Raahi Tourism PVT LTD, a company registered in India. Our office is at Sr No 33/2, Ashtavinayak Rd, MITCON Lane, Balewadi, Pune, Maharashtra 411045, India. Contact inquire@raahhi.com or UAE: +97142087474 or India: +912066838876 during 8:00 am–9:00 pm IST.</p></div>
-<div class="about-block"><h2>From enquiry to booking</h2><p class="body-copy">This website helps you explore activities, holidays and visa assistance. Submitting a form saves your enquiry with RAAHHI TOURS and displays a reference. Continue by email, review the prefilled message and press Send to speak with a real sales executive. Saving an enquiry does not send a WhatsApp message, reserve inventory, submit a visa application or take payment.</p><p class="body-copy">Our team checks your dates, party and preferences, explains the available options, and provides a quotation. Review the named service, total amount, currency, inclusions, exclusions, cancellation conditions and payment instructions before accepting. A booking exists only when we issue written confirmation; an enquiry or payment request alone is not a ticket or confirmation.</p></div>
+<div class="about-block"><h2>From enquiry to booking</h2><p class="body-copy">This website helps you explore activities, holidays and visa assistance. Submitting a form saves your enquiry with RAAHHI TOURS and displays a reference. You can follow up with the reference by WhatsApp or email. Review the draft and press Send in your app. Direct package chats open WhatsApp without saving a form. Saving an enquiry does not send a WhatsApp message, reserve inventory, submit a visa application or take payment.</p><p class="body-copy">Our team checks your dates, party and preferences, explains the available options, and provides a quotation. Review the named service, total amount, currency, inclusions, exclusions, cancellation conditions and payment instructions before accepting. A booking exists only when we issue written confirmation; an enquiry or payment request alone is not a ticket or confirmation.</p></div>
 <div class="about-block"><h2>Prices, currencies and payment</h2><p class="body-copy">Starting prices apply to the stated option and pricing basis. Dated option references apply only to the recorded date and traveller basis. They do not establish a group total or live availability. Hotel upgrades, private transfers and extra services require their own quote.</p><p class="body-copy">Currency conversions help you compare prices and may differ from your payment provider’s rate. Your written quotation specifies the payable currency, taxes, government charges and service charges that apply. No payment processor operates on this website. Use only payment instructions confirmed by our sales team.</p></div>
 <div class="about-block" id="cancellations" tabindex="-1"><h2>Cancellation, refunds and no-shows</h2>
 <p class="body-copy">Cancellation conditions belong to the specific product, option and travel date. Review the conditions on its page and in your written quotation. Some bookings are non-refundable; others have a stated cancellation deadline and charge. A general policy does not override an option-specific condition.</p>
@@ -1744,7 +1850,7 @@
 <div id="page-privacy" class="page"><section><div class="wrap" style="max-width:780px;">
 <p class="eyebrow">Your information</p><h1>Privacy policy</h1><p class="lede">This explains how Raahi Tourism PVT LTD, trading as RAAHHI TOURS, handles information on raahhi.com and in your travel enquiries.</p>
 <div class="about-block"><h2>Information you choose to provide</h2><p class="body-copy">Enquiry forms may ask for your name, email, phone number, destination, dates, nationality, residence, travel purpose and applicant count. Activity and holiday enquiries can include guests, children’s ages, rooms, hotel preferences, transfers, meals and optional assistance needs. Share only information needed for your enquiry. There is no passport or document upload facility on this website.</p></div>
-<div class="about-block"><h2>Preparing and sending an enquiry</h2><p class="body-copy">When you submit an enquiry, we validate your entries and send your contact details, travel preferences and product page to our Cloudflare-hosted enquiry service. The information is stored in a private database for our authorised team to respond and follow up. Successful saving displays an enquiry reference; if saving cannot be confirmed, the form retains your details and offers a direct WhatsApp option. Saving an enquiry does not submit a visa application, send a WhatsApp message or take payment. The Email buttons prepare a message; review and press Send in the chosen app to start that conversation.</p><p class="body-copy">The handoff passes message information to the app or service you choose. Your email provider and your browser handle that information under their own policies; prefilled links can also be present in browser history. Detailed inclusions and cancellation paragraphs remain in your on-page summary and can be copied if needed. The website does not intentionally persist enquiry fields in cookies or browser storage. Browser autofill and draft handling follow your device settings.</p></div>
+<div class="about-block"><h2>Preparing and sending an enquiry</h2><p class="body-copy">When you submit an enquiry, we validate your entries and send your contact details, travel preferences and product page to our Cloudflare-hosted enquiry service. The information is stored in a private database for our authorised team to respond and follow up. A successful save displays a reference. If the save is unconfirmed, you can retry with your details in place or write an email instead. Saving an enquiry does not submit a visa application, send a WhatsApp message or take payment. You can open a draft in WhatsApp or email and press Send yourself. Direct package chats use the package title and a separate chat reference.</p><p class="body-copy">The draft link after a save includes your reference. Your contact details, selections and notes stay out of that link. WhatsApp, your email provider and your browser handle the draft under their own policies. Links may appear in browser history. Detailed inclusions and cancellation paragraphs remain in your on-page summary and can be copied if needed. The website does not intentionally persist enquiry fields in cookies or browser storage. Browser autofill and draft handling follow your device settings.</p></div>
 <div class="about-block"><h2>How our team uses received information</h2><p class="body-copy">Once you send an enquiry, our human team uses the information to respond, understand your trip, check options and eligibility, prepare a quotation, and handle the services you choose. If you proceed, we may share necessary traveller and booking information with the operators, hotels, transport providers, application centres or authorities involved in arranging your service. Information relevant to a service abroad may be handled outside India.</p><p class="body-copy">We request additional information only when needed for your chosen service. We do not offer newsletter signup or sell enquiry details through this website. For booking records, corrections, refunds or application updates, contact the team using your enquiry or booking reference.</p></div>
 <div class="about-block"><h2>External services and browser storage</h2><p class="body-copy">Cloudflare provides our enquiry processing, database hosting, dashboard authentication and Turnstile spam protection. Turnstile loads when you submit a valid enquiry and processes technical browser and network information for security. We do not deliberately send your enquiry fields to Turnstile. Fonts are served from this website. Some photographs load from external image hosts. Loading those images sends normal network information such as your IP address and browser details to their providers. Enquiry fields are not deliberately included in image requests.</p><p class="body-copy">The website stores your analytics choice for up to 180 days and, only after consent, a random session ID in session storage with a 30-minute inactivity window. The website also stores your selected display currency and a cached exchange-rate record in browser storage where available. These help preserve your currency choice; they are separate from enquiry fields. Copy buttons place the chosen summary on your device clipboard, which is controlled by your device and browser. No advertising tracker or payment processor is connected. Optional first-party analytics starts only if you choose Allow or enable Site analytics in Privacy settings. Declining does not affect enquiries. After consent, it records a random browsing-session ID, visited pages and products, enquiry-step events, approximate visible-page time and scroll depth, the last observed IP address, device category, operating system, browser family and major version, and processor architecture where the browser exposes it, together with broad referral category and country. Device-family estimates derived from these signals are labelled as inferences with a qualitative confidence explanation. They do not establish an exact model, chip generation or verified hardware specification. IP addresses may be shared or masked and are not used to infer email addresses or phone numbers. Full browser user-agent strings are not retained. It does not record form contents, screen recordings or a persistent identity across visits. Browser privacy signals such as Global Privacy Control and Do Not Track disable optional analytics. Change your choice using Analytics preferences in the footer; declining stops future collection and removes the current session ID from your browser.</p></div>
 <div class="about-block"><h2>Retention and information requests</h2><p class="body-copy">Visitor activity is available in a private dashboard for a rolling 30-day reporting window. Older activity is removed in bounded cleanup batches as new activity arrives; cleanup can be delayed when there is no traffic. Browser or network restrictions can leave gaps, and session counts do not represent identified people. Draft form entries remain in your browser until cleared or the page is closed, subject to browser behaviour. Submitted enquiries are stored in our private database, including contact details, travel preferences, receipt time, reference and our follow-up notes/status. We do not store raw visitor IP addresses in enquiry records; temporary security rate-limit fingerprints use a secret-keyed hash. For enquiries, messages and booking information received by our team, we keep information for the period needed to handle your enquiry or service, resolve issues and meet applicable record-keeping requirements. We do not promise a fixed deletion period that may conflict with an active booking or required records.</p><p class="body-copy">To ask about information held by us, request a correction or deletion, or raise a privacy concern, email <a class="contact-link" href="mailto:inquire@raahhi.com?subject=Privacy%20request">inquire@raahhi.com</a>. We may need to verify that the request concerns your information. We explain any limits that apply to the request.</p></div>
@@ -1826,29 +1932,30 @@
     <button type="button" class="modal-close" aria-label="Close" onclick="closeModal('contactModal')">✕</button>
     <div id="callbackFormView">
       <h3 style="font-size:24px;" id="callbackTitle">Prepare an enquiry</h3>
-      <p style="color:var(--ink-600); font-size:14.5px; margin-top:8px;" id="callbackIntro">Add your name and number to save your enquiry. You can add a preferred call time or notes.</p>
+      <p style="color:var(--ink-600); font-size:14.5px; margin-top:8px;" id="callbackIntro">Save a request with your name and phone number.</p>
       <!-- Filled by openCallback(context) when opened from an activity or holiday page -->
       <div class="visa-enq-box" id="callbackContext" hidden>
         <div class="field"><label id="callbackContextKind"></label><p class="visa-enq-value" id="callbackContextTitle"></p></div>
         <div id="callbackContextDetails" style="display:grid; gap:4px;"></div>
       </div>
       <form id="callbackForm" novalidate onsubmit="submitCallback(event)">
-        <div id="holidayEnquiryFields" hidden></div>
+        <div id="callbackOfferReview" class="field-error" role="alert" hidden></div>
         <div class="field" style="margin-top:18px;"><label for="callbackName">Full name</label><input type="text" id="callbackName" maxlength="120" autocomplete="name" required aria-describedby="callbackNameErr" oninput="clearFieldError(this)"><p class="field-error" id="callbackNameErr" hidden></p></div>
         <div class="field"><label for="callbackCategory">Enquiry type</label><select id="callbackCategory" required aria-describedby="callbackCategoryErr" onchange="clearFieldError(this)"><option value="">Select enquiry type</option><option>Visas</option><option>Activities</option><option>Packages</option></select><p class="field-error" id="callbackCategoryErr" hidden></p></div>
-        <div class="field" style="margin-top:14px;"><label for="callbackPhone">Phone / WhatsApp</label><div class="phone-entry"><select id="callbackPhoneCode" aria-label="Country calling code" autocomplete="tel-country-code"><option value="">Country code</option></select><input type="tel" id="callbackPhone" maxlength="60" autocomplete="tel-national" placeholder="Mobile number" required aria-describedby="callbackPhoneErr" oninput="clearFieldError(this)"></div><p class="field-error" id="callbackPhoneErr" hidden></p></div>
+        <div class="field" style="margin-top:14px;"><label for="callbackPhone">Phone / WhatsApp</label><div class="phone-entry"><select id="callbackPhoneCode" aria-label="Country calling code" autocomplete="tel-country-code"><option value="">Code</option></select><input type="tel" id="callbackPhone" maxlength="60" autocomplete="tel-national" placeholder="Mobile number" required aria-describedby="callbackPhoneErr" oninput="clearFieldError(this)"></div><p class="field-error" id="callbackPhoneErr" hidden></p></div>
+        <div id="activityEnquiryFields" hidden></div>
+        <div id="holidayEnquiryFields" hidden></div>
         <details class="enquiry-optional" id="callbackOptional"><summary>Add a preferred call time or notes</summary>
         <div class="field" style="margin-top:14px;"><label for="callbackTime">Best time to call (optional)</label><input type="text" id="callbackTime" maxlength="120" placeholder="e.g. Today, 6–8 PM"></div>
         <div class="field" style="margin-top:14px;"><label for="callbackNotes">Notes / requirements (optional)</label><textarea id="callbackNotes" maxlength="3000" rows="3" placeholder="Anything else we should know?"></textarea></div>
         </details>
         <button class="btn btn-gold btn-block" style="margin-top:20px;" id="callbackSubmit">Save enquiry</button>
-      <p class="form-note enquiry-storage-note">Submitting saves your contact and travel details with RAAHHI TOURS. Then continue by email to speak with our team. <a href="/privacy/">Privacy policy</a>. No payment is taken.</p>
+      <p class="form-note enquiry-storage-note">RAAHHI TOURS saves your details. No booking or payment. <a href="/privacy/">Privacy policy</a>.</p>
       </form>
     </div>
     <div id="callbackDone" hidden>
-      <div class="success-head"><span class="success-icon" aria-hidden="true">✓</span><div><p class="success-eyebrow" id="callbackDoneEyebrow">General enquiry</p><h3 style="font-size:22px;" tabindex="-1" id="callbackDoneTitle">Enquiry saved. Choose WhatsApp or email</h3></div></div>
+      <div class="success-head"><span class="success-icon" aria-hidden="true">✓</span><div><p class="success-eyebrow" id="callbackDoneEyebrow">General enquiry</p><h3 style="font-size:22px;" tabindex="-1" id="callbackDoneTitle">Enquiry saved</h3></div></div>
       <div class="notice-box" id="callbackSummary"></div>
-      <div class="next-steps"><h4>What happens next</h4><ol><li>Your enquiry is saved. Choose WhatsApp or email above.</li><li>Share them with our team on <a class="contact-link" href="tel:+97142087474">UAE: +97142087474</a> · <a class="contact-link" href="tel:+912066838876">India: +912066838876</a>, or <a class="contact-link" data-contact="email"></a>. Review the prefilled message and press Send in your chosen app. Opening an app does not itself send the enquiry.</li></ol></div>
       <div class="success-actions"><button type="button" class="btn btn-line" onclick="copySummary('callbackSummary', this)">Copy details</button><button type="button" class="btn btn-navy" onclick="closeModal('contactModal')">Done</button></div>
     </div>
   </div>
@@ -1879,14 +1986,13 @@
         </details>
         <button type="submit" class="btn btn-gold btn-block" style="margin-top:20px;">Save enquiry</button>
         <p class="form-note" style="text-align:center;">No payment required to enquire</p>
-      <p class="form-note enquiry-storage-note">Submitting saves your contact and travel details with RAAHHI TOURS. Then continue by email to speak with our team. <a href="/privacy/">Privacy policy</a>. No payment is taken.</p>
+      <p class="form-note enquiry-storage-note">RAAHHI TOURS saves your details. No booking or payment. <a href="/privacy/">Privacy policy</a>.</p>
       </form>
     </div>
     <div id="visaEnqDone" hidden>
-      <div class="success-head"><span class="success-icon" aria-hidden="true">✓</span><div><p class="success-eyebrow">Visa enquiry</p><h3 style="font-size:22px;" tabindex="-1" id="visaEnqDoneTitle">Enquiry saved. Choose WhatsApp or email</h3></div></div>
+      <div class="success-head"><span class="success-icon" aria-hidden="true">✓</span><div><p class="success-eyebrow">Visa enquiry</p><h3 style="font-size:22px;" tabindex="-1" id="visaEnqDoneTitle">Enquiry saved</h3></div></div>
       <p style="color:var(--ink-600); font-size:14.5px; margin-top:12px;">Thank you, <span id="visaEnqDoneName"></span>. Here is a summary of your visa enquiry.</p>
       <div class="visa-enq-box" id="visaEnqSummary"></div>
-      <div class="next-steps"><h4>What happens next</h4><ol><li>Your enquiry is saved. Choose WhatsApp or email above.</li><li>Share them with our visa team on <a class="contact-link" href="tel:+97142087474">UAE: +97142087474</a> · <a class="contact-link" href="tel:+912066838876">India: +912066838876</a>, or <a class="contact-link" data-contact="email"></a>. Review the prefilled message and press Send in your chosen app. Opening an app does not itself send the enquiry.</li></ol></div>
       <div class="success-actions"><button type="button" class="btn btn-line" onclick="copySummary('visaEnqSummary', this)">Copy details</button><button type="button" class="btn btn-navy" onclick="closeModal('visaEnquiryModal')">Done</button></div>
     </div>
   </div>
@@ -4920,13 +5026,24 @@ function trapContainer(){
   const nav = document.getElementById("mobile-nav");
   return nav.classList.contains("open") ? nav : null;
 }
+const initialChoices = new WeakMap();
 function openModal(id){
   const m = document.getElementById(id);
   if(!m.classList.contains("open")) _modalOpener = document.activeElement;
   m.classList.add("open");
   setBackgroundInert(true);
-  // Move keyboard focus into the dialog: first form field, else its close button.
-  (m.querySelector("input:not([type=hidden]), textarea") || m.querySelector(".modal-close"))?.focus();
+  m.querySelectorAll("form select").forEach(el=>initialChoices.set(el,el.selectedIndex));
+  // Keep the introduction and selected product visible on opening.
+  const dialog=m.querySelector('[role="dialog"]');
+  if(dialog) dialog.scrollTop=0;
+  let first=m.querySelector("#callbackName,#visaEnqNationality") || m.querySelector("input:not([type=hidden]), textarea") || m.querySelector(".modal-close");
+  // Keep focus visible even when a short screen only fits the terms.
+  // Tab continues from the heading through the disclosure to the fields.
+  if(dialog && id==="contactModal" && first.getBoundingClientRect().bottom>dialog.getBoundingClientRect().bottom-4){
+    first=document.getElementById("callbackTitle");
+    first.tabIndex=-1;
+  }
+  first?.focus({preventScroll:true});
 }
 function closeModal(id){
   const m = document.getElementById(id);
@@ -5054,11 +5171,7 @@ function enquirySaveState(form){
 function resetEnquiryDelivery(form){
   if(!form)return;
   enquiryAttempts.delete(form);
-  form.querySelector(".enquiry-save-state")?.replaceChildren();
-}
-function enquiryDirectMessage(rows,page){
-  if(isDubaiCityPilotCallback()) return dubaiCityPilotHandoff();
-  return "Hello RAAHHI TOURS, I would like to speak with a sales executive.\n\n"+rows.filter(([label,value])=>value&&!/^(Selected option inclusions|Cancellation terms|Page)$/.test(label)).map(([label,value])=>label+": "+value).join("\n")+"\n\nProduct page: "+page;
+  form.querySelector(".enquiry-save-state")?.remove();
 }
 async function saveWebsiteEnquiry(formId,kind,identity,product,rows,pagePath){
   const form=document.getElementById(formId);
@@ -5076,20 +5189,28 @@ async function saveWebsiteEnquiry(formId,kind,identity,product,rows,pagePath){
   state.textContent="Checking your enquiry. Complete the security check if shown…";
   try{
     const token=await enquiryVerification(form);
+    // Security verification may outlast the offer. Do not dispatch the old
+    // terms or auto-submit a different request once the visitor returns.
+    if(kind==="holiday" && callbackContext?.scope==="Mumbai departure" && !mumbaiOfferOpen()){
+      state.textContent="The Mumbai offer ended before saving. Review the general package before continuing.";
+      return null;
+    }
     state.textContent="Saving your enquiry…";
     const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),18000);
     let response;
     try{response=await fetch(ENQUIRY_API,{method:"POST",mode:"cors",credentials:"omit",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,requestId:attempt.requestId,turnstileToken:token,website:""}),signal:controller.signal});}
     finally{clearTimeout(timeout);}
     const result=await response.json();
-    if(!response.ok||result.saved!==true||!/^RH-\d{8}-[0-9A-F]{12}$/.test(result.reference||""))throw Error(response.status===429?"rate":"save");
+    if(!response.ok||result.saved!==true||typeof result.reference!=="string"||!/^RH-\d{8}-[0-9A-F]{12}$/.test(result.reference||""))throw Error(response.status===429?"rate":"save");
     state.textContent="Enquiry saved. Choose WhatsApp or email to speak with our team.";
     return result.reference;
   }catch(error){
     const p=document.createElement("p");
-    p.textContent=error.message==="rate"?"Too many enquiries were submitted just now. Please wait a minute and retry, or contact us by email.":"We couldn’t confirm your enquiry was saved. Your details are still here. Retry, or continue directly by email and press Send there.";
-    const a=document.createElement("a");a.className="btn btn-line btn-sm";a.textContent="Open email enquiry";a.href="mailto:"+BUSINESS.contact.email+"?subject="+encodeURIComponent("RAAHHI TOURS travel enquiry")+"&body="+encodeURIComponent(enquiryDirectMessage(rows,page.href));
-    state.replaceChildren(p,a);return null;
+    p.textContent=error.message==="rate"?"Too many enquiries were submitted just now. Please wait a minute and retry, or contact us by email.":"We couldn’t confirm the save. Your details are still here. Retry without changing them, or write a separate email and press Send.";
+    const a=document.createElement("a");a.className="btn btn-line btn-sm";a.textContent="Open email enquiry";a.href="mailto:"+BUSINESS.contact.email+"?subject="+encodeURIComponent("RAAHHI TOURS travel enquiry");
+    state.replaceChildren(p,a);
+    state.tabIndex=-1;state.focus();
+    return null;
   }finally{controls.forEach(el=>el.disabled=false);delete form.dataset.saving;form.removeAttribute("aria-busy");}
 }
 
@@ -5098,14 +5219,12 @@ const categoryError = value => ENQUIRY_CATEGORIES.includes(value) ? "" : "Please
 const pageEnquiryCategory = () => ({visas:"Visas",activities:"Activities",holidays:"Packages"})[location.pathname.split("/")[1]] || "";
 const CALLBACK_FIELDS = ["callbackCategory","callbackName","callbackPhone"];
 let callbackContext = null; // {kind, noun, title, details:[[label, value]]} when opened from a product page
-const CALLBACK_INTRO = "Add your name and number to save your enquiry. You can add a preferred call time or notes.";
+const CALLBACK_INTRO = "Save a request with your name and phone number.";
 // The shared form prepares a product enquiry or a general enquiry summary.
 function setCallbackWording(context){
   const set = (id, text) => { document.getElementById(id).textContent = text; };
-  set("callbackTitle", context ? `Enquire about this ${context.noun}` : "Prepare an enquiry");
-  set("callbackIntro", context ? "Add your contact details to save your enquiry, then continue by email." : CALLBACK_INTRO);
-  set("callbackSubmit", context ? "Save enquiry" : "Save enquiry");
-  set("callbackDoneTitle", context ? "Enquiry saved. Choose WhatsApp or email" : "Enquiry saved. Choose WhatsApp or email");
+  set("callbackTitle",context?.noun==="package" ? "Request a callback" : context ? "Activity enquiry" : "Prepare an enquiry");
+  set("callbackIntro",context ? "Save for a reference. You can then follow up by email or WhatsApp." : CALLBACK_INTRO);
   set("callbackDoneEyebrow", context ? (context.noun === "activity" ? "Activity enquiry" : "Holiday enquiry") : "General enquiry");
 }
 const CALLBACK_QUOTE_LABELS=new Set(['Request','Starting price','Pricing basis','Price note','Selected option','Reference quote date','Reference traveller basis','Selected option inclusions','Pickup and meeting','Option timing','Cancellation terms','Option reference']);
@@ -5115,10 +5234,12 @@ function openCallback(context){
   document.getElementById("callbackCategory").value = context?.category || (context?.noun==="package"?"Packages":context?.noun==="activity"?"Activities":pageEnquiryCategory());
   setCallbackWording(callbackContext);
   renderHolidayEnquiryFields(callbackContext);
+  renderActivityEnquiryFields(callbackContext);
   if(callbackContext){
     document.getElementById("callbackContextKind").textContent = callbackContext.kind;
     document.getElementById("callbackContextTitle").textContent = callbackContext.title;
-    renderSummaryRows(document.getElementById("callbackContextDetails"), (callbackContext.details || []).filter(([label]) => ["Request", "Preferred date", "Guests", "Travel month", "Travellers", "Selected option", "Starting price", "Pricing basis", "Price note", "Reference quote date", "Reference traveller basis", "Pickup and meeting", "Option timing", "Cancellation terms"].includes(label)));
+    if(callbackContext.productKey) refreshCallbackQuote(findProduct(callbackContext.productKey));
+    else showCallbackPreview();
     document.getElementById("callbackContext").hidden = false;
   }
   openModal("contactModal");
@@ -5126,64 +5247,71 @@ function openCallback(context){
 // Activity / holiday "Enquire Now": carries the product and the date/guest choices from the booking box into the callback form.
 function enquireAboutProduct(kind, id, mode){
   const val = elId => (document.getElementById(elId)?.value || "").trim();
-  const count = elId => { const n = parseInt(val(elId), 10); return n >= 1 ? String(n) : ""; };
+  const count = elId => {
+    const field=document.getElementById(elId);
+    if(!field) return "";
+    const invalid=!field.validity.valid;
+    setFieldError(elId,invalid ? "Enter a whole number of at least one, or leave blank." : "");
+    if(invalid){field.focus();return null;}
+    return field.value;
+  };
   if(kind === "activity" || kind === "addon"){
     const t = (kind === "addon" ? VISA_ADDONS : TOURS).find(x => x.id === id);
     if(!t || t.bookingMode === "official-only") return;
     if(reopeningOnly(t)){
       openCallback({kind:"Reopening enquiry", noun:"activity", category:"Activities", title:t.title, productKey:productKey(t),
-        details:[["Destination",activityDestinationName(t)], ["Availability","Main exhibitions closed"], ...enquiryPriceRows(t), ["Page", location.href]]});
+        details:[["Destination",activityDestinationName(t)], ["Availability","Main exhibitions closed"], ...enquiryPriceRows(t), ["Page", absUrl(location.pathname)]]});
       return;
     }
     const rawDate = val("tourEnqDate");
+    if(document.getElementById("tourEnqDate")?.validity.badInput){setFieldError("tourEnqDate","Enter a complete date or leave it blank.");document.getElementById("tourEnqDate").focus();return;}
     if(rawDate && rawDate < todayISO()){ setFieldError("tourEnqDate", "Preferred date can't be in the past."); document.getElementById("tourEnqDate").scrollIntoView({block:"center"}); document.getElementById("tourEnqDate").focus({preventScroll:true}); return; }
     setFieldError("tourEnqDate", "");
+    const guests=count("tourEnqGuests");
+    if(guests===null)return;
     openCallback({kind: mode === "booking" ? "Booking request" : mode === "updates" ? "Update request" : (kind === "addon" ? "Visa add-on" : "Activity"), noun:"activity", category:kind==="addon"?"Visas":"Activities", title:t.title, details:[
       ["Destination", kind === "addon" ? "UAE arrival" : activityDestinationName(t)], ["Availability", statusInfo(t).label],
       ["Preferred date", rawDate && new Date(rawDate+"T00:00").toLocaleDateString(undefined,{day:"numeric", month:"long", year:"numeric"})],
-      ["Guests", count("tourEnqGuests")],
+      ["Guests", guests],
       ...enquiryPriceRows(t),
-      ["Page", location.href],
+      ["Page", absUrl(location.pathname)],
     ], productKey:productKey(t)});
   } else {
     const p = PACKAGES.find(x => x.id === id);
     if(!p) return;
     const rawMonth = val("pkgEnqMonth");
+    if(document.getElementById("pkgEnqMonth")?.validity.badInput){setFieldError("pkgEnqMonth","Enter a complete month or leave it blank.");document.getElementById("pkgEnqMonth").focus();return;}
     if(rawMonth && rawMonth < todayISO().slice(0,7)){ setFieldError("pkgEnqMonth", "Travel month can't be in the past."); document.getElementById("pkgEnqMonth").scrollIntoView({block:"center"}); document.getElementById("pkgEnqMonth").focus({preventScroll:true}); return; }
     setFieldError("pkgEnqMonth", "");
-    openCallback({kind: mode === "booking" ? "Booking request" : mode === "updates" ? "Update request" : "Holiday package", noun:"package", title:p.title, details:[
+    const travellers=count("pkgEnqTravellers");
+    if(travellers===null)return;
+    openCallback({kind: mode === "booking" ? "Booking request" : mode === "updates" ? "Update request" : "Holiday package", noun:"package", title:p.title, scope:packageScope(p), details:[
       ["Destination", destName(p.dest)], ["Duration", p.dur], ["Availability", statusInfo(p).label],
       ["Travel month", rawMonth && new Date(rawMonth+"-01T00:00").toLocaleDateString(undefined,{month:"long", year:"numeric"})],
-      ["Travellers", count("pkgEnqTravellers")],
+      ["Travellers", travellers],
       ...enquiryPriceRows(p),
-      ["Page", isDubaiCityPilot(p) ? absUrl(URLS.holiday(p)) : location.href],
+      ["Page", absUrl(URLS.holiday(p))],
     ], productKey:productKey(p)});
   }
 }
 async function submitCallback(e){
   e.preventDefault();
   if(document.getElementById("callbackForm").dataset.saving==="true")return;
+  if(!reviewCurrentOffer())return;
   const name = fieldValue("callbackName"), phone = fieldValue("callbackPhone"), time = fieldValue("callbackTime"), notes = fieldValue("callbackNotes");
   if(!applyFieldErrors(CALLBACK_FIELDS, { callbackCategory: categoryError(fieldValue("callbackCategory")), callbackName: name ? "" : "Please enter your full name.", callbackPhone: phoneError(phone) })) return;
+  if(!readActivityEdits())return;
   const holidayRows=holidayEnquiryRows();
   if(holidayRows===null)return;
-  if(callbackContext?.productKey){
-    const record=findProduct(callbackContext.productKey);
-    callbackContext.details=callbackContext.details.filter(([label])=>!CALLBACK_QUOTE_LABELS.has(label));
-    if(holidayRows.length){
-      callbackContext.details=callbackContext.details.filter(([label])=>label!=="Travellers" && !(label==="Travel month"&&document.getElementById('holidayArrival').value));
-      callbackContext.details.push(["Travellers",String(Number(fieldValue('holidayAdults'))+Number(fieldValue('holidayChildren')))]);
-    }
-    callbackContext.details.push(...enquiryPriceRows(record));
-  }
+  if(callbackContext?.productKey) refreshCallbackQuote(findProduct(callbackContext.productKey));
   const rows = [
     ["Enquiry type",fieldValue("callbackCategory")],
-    ...(callbackContext ? [[callbackContext.kind, callbackContext.title], ...(callbackContext.details || [])] : []),
+    ...(callbackContext ? [[callbackContext.kind, callbackContext.title], ...callbackContext.details] : []),
     ...holidayRows, ["Name", name], ["Phone / WhatsApp", phone], ["Best time to call", time], ["Notes / requirements", notes],
   ];
   const context=callbackContext, record=context?.productKey?findProduct(context.productKey):null;
   const reference=await saveWebsiteEnquiry("callbackForm",context?(context.noun==="package"?"holiday":"activity"):"general",{name,phone,email:""},context?.title||"",rows,record?productPath(record):location.pathname);
-  if(!reference)return;
+  if(!reference){expireSearchOffer();reviewCurrentOffer();return;}
   renderSummaryRows(document.getElementById("callbackSummary"),[["Enquiry reference",reference],...rows]);
   document.getElementById("callbackForm").reset();
   resetEnquiryDelivery(document.getElementById("callbackForm"));
@@ -5195,6 +5323,10 @@ function resetCallback(){
   const previousProduct = callbackContext?.productKey ? findProduct(callbackContext.productKey) : null;
   document.getElementById("callbackOptional").open = false;
   callbackContext = null;
+  document.getElementById("callbackOfferReview").replaceChildren();
+  document.getElementById("callbackOfferReview").hidden=true;
+  document.getElementById("activityEnquiryFields").replaceChildren();
+  document.getElementById("activityEnquiryFields").hidden=true;
   document.getElementById("holidayEnquiryFields").replaceChildren();
   document.getElementById("holidayEnquiryFields").hidden=true;
   document.getElementById("callbackForm").reset();
@@ -5205,6 +5337,7 @@ function resetCallback(){
   document.getElementById("callbackContextTitle").textContent = "";
   document.getElementById("callbackContextDetails").textContent = "";
   document.getElementById("callbackSummary").textContent = "";
+  document.querySelector('[data-enquiry-actions="callbackSummary"]')?.remove();
   document.getElementById("callbackFormView").hidden = false;
   document.getElementById("callbackDone").hidden = true;
   setCallbackWording(null);
@@ -5240,6 +5373,8 @@ async function submitContactPage(e){
 function resetContactPage(){
   document.getElementById("contactPageForm").reset();
   resetEnquiryDelivery(document.getElementById("contactPageForm"));
+  document.getElementById("contactMessagePreview").textContent = "";
+  document.querySelector('[data-enquiry-actions="contactMessagePreview"]')?.remove();
   CONTACT_FIELDS.forEach(id => setFieldError(id, ""));
   document.getElementById("contactPageDone").hidden = true;
 }
@@ -5257,7 +5392,11 @@ window.addEventListener("hashchange", ()=>{
 function modalHasDraft(m){
   const form = m.querySelector("form");
   if(!form || form.closest("[hidden]")) return false;
-  return [...form.querySelectorAll("input:not([type=hidden]), textarea")].some(el => el.value.trim() !== "");
+  return [...form.querySelectorAll("input:not([type=hidden]),textarea,select")].some(el=>{
+    if(el.matches("select")) return initialChoices.has(el) && initialChoices.get(el)!==el.selectedIndex;
+    if(el.matches('[type="checkbox"],[type="radio"]')) return el.checked!==el.defaultChecked;
+    return el.value.trim()!==el.defaultValue.trim();
+  });
 }
 // Copies plain text to the clipboard, falling back to the legacy method when the Clipboard API is unavailable or refused.
 function copyText(text, btn){
@@ -5268,20 +5407,15 @@ function copyText(text, btn){
   if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(()=>done(true), ()=>done(legacy()));
   else done(legacy());
 }
-// Copies an enquiry summary as plain text so the customer can paste it into an email or message.
+// The team can look up the saved details with the reference. Never turn
+// contact fields, notes, hotel or travel dates into a URL or campaign tag.
 function enquiryMessage(boxId, whatsapp=false){
   const box=document.getElementById(boxId);
-  if(!box)return "";
-  if(boxId === "callbackSummary" && isDubaiCityPilotCallback()){
-    const reference = box.querySelector("p")?.textContent.trim().match(/^Enquiry reference:\s*(RH-\d{8}-[A-F0-9]{12})$/)?.[1];
-    return dubaiCityPilotHandoff(reference);
-  }
-  const lines=[...box.querySelectorAll("p")].map(p=>p.textContent.trim()).filter(Boolean)
-    .filter(text=>!/^Selected option inclusions:|^Cancellation terms:/i.test(text));
-  const page=boxId==="callbackSummary" && callbackContext?.productKey ? absUrl(productPath(findProduct(callbackContext.productKey))) : absUrl(location.pathname);
-  const index=whatsapp?lines.findIndex(line=>line.startsWith("Enquiry type: ")): -1;
-  const first=index<0?"":lines.splice(index,1)[0]+"\n\n";
-  return first+"Hello RAAHHI TOURS, I would like to speak with a sales executive.\n\n"+lines.join("\n")+"\n\nProduct page: "+page;
+  const reference=box?.querySelector("p")?.textContent.trim().match(/^Enquiry reference:\s*(RH-\d{8}-[A-F0-9]{12})$/)?.[1];
+  if(!reference)return "";
+  const category=box.querySelector("p:nth-child(2)")?.textContent.trim().match(/^Enquiry type:\s*(Visas|Activities|Packages)$/)?.[1];
+  const first=whatsapp && category ? "Enquiry type: "+category+"\n\n" : "";
+  return first+"Hello RAAHHI TOURS, please help with my saved enquiry.\nWebsite reference: "+reference;
 }
 function productPath(record){
   if(!record)return location.pathname;
@@ -5306,11 +5440,12 @@ function enquiryActionsHTML(boxId){
   return `<div class="enquiry-delivery" data-enquiry-actions="${boxId}"><div class="success-actions">
     <a class="btn btn-gold" href="${enquiryWhatsAppHref(boxId)}" target="_blank" rel="noopener noreferrer" data-enquiry-channel="whatsapp">Start WhatsApp chat</a>
     <a class="btn btn-line" href="mailto:${BUSINESS.contact.email}" data-enquiry-channel="email" onclick="prepareEnquiryLink(this,'${boxId}','email')">Open email enquiry</a></div>
-    <p class="form-note">WhatsApp or your email app opens with a prefilled message. Review it and press Send in the app. Detailed inclusions and terms remain in the summary below; use Copy details if needed. A real sales executive responds during ${BUSINESS.supportHours}.</p></div>`;
+    <p class="form-note">Your details are saved with our team. To follow up, choose WhatsApp or email and press Send in the app. The draft uses your reference. No message has been sent or booking made.</p></div>`;
 }
 function refreshEnquiryActions(boxId){
   const box=document.getElementById(boxId);if(!box)return;
   let actions=box.parentElement.querySelector(`[data-enquiry-actions="${boxId}"]`);
+  if(!enquiryMessage(boxId)){actions?.remove();return;}
   if(actions) actions.outerHTML=enquiryActionsHTML(boxId);
   else box.insertAdjacentHTML("beforebegin",enquiryActionsHTML(boxId));
 }
@@ -5373,6 +5508,7 @@ function resetVisaEnquiry(){
   document.getElementById("visaEnqType").textContent = "";
   VISA_ENQ_FIELDS.forEach(id => setVisaEnqError(id, ""));
   document.getElementById("visaEnqSummary").textContent = "";
+  document.querySelector('[data-enquiry-actions="visaEnqSummary"]')?.remove();
   document.getElementById("visaEnqDoneName").textContent = "";
   document.getElementById("visaEnqFormView").hidden = false;
   document.getElementById("visaEnqDone").hidden = true;
@@ -5404,7 +5540,7 @@ async function submitVisaEnquiry(e){
   const rows = [
     ["Enquiry type",val("visaEnqCategory")], ["Destination", v.flag+" "+v.country], ["Visa type", v.type], ["Name", name], ["Email", email], ["Phone / WhatsApp", phone],
     ["Travel date", date && new Date(date+"T00:00").toLocaleDateString(undefined,{day:"numeric", month:"long", year:"numeric"})],
-    ...visaIntakeRows(), ["Message", message], ...enquiryPriceRows(v), ["Page", location.href]];
+    ...visaIntakeRows(), ["Message", message], ...enquiryPriceRows(v), ["Page", absUrl(location.pathname)]];
   const reference=await saveWebsiteEnquiry("visaEnqForm","visa",{name,email,phone},v.country+" visa",rows,productPath(v));
   if(!reference)return;
   renderSummaryRows(document.getElementById("visaEnqSummary"),[["Enquiry reference",reference],...rows]);
@@ -5658,7 +5794,7 @@ function activityDestFaqItems(slug){
   const safaris = list.filter(t => t.cat === "Desert Safari");
   if(safaris.length) items.push({q:`Which desert safaris are listed for ${d}?`, a:`${joinList(safaris.map(t => link(t) + (hasRealValue(t.duration) ? ` (${t.duration})` : "")))}.${slug === "dubai" ? ` The <a class="contact-link" href="${URLS.safariGuide}">Dubai desert safari guide</a> compares them side by side.` : ""}`});
   items.push({q:`Are prices shown for ${d} activities?`, a:activityPriceNote(list)});
-  items.push({q:`How do I enquire about a ${d} activity?`, a:`Open the activity, choose a preferred date and the number of guests, and select Enquire. The website prepares a summary of your enquiry to share with our team by phone or email.`});
+  items.push({q:`How do I enquire about a ${d} activity?`, a:`Open the activity, choose a preferred date and the number of guests, and select Enquire. Save the enquiry for a reference. To follow up, choose WhatsApp or email and press Send in your app.`});
   if(destHasPackages(slug)) items.push({q:`Are there holiday packages in ${d}?`, a:`Yes. See <a class="contact-link" href="${URLS.holidayDest(slug)}">${d} holiday packages</a> for multi-day itineraries.`});
   return items;
 }
@@ -5667,7 +5803,7 @@ const SITE_FAQ = [
   {q:"Does a listing status confirm availability for my date?",a:"No. A status describes the catalogue record, not live places for your dates. Seasonal dates, current operating details, the selected option and the final price are confirmed during your enquiry before booking."},
   {q:"Do all activity tickets include the same services?",a:"No. Each product and option has its own inclusions, exclusions, transfer arrangements and cancellation terms. Read the exact listing and confirm your chosen option in the quote; a photograph or a similar product name does not establish an inclusion."},
   {q:"Can I book or pay on this website?", a:"No. RAAHHI TOURS products are enquiry-based: prices, availability and visa requirements are confirmed directly with our team, and nothing is booked or charged on this website."},
-  {q:"Is my enquiry sent when I submit a form?", a:`Submitting saves your enquiry with RAAHHI TOURS and displays a reference. Continue by email, review the message and press Send to start the conversation. Saving an enquiry does not send a WhatsApp message or confirm a booking.`},
+  {q:"Is my enquiry sent when I submit a form?", a:`Submitting saves your enquiry with RAAHHI TOURS and displays a reference. You can follow up by WhatsApp or email. Review the draft and press Send in your app. A direct package chat opens WhatsApp without saving a form. Saving an enquiry does not send a WhatsApp message or confirm a booking.`},
   {q:"Which destinations do RAAHHI TOURS activities and holidays cover?", a:"__COVERAGE__"},
 ];
 function siteFaqItems(){
@@ -5748,7 +5884,7 @@ function applySeo(){
 // layout shift). Restore the state the inline handlers rely on and start slideshows/animations.
 function hydrate(){
   CURRENT = routeKind(routeString() === "home" ? "/" : "/" + routeString() + "/");
-  if(CURRENT.kind === "holiday" && CURRENT.p.id === "dubai-city-safari-value" && mumbaiOfferOpen()){
+  if(CURRENT.kind === "holiday" && CURRENT.p.id === "dubai-city-safari-value"){
     const path = URLS.holiday(CURRENT.p);
     const mumbai = isDubaiCityPilot(CURRENT.p);
     if(mumbai){
@@ -5757,14 +5893,14 @@ function hydrate(){
     }
     const actions = document.querySelector("#pkgDetailHeading .detail-enquiry-actions");
     if(mumbai){
-      actions.insertAdjacentHTML("beforeend", `<a class="contact-link" href="${path}">View general package options</a>`);
-    } else {
-      actions.insertAdjacentHTML("beforebegin", `<aside class="detail-section mumbai-offer-link" aria-label="Mumbai departure">
-        <strong>Mumbai departure · Flexible travel dates</strong>
-        <p>${mumbaiPerPersonHTML()} based on two eligible Indian passport holders sharing one room. UAE tourist visa application included. Flights excluded. ${MUMBAI_HOTEL_FEE}</p>
+      actions.insertAdjacentHTML("beforebegin", `<a class="contact-link package-switch" href="${path}">View general package options</a>`);
+    } else if(mumbaiOfferOpen()){
+      actions.insertAdjacentHTML("beforebegin", `<aside class="mumbai-offer-link" aria-label="Mumbai departure">
         <a class="contact-link" href="${path}?offer=mumbai">View Mumbai offer and enquire</a>
+        <p>Flexible travel dates · ${mumbaiPerPersonHTML()} for two eligible Indian passport holders sharing one room. UAE visa application included. Flights excluded. Local hotel levy payable separately.</p>
+        ${mumbaiCutoffHTML()}
       </aside>`);
-    }
+    } else showExpiredOffer();
   }
   // A delayed load can cross the offer deadline. The normal package then applies.
   document.documentElement.removeAttribute("data-mumbai-pending");
@@ -5773,6 +5909,7 @@ function hydrate(){
   if(parts[0] === "holidays" && parts.length === 2) activePkgDest = parts[1];
   const d = document.getElementById("tourEnqDate"); if(d) d.min = todayISO();
   const mo = document.getElementById("pkgEnqMonth"); if(mo) mo.min = todayISO().slice(0, 7);
+  if(CURRENT.kind==="holiday") updatePackagePreview();
   // Images that failed before this script loaded were queued by the static page's inline stub.
   (window.__imgFallbackQueue || []).forEach(imgFallback);
   initSlideshows(document);
@@ -6140,7 +6277,7 @@ function productOptionDetails(record){
   if(!option){
     const quoteCheck = optionConfiguration(record)?.options?.find(o=>o.policy?.note);
     if(quoteCheck) return `<p class="form-note">Yas Island 2 Parks Adventure Pass · ${escapeHTML(quoteCheck.policy.note)}</p>`;
-    return '<p class="form-note">Choose a preference above, or ask our team to help you decide. Your enquiry does not reserve a place.</p>';
+    return '<p class="form-note">Select an option or ask us to help you decide. Your enquiry does not reserve a place.</p>';
   }
   return `<p class="option-selected-title">${escapeHTML(option.label)}</p>
     ${option.quoteNote || option.policy?.note ? `<p class="form-note">${escapeHTML(option.quoteNote || option.policy.note)}</p>` : ""}
@@ -6183,15 +6320,58 @@ function chooseProductOption(key, id){
   }
   updateCurrencyDisplays();
   refreshCallbackQuote(record);
+  if(CURRENT?.kind==="holiday")updatePackagePreview();
   if(typeof CURRENT!=="undefined" && ["activity","holiday","visa","addon"].includes(CURRENT.kind)) applySeo();
   const announcement = document.getElementById('productOptionStatus');
   if(announcement) announcement.textContent = id ? `Selected ${selectedProductOption(record).label}. Price, inclusions and cancellation terms updated.` : 'No option preference selected. Our team can help you choose.';
 }
+function showCallbackPreview(){
+  const box=document.getElementById("callbackContextDetails");
+  const labels=new Set(["Request","Preferred date","Guests","Travel month","Travellers","Selected option","Starting price","Pricing basis","Price note","Reference quote date","Reference traveller basis","Pickup and meeting","Option timing","Cancellation terms"]);
+  const rows=(callbackContext.details||[]).filter(([label])=>labels.has(label));
+  const expanded=box.querySelector("details")?.open;
+  renderSummaryRows(box,rows);
+  // Keep the choice, requested party, component limitations and quote status
+  // visible. The longer conditions remain available before saving.
+  if(isDubaiCityPilotCallback())box.insertAdjacentHTML("beforeend",mumbaiCutoffHTML());
+  const extra=document.createElement("details");
+  extra.open=!!expanded;
+  extra.innerHTML="<summary>Price and cancellation details</summary>";
+  for(const p of box.querySelectorAll(":scope > p")){
+    const label=p.querySelector("strong").textContent.trim();
+    if(["Cancellation terms:","Reference quote date:","Reference traveller basis:","Pickup and meeting:","Option timing:"].includes(label)
+       || (label==="Price note:" && ((isDubaiCityPilotCallback() && !needsMumbaiQuote()) || p.textContent.includes("Starting or reference option only")))) extra.append(p);
+  }
+  if(extra.childElementCount>1)box.append(extra);
+}
+function callbackParty(){
+  const adults=document.getElementById("holidayAdults")?.value;
+  if(adults)return String(Number(adults)+Number(document.getElementById("holidayChildren").value));
+  return document.getElementById("holidayTravellers")?.value || "";
+}
+function needsMumbaiQuote(){
+  const val=id=>document.getElementById(id)?.value;
+  const count=callbackParty();
+  return !!((count && count!=="2") || Number(val("holidayChildren"))>0 ||
+    Number(val("holidayRooms"))>1 || ["other","family"].includes(val("holidayRoomType")) ||
+    !["as-listed","advice"].includes(val("holidayHotelCategory")));
+}
 function refreshCallbackQuote(record){
-  if(!callbackContext || callbackContext.productKey!==productKey(record))return;
-  callbackContext.details=callbackContext.details.filter(([label])=>!CALLBACK_QUOTE_LABELS.has(label)).concat(enquiryPriceRows(record));
-  const visible=new Set(['Request','Preferred date','Guests','Travel month','Travellers','Selected option','Starting price','Pricing basis','Price note','Reference quote date','Reference traveller basis','Pickup and meeting','Option timing','Cancellation terms']);
-  renderSummaryRows(document.getElementById('callbackContextDetails'),callbackContext.details.filter(([label])=>visible.has(label)));
+  if(!record || !callbackContext || callbackContext.productKey!==productKey(record)) return;
+  const ctx=callbackContext;
+  ctx.details=ctx.details.filter(([label])=>!CALLBACK_QUOTE_LABELS.has(label));
+  if(ctx.noun==="package"){
+    const month=document.getElementById("holidayMonth").value;
+    ctx.details=ctx.details.filter(([label])=>label!=="Travellers" && label!=="Travel month");
+    if(month && !document.getElementById("holidayArrival").value)
+      ctx.details.push(["Travel month",new Date(month+"-01T00:00").toLocaleDateString(undefined,{month:"long",year:"numeric"})]);
+    ctx.details.push(["Travellers",callbackParty()]);
+    if(ctx.scope) ctx.details.push(["Request",ctx.scope]);
+  }
+  if(isDubaiCityPilotCallback() && needsMumbaiQuote()){
+    ctx.details.push(["Price note","Separate quote needed. The Mumbai price is for two eligible adults sharing one room only."]);
+  }else ctx.details.push(...enquiryPriceRows(record));
+  showCallbackPreview();
 }
 function optionEnquiryRows(record){
   const option = selectedProductOption(record), config = optionConfiguration(record);
@@ -6215,26 +6395,79 @@ function enquiryField(id,label,type='text',value='',attrs=''){
 function enquirySelect(id,label,values,value=''){
   return `<div class="field"><label for="${id}">${label}</label><select id="${id}" aria-describedby="${id}Err" onchange="clearFieldError(this)">${values.map(([key,text])=>`<option value="${escapeHTML(key)}"${key===value?' selected':''}>${escapeHTML(text)}</option>`).join('')}</select><p class="field-error" id="${id}Err" hidden></p></div>`;
 }
+function renderActivityEnquiryFields(context){
+  if(context?.noun!=="activity" || !context.productKey) return;
+  const record=findProduct(context.productKey);
+  if(!record || reopeningOnly(record) || record.bookingMode==="official-only") return;
+  const host=document.getElementById("activityEnquiryFields");
+  const options=optionConfiguration(record)?.options || [];
+  host.hidden=false;
+  host.innerHTML=`<details class="enquiry-optional"><summary>Edit option, date or guests</summary>
+    ${options.length ? enquirySelect("activityPreference","Preferred option",[["","Help me choose"],...options.map(o=>[o.id,o.label])],selectedProductOption(record)?.id||"") : ""}
+    ${enquiryField("activityDate","Preferred date (optional)","date",document.getElementById("tourEnqDate")?.value||"",`min="${todayISO()}"`)}
+    ${enquiryField("activityGuests","Guests (optional)","number",document.getElementById("tourEnqGuests")?.value||"",'min="1" inputmode="numeric"')}
+  </details>`;
+  document.getElementById("activityPreference")?.addEventListener("change",e=>chooseProductOption(context.productKey,e.target.value));
+  host.onchange=()=>readActivityEdits();
+}
+function readActivityEdits(){
+  const host=document.getElementById("activityEnquiryFields");
+  if(host.hidden) return true;
+  const date=fieldValue("activityDate"), guests=document.getElementById("activityGuests");
+  const errors={activityDate:document.getElementById("activityDate").validity.badInput ? "Enter a complete date or leave it blank." : date && date<todayISO() ? "Preferred date can't be in the past." : "",
+    activityGuests:!guests.validity.valid ? "Enter a whole number of at least one, or leave blank." : ""};
+  if(Object.values(errors).some(Boolean)) host.querySelector("details").open=true;
+  if(!applyFieldErrors(Object.keys(errors),errors))return false;
+  callbackContext.details=callbackContext.details.filter(([label])=>label!=="Preferred date" && label!=="Guests");
+  callbackContext.details.push(["Preferred date",date && new Date(date+"T00:00").toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"})],["Guests",guests.value]);
+  showCallbackPreview();
+  return true;
+}
 function renderHolidayEnquiryFields(context){
   const host = document.getElementById('holidayEnquiryFields');
   if(!context?.productKey || context.noun!=='package'){host.replaceChildren();host.hidden=true;return;}
   const record=PACKAGES.find(p=>p.id===context.productKey);
   if(!record){host.replaceChildren();host.hidden=true;return;}
-  const travellers=Number(context.details.find(([key])=>key==='Travellers')?.[1])||2;
+  const travellers=context.details.find(([key])=>key==='Travellers')?.[1]||'';
   const hotels=optionConfiguration(record)?.options || [];
   host.hidden=false;
-  host.innerHTML=`<fieldset class="holiday-enquiry-preferences"><legend>Your holiday preferences</legend><p class="form-note">${isDubaiCityPilot(record) ? mumbaiPricingBasisHTML()+" "+MUMBAI_DATE_AND_CHARGE_NOTE+" A different room, hotel category or group needs a separate quote. "+DUBAI_CITY_PILOT_TERMS : "These preferences help us prepare your quote. Hotel availability and any changes to the starting price are confirmed with you."}</p>
+  host.innerHTML=`<details class="enquiry-optional"><summary>Edit dates, travellers, hotel or transfers</summary>
+    <fieldset class="holiday-enquiry-preferences"><legend>Trip details (optional)</legend>
+    <p class="form-note" id="holidayBasis">${isDubaiCityPilot(record) ? "A different room, hotel category or group needs a separate quote." : "Your quote will confirm hotel availability and the price for your group."}</p>
+    <div class="enquiry-field-grid">${enquiryField('holidayMonth','Travel month','month',document.getElementById('pkgEnqMonth')?.value||'',`min="${todayISO().slice(0,7)}"`)}${enquiryField('holidayTravellers','Total travellers','number',travellers,'min="1" inputmode="numeric"')}</div>
     <div class="enquiry-field-grid">${enquiryField('holidayArrival','Arrival date (optional)','date','',`min="${todayISO()}" onchange="holidayDateChanged()"`)}${enquiryField('holidayDeparture','Departure date (optional)','date','',`min="${todayISO()}" onchange="holidayDateChanged()"`)}</div>
     <label class="enquiry-check"><input type="checkbox" id="holidayFlexible" checked> Dates flexible / not decided</label>
-    <div class="enquiry-field-grid">${enquiryField('holidayAdults','Adults','number',travellers,'min="1" max="99" required onchange="updateHolidayChildren()"')}${enquiryField('holidayChildren','Children under 18','number',0,'min="0" max="20" onchange="updateHolidayChildren()"')}</div><div id="holidayChildAges" class="enquiry-field-grid"></div>
-    <div class="enquiry-field-grid">${enquiryField('holidayRooms','Rooms','number',1,'min="1" max="30" required')}${enquirySelect('holidayRoomType','Room preference',[['advice','Help me decide'],['double','Double room'],['twin','Twin room'],['family','Family room'],['other','Other — describe in notes']])}</div>
+    <div class="enquiry-field-grid">${enquiryField('holidayAdults','Adults','number','','min="1" max="99" inputmode="numeric"')}${enquiryField('holidayChildren','Children under 18','number','','min="0" max="20" inputmode="numeric"')}</div><div id="holidayChildAges" class="enquiry-field-grid"></div>
+    <div class="enquiry-field-grid">${enquiryField('holidayRooms','Rooms','number','','min="1" max="30" inputmode="numeric"')}${enquirySelect('holidayRoomType','Room preference',[['advice','Help me decide'],['double','Double room'],['twin','Twin room'],['family','Family room'],['other','Other — describe in notes']])}</div>
     ${enquirySelect('holidayHotel','Hotel / package preference',[['','Help me decide'],...hotels.map(option=>[option.id,option.label])],selectedProductOption(record)?.id||'')}
     ${enquirySelect('holidayHotelCategory','Preferred hotel category',[['as-listed','As shown for the selected hotel'],['3-star','Request a 3-star hotel'],['4-star','Request a 4-star hotel'],['5-star','Request a 5-star hotel'],['advice','Help me decide']])}
     ${enquirySelect('holidayTransfers','Transfer preference',[['as-listed',record.quoteChecks ? 'Confirm in my quote' : 'As included in the package'],['airport','Request airport transfers'],['private','Request private transfers'],['advice','Help me decide']])}
     ${enquiryField('holidayAirport','Arrival airport / flight details (optional)')}
     ${enquiryField('holidayMeals','Meal preferences (optional)')}
     ${enquiryField('holidayAccessibility','Accessibility or assistance needs (optional)')}
-    <p class="field-error" id="holidayGroupErr" hidden></p></fieldset>`;
+    </fieldset></details>`;
+  const total=document.getElementById('holidayTravellers'),month=document.getElementById('holidayMonth');
+  // Preserve any independently entered total or month when a precise choice
+  // temporarily takes precedence and is then cleared.
+  let partyDraft=total.value,monthDraft=month.value;
+  const update=()=>{
+    if(!total.readOnly)partyDraft=total.value;
+    if(!month.readOnly)monthDraft=month.value;
+    const wasParty=total.readOnly,wasMonth=month.readOnly;
+    total.readOnly=!!fieldValue('holidayAdults');
+    month.readOnly=!!fieldValue('holidayArrival');
+    if(total.readOnly) total.value=callbackParty();
+    else if(wasParty) total.value=partyDraft;
+    if(month.readOnly) month.value=fieldValue('holidayArrival').slice(0,7);
+    else if(wasMonth) month.value=monthDraft;
+    refreshCallbackQuote(record);
+  };
+  const child=document.getElementById("holidayChildren");
+  child.oninput=updateHolidayChildren;
+  child.onchange=updateHolidayChildren;
+  host.oninput=event=>{if(event.target.matches('input[type=number],input[type=date],input[type=month]'))update();};
+  host.onchange=update;
+  document.getElementById('holidayHotel').closest('.field').hidden=!hotels.length;
   document.getElementById('holidayHotel').addEventListener('change',()=>{
     document.getElementById('holidayHotelCategory').value='as-listed';
     chooseProductOption(record.id,document.getElementById('holidayHotel').value);
@@ -6247,7 +6480,7 @@ function renderHolidayEnquiryFields(context){
 }
 function holidayDateChanged(){
   const arrival=document.getElementById('holidayArrival'),departure=document.getElementById('holidayDeparture');
-  if(arrival.value)departure.min=arrival.value;
+  departure.min=arrival.value||todayISO();
   if(arrival.value||departure.value)document.getElementById('holidayFlexible').checked=false;
 }
 function updateHolidayChildren(){
@@ -6260,16 +6493,26 @@ function holidayEnquiryRows(){
   if(document.getElementById('holidayEnquiryFields').hidden)return [];
   const value=id=>document.getElementById(id).value.trim(),adult=Number(value('holidayAdults')),child=Number(value('holidayChildren')),rooms=Number(value('holidayRooms'));
   const flexible=document.getElementById('holidayFlexible').checked,arrival=value('holidayArrival'),departure=value('holidayDeparture');
-  const errors={holidayArrival:arrival&&arrival<todayISO()?"Arrival can't be in the past.":!flexible&&!arrival?'Enter an arrival date or select flexible dates.':'',holidayDeparture:departure&&departure<todayISO()?"Departure can't be in the past.":departure&&arrival&&departure<=arrival?'Departure must be after arrival.':!flexible&&!departure?'Enter a departure date or select flexible dates.':'',holidayAdults:!Number.isInteger(adult)||adult<1||adult>99?'Enter 1 to 99 adults.':'',holidayChildren:!Number.isInteger(child)||child<0||child>20?'Enter 0 to 20 children.':'',holidayRooms:!Number.isInteger(rooms)||rooms<1||rooms>30?'Enter 1 to 30 rooms.':''};
+  const errors={
+    holidayMonth:value('holidayMonth') && value('holidayMonth')<todayISO().slice(0,7) ? "Travel month can't be in the past." : "",
+    holidayTravellers:!document.getElementById("holidayTravellers").validity.valid ? "Enter a whole number of at least one, or leave blank." : "",
+    holidayArrival:arrival&&arrival<todayISO()?"Arrival can't be in the past.":!flexible&&!arrival?'Enter an arrival date or select flexible dates.':'',holidayDeparture:departure&&departure<todayISO()?"Departure can't be in the past.":departure&&arrival&&departure<=arrival?'Departure must be after arrival.':!flexible&&!departure?'Enter a departure date or select flexible dates.':'',holidayAdults:(value("holidayAdults")||child) && (!Number.isInteger(adult)||adult<1||adult>99)?'Enter 1 to 99 adults.':'',holidayChildren:!Number.isInteger(child)||child<0||child>20?'Enter 0 to 20 children.':'',holidayRooms:value("holidayRooms") && (!Number.isInteger(rooms)||rooms<1||rooms>30)?'Enter 1 to 30 rooms.':''};
+  for(const id of Object.keys(errors)){
+    if(document.getElementById(id).validity.badInput)errors[id]="Enter a complete value or clear this field.";
+  }
+  if(Number.isInteger(child) && child>=0 && child<=20 && document.querySelectorAll('#holidayChildAges input').length!==child) updateHolidayChildren();
   const ageFields=[...document.querySelectorAll('#holidayChildAges input')];
   ageFields.forEach(el=>{const age=Number(el.value);errors[el.id]=el.value===''||!Number.isInteger(age)||age<0||age>17?'Enter an age from 0 to 17.':'';});
   Object.entries(errors).forEach(([id,error])=>setFieldError(id,error));
-  const first=Object.keys(errors).find(id=>errors[id]);if(first){document.getElementById(first).focus();return null;}
+  const first=Object.keys(errors).find(id=>errors[id]);if(first){
+    document.querySelector("#holidayEnquiryFields details").open=true;
+    document.getElementById(first).focus();return null;
+  }
   const record=PACKAGES.find(p=>p.id===callbackContext.productKey),hotel=value('holidayHotel');
   if(hotel && !optionConfiguration(record)?.options.some(option=>option.id===hotel)){setFieldError('holidayHotel','Choose a listed preference.');return null;}
   chooseProductOption(record.id,hotel);
   const label=id=>document.getElementById(id).selectedOptions[0].textContent;
-  return [['Arrival date',arrival],['Departure date',departure],['Date flexibility',flexible?'Flexible / not decided':'Preferred dates supplied'],['Adults',String(adult)],['Children',String(child)],['Children ages',ageFields.map(el=>el.value).join(', ')],['Rooms',String(rooms)],['Room preference',label('holidayRoomType')],['Hotel preference',label('holidayHotel')],['Hotel category preference',label('holidayHotelCategory')],['Transfer preference',label('holidayTransfers')],['Arrival airport / flight',value('holidayAirport')],['Meal preferences',value('holidayMeals')],['Accessibility / assistance',value('holidayAccessibility')]];
+  return [['Arrival date',arrival],['Departure date',departure],['Date flexibility',flexible?'Flexible / not decided':'Preferred dates supplied'],['Adults',value('holidayAdults')],['Children',value('holidayChildren')],['Children ages',ageFields.map(el=>el.value).join(', ')],['Rooms',value('holidayRooms')],['Room preference',label('holidayRoomType')],['Hotel preference',label('holidayHotel')],['Hotel category preference',label('holidayHotelCategory')],['Transfer preference',label('holidayTransfers')],['Arrival airport / flight',value('holidayAirport')],['Meal preferences',value('holidayMeals')],['Accessibility / assistance',value('holidayAccessibility')]];
 }
 
 const ENQUIRY_COUNTRY_CODES = 'AF AL DZ AS AD AO AI AQ AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BQ BA BW BV BR IO BN BG BF BI CV KH CM CA KY CF TD CL CN CX CC CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF TF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HM VA HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF MK MP NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA GS SS ES LK SD SR SJ SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UM UY UZ VU VE VN VG VI WF EH YE ZM ZW'.split(' ');
@@ -6332,7 +6575,7 @@ function priceBlockHTML(record, compact = false){
 function enquiryJourneyHTML(kind){
   const first = kind === "holiday" ? "Send your package enquiry" : kind === "visa" ? "Share your passport nationality and travel plans" : "Choose your dates and guests";
   return `<div class="enquiry-journey" aria-label="Enquiry steps"><h3>How your enquiry works</h3><ol>
-    <li><strong>${first}</strong><span>${kind === "holiday" ? "Tap Send in WhatsApp to share the package and reference. For a callback or email, use the form to save your request." : kind === "visa" ? "Submit to save your enquiry and receive a reference. Then choose WhatsApp or email and send the prepared message." : "Save your enquiry and reference, then continue by email and press Send. You can also copy your details."}</span></li>
+    <li><strong>${first}</strong><span>${kind === "holiday" ? "Tap Send in WhatsApp to share the package and reference. Add preferences yourself, or use the callback form to save your request." : kind === "visa" ? "Submit to save your enquiry and receive a reference. Then choose WhatsApp or email and send the prepared message." : "Save your enquiry. To follow up, review your reference in WhatsApp or email and press Send. You can also copy your details."}</span></li>
     <li><strong>Receive a confirmed quote</strong><span>Our team checks availability${kind === "visa" ? ", requirements and fees" : ", inclusions and the final price"}.</span></li>
     <li><strong>Review before proceeding</strong><span>Check the confirmed details and terms before payment.</span></li>
   </ol></div>`;
@@ -6403,6 +6646,38 @@ const MUMBAI_HOTEL_FEE = "A local hotel levy is payable at the hotel. The amount
 const MUMBAI_DATE_AND_CHARGE_NOTE = "Tell us your preferred travel dates. We confirm availability, applicable charges and the total for your dates in writing before you commit. " + MUMBAI_HOTEL_FEE;
 const MUMBAI_HOTEL_TERMS = "Cancellation charges depend on the hotel, room rate and travel dates. Your quote will include the hotel policy and separate cancellation terms for the other services.";
 const MUMBAI_OFFER_END = "2027-02-27T00:00:00+04:00";
+const MUMBAI_CUTOFF_TEXT="Offer shown through 26 February 2027 (Dubai time).";
+function mumbaiCutoffHTML(){
+  return '<small class="package-cutoff">'+MUMBAI_CUTOFF_TEXT+' Travel dates subject to availability.</small>';
+}
+// Keep a typed form intact across the deadline. The replacement package
+// requires explicit review, even if the visitor returns through Back.
+function reviewCurrentOffer(focus=true){
+  const ctx=callbackContext;
+  const form=document.getElementById("callbackForm");
+  if(!ctx || form?.dataset.saving==="true" || document.getElementById("callbackFormView").hidden) return true;
+  const review=document.getElementById("callbackOfferReview");
+  if(ctx.scope==="Mumbai departure" && !mumbaiOfferOpen()){
+    const record=findProduct(ctx.productKey);
+    ctx.scope=packageScope(record);
+    const hotels=document.getElementById("holidayHotel");
+    for(const option of optionConfiguration(record)?.options || []) hotels.add(new Option(option.label,option.id));
+    hotels.closest(".field").hidden=hotels.options.length<2;
+    document.getElementById("holidayBasis").textContent="Your quote will confirm hotel availability and the price for your group.";
+    document.getElementById("callbackContextKind").textContent="General package";
+    review.hidden=false;
+    review.innerHTML='<p>The Mumbai offer has ended. Your details are still here. The general package excludes flights. Visa assistance must be agreed in writing.</p><label class="enquiry-check"><input type="checkbox" id="acceptGeneral"> I want to enquire about the general package instead.</label>';
+    refreshCallbackQuote(record);
+  }
+  if(review.hidden || review.querySelector("input").checked) return true;
+  if(focus) review.querySelector("input").focus();
+  return false;
+}
+function showExpiredOffer(){
+  if(new URLSearchParams(location.search).get("offer")!=="mumbai") return;
+  const actions=document.querySelector("#pkgDetailHeading .detail-enquiry-actions");
+  if(actions && !actions.querySelector(".offer-ended")) actions.insertAdjacentHTML("afterbegin",'<span class="offer-ended" role="status">The Mumbai offer has ended. You’re viewing the general package.</span>');
+}
 function mumbaiOfferOpen(){
   return Date.now() < Date.parse(MUMBAI_OFFER_END);
 }
@@ -6415,17 +6690,20 @@ function isDubaiCityPilot(record){
 function isDubaiCityPilotCallback(){
   return callbackContext?.noun === "package" && isDubaiCityPilot({id:callbackContext.productKey});
 }
-function dubaiCityPilotHandoff(reference){
-  const message = "Hello RAAHHI TOURS, I would like to enquire about " + callbackContext.title + ".";
-  return reference ? message + "\nWebsite reference: " + reference : message;
+function packageScope(record){
+  return record.id !== "dubai-city-safari-value" ? "" : isDubaiCityPilot(record) ? "Mumbai departure" : "General package";
 }
-function packageEnquiryNote(record){
-  if(!isDubaiCityPilot(record)) return "";
+function packageEnquiryNote(record, inBox=false){
+  const scope=packageScope(record);
+  if(!scope) return "";
+  if(!isDubaiCityPilot(record)) return `<div class="package-scope"><strong>General package</strong>${inBox ? "" : " · "+selectedPriceHTML(record,true)}
+    <div>Flights excluded. Visa assistance only if agreed in your written quote.</div></div>`;
   return `<section aria-label="Mumbai package price" class="mumbai-price" style="flex:0 0 100%;box-sizing:border-box;padding:14px 16px;background:#f2ece0;border-left:3px solid #b18142;border-radius:4px;">
     <div style="font-size:13px;font-weight:700;color:#41392c;">Mumbai departure · Flexible travel dates</div>
     <div style="font-size:clamp(26px,4.8vw,38px);font-weight:750;line-height:1.22;color:#15253d;margin:4px 0;">${pilotRupees(MUMBAI_PILOT_INR)} <span style="font-size:15px;font-weight:600;">per person before taxes</span>${mumbaiEstimateHTML(MUMBAI_PILOT_INR)}</div>
     <div style="font-size:14px;line-height:1.5;">${mumbaiTwinBasisHTML()} Settlement currency is INR. ${MUMBAI_DATE_AND_CHARGE_NOTE}</div>
-    <div style="font-size:14px;line-height:1.5;margin-top:6px;">${DUBAI_CITY_PILOT_TERMS}</div>
+    <div style="font-size:14px;line-height:1.5;margin-top:6px;">${DUBAI_CITY_PILOT_TERMS}</div>${mumbaiCutoffHTML()}
+    <strong data-group-quote hidden>This price is for two adults. Your group needs a separate quote.</strong>
   </section>`;
 }
 function enquiryPriceRows(record){
@@ -8252,7 +8530,7 @@ function renderTourDetail(id, expectedDest, opts){
   else if(/^(tour|cruise|event)$/.test(t.productType || "")) sections.push(`<div class="detail-section"><h2>What to expect</h2>${p14("Detailed itinerary available on enquiry.")}</div>`);
   const verifiedOptions = optionConfiguration(t)?.options || [];
   const displayedOptions = activityOptionLabels(t);
-  if(displayedOptions.length) sections.push(`<div class="detail-section"><h2 id="activity-options">Options</h2><ul class="link-list">${displayedOptions.map(o=>`<li>${escapeHTML(o)}</li>`).join("")}</ul>${p14(verifiedOptions.length ? "Choose an option above to review its inclusions and cancellation terms. Dates, group pricing and availability are confirmed in your quote." : "These are preferences to discuss with our team; the available option and its inclusions are confirmed in your quote.")}</div>`);
+  if(displayedOptions.length) sections.push(`<div class="detail-section"><h2 id="activity-options">Options</h2><ul class="link-list">${displayedOptions.map(o=>`<li>${escapeHTML(o)}</li>`).join("")}</ul>${p14(verifiedOptions.length ? "Use the option selector to review inclusions and cancellation terms. Dates, group pricing and availability are confirmed in your quote." : "These are preferences to discuss with our team; the available option and its inclusions are confirmed in your quote.")}</div>`);
   if(t.restrictions && t.restrictions.length) sections.push(`<div class="detail-section"><h2 id="activity-eligibility">Restrictions &amp; eligibility</h2>${t.restrictions.map(p14).join("")}</div>`);
   if(t.id === "evening-desert-safari"){
     sections.push(`<p class="index-note">Transfer choices and supplier cancellation terms were recorded on ${checkedDateHTML("2026-10-25")}. Pickup times are indicative. Your written quote confirms the vehicle arrangements, availability and cancellation charges for your date.</p>`);
@@ -8299,9 +8577,10 @@ function renderTourDetail(id, expectedDest, opts){
     ${bookingOptionsHTML(t)}
     <details class="option-cancellation"><summary>Cancellation terms</summary>${cancellationHTML(t)}</details>
     <div class="field"><label for="tourEnqDate">Preferred date (optional)</label><input type="date" id="tourEnqDate" min="${todayISO()}" aria-describedby="tourEnqDateErr" oninput="clearFieldError(this)"><p class="field-error" id="tourEnqDateErr" hidden></p></div>
-    <div class="field"><label for="tourEnqGuests">Guests</label><input type="number" id="tourEnqGuests" min="1" value="2"></div>
+    <div class="field"><label for="tourEnqGuests">Guests (optional)</label><input type="number" id="tourEnqGuests" min="1" inputmode="numeric" aria-describedby="tourEnqGuestsErr"><p class="field-error" id="tourEnqGuestsErr" hidden></p></div>
     ${statusCTAs(t, isAddon ? "addon" : "activity")}${enquiryJourneyHTML(isAddon ? "addon" : "activity")}`;
   if(t.bookingMode === "official-only") document.getElementById("tourBookingBox").innerHTML = `<h2 style="font-size:22px;">Official tickets only</h2>${officialTicketsHTML(t)}`;
+  linkToPreference("tour");
   const related = isAddon ? [] : relatedActivities(t);
   if(relatedSection) relatedSection.style.display = related.length ? "" : "none";
   document.getElementById("tourRelatedTitle").textContent = `More ${dn} activities`;
@@ -8405,12 +8684,15 @@ function renderPkgDetail(id, expectedDest){
   moveDetailHeading("pkg");
   document.getElementById("pkgBookingBox").style.display = "";
   document.getElementById("pkgBookingBox").innerHTML = `
-    <div class="bb-price">${selectedPriceHTML(p)}</div>
+    <div class="bb-price"${isDubaiCityPilot(p)?" data-pair-price":""}>${selectedPriceHTML(p)}</div>
+    ${isDubaiCityPilot(p)?'<strong data-group-quote hidden>Separate group quote required. The Mumbai price applies to two eligible adults sharing one room.</strong>':""}
     ${bookingOptionsHTML(p)}
     <details class="option-cancellation"><summary>Cancellation terms</summary>${cancellationHTML(p)}</details>
     <div class="field"><label for="pkgEnqMonth">Travel month (optional)</label><input type="month" id="pkgEnqMonth" min="${todayISO().slice(0,7)}" aria-describedby="pkgEnqMonthErr" oninput="clearFieldError(this)"><p class="field-error" id="pkgEnqMonthErr" hidden></p></div>
-    <div class="field"><label for="pkgEnqTravellers">Travellers</label><input type="number" id="pkgEnqTravellers" min="1" value="2"></div>
-    <div class="detail-enquiry-actions">${packageEnquiryNote(p)}${packageChatLink(p)}${packageFormButton(p)}</div>${enquiryJourneyHTML("holiday")}`;
+    <div class="field"><label for="pkgEnqTravellers">Travellers (optional)</label><input type="number" id="pkgEnqTravellers" min="1" inputmode="numeric" aria-describedby="pkgEnqTravellersErr"><p class="field-error" id="pkgEnqTravellersErr" hidden></p></div>
+    <div class="detail-enquiry-actions">${packageEnquiryNote(p,true)}${packageChatLink(p,"box")}${packageFormButton(p)}</div>${packagePreviewHTML("box")}${enquiryJourneyHTML("holiday")}`;
+  linkToPreference("pkg");
+  updatePackagePreview();
   const related = relatedPackages(p);
   document.getElementById("pkgRelatedSection").style.display = related.length ? "" : "none";
   document.getElementById("pkgRelatedTitle").textContent = `More ${dn} holiday packages`;
@@ -8435,8 +8717,10 @@ function relatedPackages(p){
 // Shared enquiry actions preserve the selected date and group size in the existing form.
 function moveDetailHeading(prefix){
   const main = document.getElementById(prefix + "DetailMain"), heading = document.getElementById(prefix + "DetailHeading");
+  const privacy=heading.querySelector("#analyticsChoice");
   heading.replaceChildren();
-  [...main.children].filter(el => el.matches("h1, .status-banner, .detail-tags, .detail-enquiry-actions, .mobile-enquiry-bar")).forEach(el => heading.append(el));
+  [...main.children].filter(el => el.matches("h1, .status-banner, .detail-tags, .detail-enquiry-actions, .package-preview, .mobile-enquiry-bar")).forEach(el => heading.append(el));
+  if(privacy) (heading.querySelector("h1") || heading.querySelector(".detail-tags"))?.after(privacy);
   const nav = document.getElementById(prefix + "DetailNav");
   const sections = [...main.querySelectorAll("h2")];
   const choices = [
@@ -8457,13 +8741,33 @@ function moveDetailHeading(prefix){
   nav.innerHTML = links.join("");
   nav.hidden = !links.length;
 }
+function linkToPreference(prefix){
+  const box=document.getElementById(prefix+"BookingBox");
+  const picker=box.querySelector("[data-product-option]");
+  const target=picker || box.querySelector("#tourEnqDate,#pkgEnqMonth");
+  if(!target) return; // Reopening information or operator-only booking.
+  const nav=document.getElementById(prefix+"DetailNav");
+  const jump=document.createElement("a");
+  jump.setAttribute("href","#"+target.id);
+  jump.setAttribute("onclick",`jumpToProductSection(event, '${target.id}')`);
+  jump.textContent=picker ? "Options" : prefix==="pkg" ? "Travel month" : "Preferred date";
+  const old=[...nav.children].find(a=>a.textContent==="Options");
+  if(old) old.replaceWith(jump);
+  else nav.prepend(jump);
+  nav.hidden=false;
+  const quick=jump.cloneNode(true);
+  quick.className="preference-jump contact-link";
+  if(picker) quick.textContent=prefix==="pkg" ? "Choose a hotel preference" : "Choose an option";
+  else quick.textContent="Add a "+jump.textContent.toLowerCase();
+  document.getElementById(prefix+"DetailHeading").append(quick);
+}
 function jumpToProductSection(event, id){
   const target = document.getElementById(id);
   if(!target) return;
   event.preventDefault();
   target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block:"start"});
   // Move keyboard focus to the destination without changing the legacy route hash.
-  target.setAttribute("tabindex", "-1");
+  if(!target.matches("input,select")) target.setAttribute("tabindex", "-1");
   target.focus({preventScroll:true});
 }
 function activitySummaryText(record){
@@ -8488,8 +8792,69 @@ function enquiryLabel(record, kind){
 function officialTicketsHTML(record){
   return `<a class="btn btn-gold" href="${escapeHTML(record.officialBookingUrl)}" target="_blank" rel="noopener noreferrer">Visit official ticket website</a><p class="form-note">Opens the operator’s website. Tickets are purchased directly from AquaFun.</p>`;
 }
-function packageChatLink(record){
-  return `<a class="btn btn-gold package-whatsapp" href="https://raahhi-enquiries.asif-772.workers.dev/whatsapp/package/${encodeURIComponent(record.id)}" rel="noreferrer">Enquire on WhatsApp</a>`;
+// The existing chat endpoint accepts only the package ID and allowlisted
+// campaign labels. Preferences are local until copied or saved in the form.
+function packagePreviewHTML(place){
+  return `<div class="package-preview" data-trip-preview>
+    <p id="chat-note-${place}">WhatsApp opens with the package and a reference only. Add any preferences and tap Send. This does not save a form.</p>
+    <div class="trip-selection" hidden>
+      <p data-trip-text></p>
+      <button type="button" class="contact-link" data-copy-trip>Copy for WhatsApp</button>
+      <span role="status"></span>
+    </div>
+  </div>`;
+}
+function packagePreference(){
+  const p=CURRENT?.p;
+  if(!p || CURRENT.kind!=="holiday")return null;
+  const hotel=selectedProductOption(p);
+  const month=document.getElementById("pkgEnqMonth"),total=document.getElementById("pkgEnqTravellers");
+  if(!month || !total)return null;
+  const valid=month.validity.valid && total.validity.valid &&
+    (!month.value || (/^\d{4}-\d\d$/.test(month.value) && month.value>=todayISO().slice(0,7)));
+  const separate=isDubaiCityPilot(p) && !!total.value && Number(total.value)!==2;
+  const when=valid && month.value && new Date(month.value+"-01T00:00").toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+  const choices=[packageScope(p),hotel?.label,when,valid && total.value && (Number(total.value)===1 ? "1 traveller" : Number(total.value)+" travellers"),separate && "Please quote separately for this group"].filter(Boolean);
+  return {valid,separate,text:valid ? choices.join(" · ") : "Check the travel month and number of travellers before copying."};
+}
+function updatePackagePreview(){
+  const trip=packagePreference();
+  if(!trip)return;
+  document.querySelectorAll("[data-trip-preview]").forEach(box=>{
+    box.querySelector(".trip-selection").hidden=!trip.text;
+    box.querySelector("[data-trip-text]").textContent=trip.text;
+    box.querySelector("[data-copy-trip]").hidden=!trip.valid;
+    box.querySelector('[role="status"]').textContent="";
+  });
+  document.querySelectorAll("[data-group-quote]").forEach(el=>el.hidden=!trip.separate);
+  document.querySelectorAll("[data-pair-price]").forEach(el=>el.hidden=trip.separate);
+}
+document.addEventListener("input",event=>{
+  if(event.target.matches?.("#pkgEnqMonth,#pkgEnqTravellers")){
+    clearFieldError(event.target);
+    updatePackagePreview();
+  }
+});
+document.addEventListener("click",async event=>{
+  const button=event.target.closest?.("[data-copy-trip]");
+  if(!button)return;
+  const trip=packagePreference(),box=button.closest("[data-trip-preview]");
+  if(!trip?.valid || !trip.text || box.querySelector("[data-trip-text]").textContent!==trip.text){
+    updatePackagePreview();return;
+  }
+  const state=box.querySelector('[role="status"]');
+  try{
+    await navigator.clipboard.writeText(trip.text);
+    if(box.querySelector("[data-trip-text]").textContent===trip.text) state.textContent="Copied. Paste this into the draft before sending.";
+  }catch{state.textContent="Select and copy the choices above, or use the form.";}
+});
+function packageActionScope(record){
+  const scope=packageScope(record);
+  return scope ? `<small>${scope}</small>` : "";
+}
+function packageChatLink(record, place){
+  const stickyNote='<small>Tap Send in app</small>'+(isDubaiCityPilot(record)?'<small class="sticky-cutoff">Shown through 26 Feb 2027</small>':'');
+  return `<a class="btn btn-gold package-whatsapp" aria-describedby="chat-note-${place}" href="https://raahhi-enquiries.asif-772.workers.dev/whatsapp/package/${encodeURIComponent(record.id)}" rel="noreferrer">Enquire on WhatsApp${place==="sticky" ? stickyNote : packageActionScope(record)}</a>`;
 }
 document.addEventListener("click",event=>{
   const link=event.target.closest?.("a.package-whatsapp");
@@ -8512,19 +8877,19 @@ document.addEventListener("click",event=>{
   form.remove();
 });
 function packageFormButton(record){
-  return `<button class="btn" type="button" onclick="${enquiryAction(record,"holiday")}">Request a callback or email</button>`;
+  return `<button class="btn" type="button" onclick="${enquiryAction(record,"holiday")}">Request a callback or email us${packageActionScope(record)}</button>`;
 }
 function detailEnquiryHTML(record, kind, visaSlug){
   if(record.bookingMode === "official-only") return `<div class="detail-enquiry-actions">${officialTicketsHTML(record)}</div>`;
   const title = kind === "visa" ? `${record.country} visa assistance` : record.title;
-  if(kind === "holiday") return `<div class="detail-enquiry-actions">${packageEnquiryNote(record)}${packageChatLink(record)}${packageFormButton(record)}</div>
+  if(kind === "holiday") return `<div class="detail-enquiry-actions">${packageEnquiryNote(record)}${packageChatLink(record,"heading")}${packageFormButton(record)}</div>${packagePreviewHTML("heading")}
     <div class="mobile-enquiry-bar" role="region" aria-label="Enquire about ${escapeHTML(title)}">
-      <div class="mobile-enquiry-summary"><span>${isDubaiCityPilot(record) ? `<strong>${pilotRupees(MUMBAI_PILOT_INR)} per person</strong>${mumbaiEstimateHTML(MUMBAI_PILOT_INR)}Before taxes · 2 sharing<br>Flexible dates` : selectedPriceHTML(record,true)}</span></div>${packageChatLink(record)}
+      <div class="mobile-enquiry-summary">${packageScope(record) ? `<b>${packageScope(record)}</b>` : ""}<span>${isDubaiCityPilot(record) ? `<span data-pair-price><strong>${pilotRupees(MUMBAI_PILOT_INR)} per person</strong>${mumbaiEstimateHTML(MUMBAI_PILOT_INR)}Before taxes · 2 sharing</span><span data-group-quote hidden>Separate group quote required</span>` : selectedPriceHTML(record,true)}</span><small id="chat-note-sticky">Package &amp; reference only</small></div>${packageChatLink(record,"sticky")}
     </div>`;
   const action = enquiryAction(record, kind, visaSlug), label = enquiryLabel(record, kind);
   return `<div class="detail-enquiry-actions">
       <button type="button" class="btn btn-gold" onclick="${action}">${label}</button>
-      <p>Prepares a summary to share with our team.</p>
+      <p>Save your request for a reference. No payment.</p>
     </div>
     <div class="mobile-enquiry-bar" role="region" aria-label="Enquire about ${escapeHTML(title)}">
       <div class="mobile-enquiry-summary"><strong class="sr-only">${escapeHTML(title)}</strong><span>${selectedPriceHTML(record,true)}</span></div>
@@ -8535,7 +8900,7 @@ function statusCTAs(t, kind){
   if(t.bookingMode === "official-only") return officialTicketsHTML(t);
   const seasonal = publicStatusOf(t) === "seasonal", closed = publicStatusOf(t) === "temporarily-closed";
   return `<button type="button" class="btn btn-gold btn-block" style="margin-top:16px;" onclick="${enquiryAction(t, kind)}">${enquiryLabel(t, kind)}</button>
-    <p class="form-note" style="text-align:center;">${closed ? "Ask us to check reopening before making travel plans. " : seasonal ? "Seasonal dates, price and availability are confirmed on enquiry. " : ""}Save your enquiry, then continue by email and press Send to speak with our team. No reservation or payment is made.</p>`;
+    <p class="form-note" style="text-align:center;">${closed ? "Ask us to check reopening before making travel plans. " : seasonal ? "Seasonal dates, price and availability are confirmed on enquiry. " : ""}Save your enquiry for a reference. To follow up, choose WhatsApp or email and press Send. No reservation or payment is made.</p>`;
 }
 // Keep authored questions; avoid repeating the same intent in generated questions.
 const FAQ_INTENTS = [
@@ -8632,7 +8997,7 @@ function activityFaqItems(t){
   items.push({q:`How much does ${t.title} cost?`, a: price.known
     ? `${selectedPriceHTML(t)}. Availability and the final price are confirmed when you enquire.`
     : `The price for ${t.title} is confirmed on enquiry. Share your preferred date and group size so our team can quote for your trip.`});
-  items.push({q:`How do I enquire about ${t.title}?`, a:`Choose a preferred date (optional) and the number of guests, then select Enquire and add your name and phone number. Submit to save your ${t.title} enquiry and receive a reference. Then continue by email and press Send to speak with our team.`});
+  items.push({q:`How do I enquire about ${t.title}?`, a:`Choose a preferred date (optional) and the number of guests, then select Enquire and add your name and phone number. Submit to save your ${t.title} enquiry and receive a reference. You can then choose WhatsApp or email and press Send in your app.`});
   items.push({q:`What else is there to do in ${d}?`, a:`Browse all <a class="contact-link" href="${URLS.activityDest(t.dest)}">${d} activities</a>${destHasPackages(t.dest) ? `, or see <a class="contact-link" href="${URLS.holidayDest(t.dest)}">${d} holiday packages</a> for multi-day trips` : ""}.`});
   items.push(...catalogueFactFaqs(t, "activity"));
   return items;
@@ -8648,7 +9013,7 @@ function packageFaqItems(p){
     ? `${selectedPriceHTML(p)}. Availability and the final price are confirmed when you enquire.`
     : `The price for ${p.title} is confirmed on enquiry. It depends on your travel dates, group size and room configuration.`});
   items.push({q:`Can ${p.title} be customised?`, a:`You can request extra nights, a different hotel or added tours. Our team confirms which changes are possible for your dates.`});
-  items.push({q:`How do I enquire about ${p.title}?`, a:`Choose a travel month (optional) and the number of travellers, then select Enquire and add your name and phone number. Submit to save your enquiry and receive a reference. Then continue by email and press Send to speak with our team.`});
+  items.push({q:`How do I enquire about ${p.title}?`, a:`Open WhatsApp and tap Send for a direct package enquiry. To save your preferences, submit the callback form. You can follow up with the reference by WhatsApp or email.`});
   const accommodation = packageAccommodation(p);
   if(accommodation && accommodation.options) items.push({q:"Which hotels can I request?", a:`The hotel examples for this itinerary are ${escapeHTML(accommodation.options.map(o=>o.name + (o.orSimilar ? " or similar" : "")).join("; "))}. Your selected hotel, category and room type are confirmed in your quote before booking.`, catalogueDerived:true});
   if(accommodation) items.push({q:`What accommodation is listed for ${escapeHTML(p.title)}?`, a:`${escapeHTML(accommodationSummary(accommodation))}. ${accommodation.name || (accommodation.options || []).some(o => hasRealValue(o.name)) ? "Listed hotels or hotel examples are subject to availability. The final hotel and room type are confirmed in your quote before booking." : "The hotel name and room details are confirmed on enquiry."}`, catalogueDerived:true});
@@ -8672,7 +9037,7 @@ function holidayDestFaqItems(slug){
     ? `${joinList(withVisa.map(p => p.title))} ${withVisa.length === 1 ? "lists" : "list"} a visa among the inclusions; the others don't.`
     : `No ${d} package lists a visa among its inclusions. RAAHHI TOURS offers <a class="contact-link" href="/visas/united-arab-emirates/">UAE visa assistance</a> as a separate service.`});
   items.push({q:`Can I customise a ${d} holiday package?`, a:`You can request extra nights, a different hotel or added tours from the package page. Our team confirms which changes are possible for your dates.`});
-  items.push({q:`How do I enquire about a ${d} holiday package?`, a:`Open the package, choose a travel month and the number of travellers, and select Enquire. Submit to save your enquiry and receive a reference. Then continue by email and press Send to speak with our team.`});
+  items.push({q:`How do I enquire about a ${d} holiday package?`, a:`Open the package and tap Send in WhatsApp for direct chat. Or save the form with your travel preferences and follow up by WhatsApp or email using the reference.`});
   return items;
 }
 // General questions for the FAQ page; answers that describe the catalogue are computed from it.
@@ -9039,7 +9404,7 @@ function pageMeta(c){
     case "guide": case "comparison":
       concise = `${subject}. Compare experiences and practical details to plan your UAE trip with RAAHHI TOURS.`; break;
     case "contact":
-      concise = "Contact RAAHHI TOURS for visas, UAE activities and holidays. Prepare your enquiry and share it with our human sales team by email."; break;
+      concise = "Contact RAAHHI TOURS for visas, UAE activities and holidays. Save your enquiry for a reference and follow up by WhatsApp or email."; break;
     default:
       concise = `${subject}. Explore details and guidance from RAAHHI TOURS. Contact our team with your questions.`;
   }
@@ -9500,7 +9865,7 @@ function searchMatch(e,intent){
     if(!match) return null;
     if(mumbai){
       return mumbaiOfferOpen()
-        ? {score:110,url:e.url+"?offer=mumbai",quote:true,why:"From Mumbai for two eligible Indian passport holders sharing a room. Visa application included. Flights excluded. Confirm dates and charges."}
+        ? {score:110,url:e.url+"?offer=mumbai",quote:true,why:"From Mumbai for two eligible Indian passport holders sharing a room. Visa application included. Flights excluded. Confirm dates and charges. "+MUMBAI_CUTOFF_TEXT}
         : {score:100,quote:true,why:"General package only. Ask for current terms for travel from Mumbai."};
     }
     return {...match,why:land?"Flights excluded.":match.why};
@@ -10662,8 +11027,14 @@ function expireSearchOffer(){
   if(mumbaiOfferOpen()) return;
   // The browser can keep a fully rendered document past the existing cutoff.
   document.querySelector(".mumbai-offer-link")?.remove();
+  reviewCurrentOffer(false);
   if(CURRENT?.p?.id==="dubai-city-safari-value" && document.querySelector(".mumbai-price")){
+    const fields=["pkgEnqMonth","pkgEnqTravellers"].map(id=>[id,document.getElementById(id)?.value]);
     renderPkgDetail(CURRENT.p.id,CURRENT.p.dest);
+    for(const [id,value] of fields) if(value)document.getElementById(id).value=value;
+    showExpiredOffer();
+    updatePackagePreview();
+    document.dispatchEvent(new Event("package-view-changed"));
     applySeo();
     updateCurrencyDisplays();
   }
@@ -10723,6 +11094,24 @@ function restoreSearchView(view){
   }else focus();
 }
 if(PRERENDERED){
+  // Timers can be suspended in background tabs. Also check on activation,
+  // visibility and pageshow so a stale offer cannot dispatch a general chat.
+  function atOfferEnd(){
+    const left=Date.parse(MUMBAI_OFFER_END)-Date.now();
+    if(left>0) setTimeout(atOfferEnd,Math.min(left,2147483647));
+    else expireSearchOffer();
+  }
+  if(mumbaiOfferOpen())atOfferEnd();
+  document.addEventListener("click",event=>{
+    if(mumbaiOfferOpen() || !event.target.closest?.('.mumbai-offer-link a,.package-whatsapp,.detail-enquiry-actions button,[data-copy-trip],a[href$="?offer=mumbai"]'))return;
+    const target=event.target;
+    expireSearchOffer();
+    if(!target.isConnected){
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      document.querySelector(".offer-ended")?.scrollIntoView({block:"center"});
+    }
+  },true);
   let leaving=false;
   document.addEventListener("click",event=>{
     const link=event.target.closest("a[href]");
@@ -10736,6 +11125,7 @@ if(PRERENDERED){
   window.addEventListener("pageshow",event=>{
     leaving=false;
     expireSearchOffer();
+    if(CURRENT?.kind==="holiday") setTimeout(updatePackagePreview,0);
     const view=history.state?.catalogueView;
     if(!view || view.path!==location.pathname) return;
     if(event.persisted || performance.getEntriesByType("navigation")[0]?.type==="back_forward"){
