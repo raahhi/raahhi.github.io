@@ -1,3 +1,4 @@
+import {checkBalloonOptions} from './check-balloon-options.mjs';
 import {mockEnquiryDelivery} from './enquiry-test-fixture.mjs';
 import {chromium} from 'playwright';
 import {createServer} from 'node:http';
@@ -71,6 +72,7 @@ const server=createServer(async(req,res)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch();
 try{
+ await checkBalloonOptions(browser,base);
  const page=await browser.newPage({viewport:{width:390,height:900}}),errors=[],requests=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));
  await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
