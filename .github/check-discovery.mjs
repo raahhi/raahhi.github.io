@@ -37,6 +37,40 @@ async function visit(page,origin,path){
   const decline=page.locator('#analyticsChoice').getByRole('button',{name:'Decline',exact:true});
   if(await decline.isVisible()) await decline.click();
 }
+async function checkSearchEntry(page,origin,width){
+  await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+  await page.locator('[data-currency-select]:enabled').waitFor();
+  await page.locator('#analyticsChoice').waitFor();
+  const header=page.getByRole('button',{name:'Search Raahhi Tours',exact:true});
+  const centerVisible=el=>{
+    const r=el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+  };
+  assert(await header.evaluate(centerVisible));
+  const home=page.locator('#homeSearch');
+  if(width===390){
+    for(const [w,h] of [[320,568],[320,640],[360,640],[375,667],[390,844]]){
+      await page.setViewportSize({width:w,height:h});
+      await page.evaluate(()=>document.fonts.ready);
+      const hit=await header.boundingBox();
+      assert(hit.width>=44 && hit.height>=44 && await header.evaluate(centerVisible),'Mobile header search at '+w);
+      assert(await home.evaluate(centerVisible),'Home search reachable before consent at '+w);
+      assert(await home.evaluate(el=>el.getBoundingClientRect().bottom<=document.getElementById('analyticsChoice').getBoundingClientRect().top),'Search clear of privacy choices at '+w);
+    }
+    await home.tap();
+  }else{
+    assert.match(await header.innerText(),/Search Raahhi Tours/);
+    await header.press('Enter');
+  }
+  const input=page.getByRole('searchbox',{name:'Search visas, activities and holidays'});
+  assert(await input.evaluate(el=>el===document.activeElement));
+  await input.press('Shift+Tab');
+  assert(await page.getByRole('button',{name:'Close search'}).evaluate(el=>el===document.activeElement));
+  await page.keyboard.press('Escape');
+  assert(await (width===390?home:header).evaluate(el=>el===document.activeElement));
+  assert(await page.locator('#analyticsChoice').isVisible(),'Opening search leaves the privacy choice untouched');
+  await page.setViewportSize({width,height:900});
+}
 async function checkQueries(page,width){
   const trigger=page.locator(width===390?'#homeSearch':'.header-actions .search-trigger');
   await trigger.click();
@@ -155,6 +189,9 @@ async function checkDirectories(page,origin,width){
     }
 
     await visit(page,origin,dubai);
+    const initialStays=(await directoryState(page,'pkg')).cards;
+    assert.equal(initialStays.length,12);
+    assert(initialStays.includes(city),'Keep the general Dubai City and Safari card on the first page');
     const pkg=page.locator('#pkgSearch');
     if(run===0){
       for(const q of ['4 nights','4N / 5D','5 days','5D4N','4 nights Dubai']){
@@ -175,12 +212,15 @@ async function checkDirectories(page,origin,width){
     await roundTrip(page,origin,dubai,'pkg','first',2);
     if(run===1){
       await pkg.fill('');
-      assert.equal(await page.locator('#pkgGrid article').count(),width===390?4:12);
+      assert.deepEqual((await directoryState(page,'pkg')).cards,initialStays);
       await page.locator('#pkgLoadMore button').click();
-      await roundTrip(page,origin,dubai,'pkg','last',width===390?8:15);
+      assert.deepEqual((await directoryState(page,'pkg')).cards.slice(0,12),initialStays);
+      await roundTrip(page,origin,dubai,'pkg','last',15);
     }
 
     await visit(page,origin,visas);
+    const initialVisas=(await directoryState(page,'visa')).cards;
+    assert.equal(initialVisas.length,16);
     const visa=page.locator('#visaSearch');
     if(run===0){
       for(const [q,url] of [['UAE',uae],['Dubai',uae],['Abu Dhabi',uae],['UK',uk],['USA',visas+'united-states/'],
@@ -199,8 +239,16 @@ async function checkDirectories(page,origin,width){
     assert.equal(await visa.getAttribute('aria-expanded'),'false');
     if(run===1){
       await visa.fill('');
+      assert.deepEqual((await directoryState(page,'visa')).cards,initialVisas);
       await page.locator('#visaLoadMore button').click();
-      await roundTrip(page,origin,visas,'visa','last',width===390?8:32);
+      const expanded=await directoryState(page,'visa');
+      assert.deepEqual(expanded.cards.slice(0,16),initialVisas);
+      for(const next of [width===390?844:390,width]){
+        await page.setViewportSize({width:next,height:900});
+        await page.waitForFunction(w=>innerWidth===w,next);
+        assert.deepEqual(await directoryState(page,'visa'),expanded,'Resizing preserves every loaded destination');
+      }
+      await roundTrip(page,origin,visas,'visa','last',width===390?20:32);
     }
   }
 }
@@ -282,6 +330,7 @@ export async function checkDiscovery(browser,origin){
       window.addEventListener('pageshow',e=>{window.returnedFromCache=e.persisted;});
     });
     try{
+      await checkSearchEntry(page,origin,width);
       await visit(page,origin,'/');
       await checkQueries(page,width);
       await checkDirectories(page,origin,width);

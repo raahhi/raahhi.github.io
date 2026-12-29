@@ -1160,6 +1160,7 @@
     .header-actions{ gap:4px; }
     .currency-control select{ width:68px; }
     .logo .brand-signature{ width:clamp(76px,calc(100vw - 238px),120px); height:54px; }
+    .home-search{ padding-inline:10px; gap:8px; font-size:14px; }
     #searchModal{ padding:10px; }
   }
 
@@ -1220,7 +1221,7 @@
     </nav>
     <div class="header-actions">
       <label class="currency-control"><span class="sr-only">Display currency</span><select data-currency-select aria-label="Display currency" onchange="setDisplayCurrency(this.value)" disabled><option value="USD">USD — US dollar</option></select></label>
-      <button type="button" class="search-trigger" aria-controls="searchModal" aria-label="Search visas, activities and holidays" aria-haspopup="dialog" onclick="this.focus(); openSearch()" onkeydown="searchTriggerKey(event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="st-long">Search Raahhi Tours</span><span class="st-short">Search</span><kbd aria-hidden="true">/</kbd></button>
+      <button type="button" class="search-trigger" aria-controls="searchModal" aria-label="Search Raahhi Tours" aria-haspopup="dialog" onclick="this.focus(); openSearch()" onkeydown="searchTriggerKey(event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="st-long">Search Raahhi Tours</span><span class="st-short">Search</span><kbd aria-hidden="true">/</kbd></button>
       <a href="/contact/" class="btn btn-navy btn-sm">Contact Us</a>
       <a class="fab-whatsapp header-whatsapp" href="https://raahhi-enquiries.asif-772.workers.dev/whatsapp" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
         <svg aria-hidden="true" focusable="false" width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path id="whatsapp-glyph" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.174.199-.347.223-.644.075-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.372-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.58-.487-.501-.67-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479s1.065 2.876 1.213 3.074c.149.199 2.095 3.2 5.076 4.487.709.306 1.262.489 1.693.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.29.174-1.414-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.002-5.45 4.437-9.884 9.888-9.884a9.82 9.82 0 0 1 6.988 2.898 9.83 9.83 0 0 1 2.893 6.993c-.002 5.45-4.437 9.885-9.885 9.885m8.413-18.297A11.82 11.82 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.587 5.945L.057 24l6.305-1.654a11.88 11.88 0 0 0 5.683 1.447h.005c6.554 0 11.89-5.335 11.893-11.893.001-3.176-1.236-6.163-3.48-8.409Z"/></svg>
@@ -1255,11 +1256,11 @@
       <div class="hero-content">
         <p class="eyebrow hero-eyebrow">RAAHHI TOURS</p>
         <h1>Visa assistance, UAE activities and holidays</h1>
-        <p class="lede">Explore Dubai, Abu Dhabi and Ras Al Khaimah, or get visa assistance for <span data-catalogue-count="visas">40</span> destinations worldwide. Choose your trip and enquire for current prices and availability.</p>
         <button type="button" id="homeSearch" class="home-search" aria-haspopup="dialog" aria-controls="searchModal" onclick="this.focus(); openSearch()" onkeydown="searchTriggerKey(event)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          Search visas, activities &amp; holidays
+          Search trips, activities &amp; visas
         </button>
+        <p class="lede">Explore Dubai, Abu Dhabi and Ras Al Khaimah, or get visa assistance for <span data-catalogue-count="visas">40</span> destinations worldwide. Choose your trip and enquire for current prices and availability.</p>
       </div>
     </div>
   </section>
@@ -4601,16 +4602,16 @@ function renderActivityPage(dest,page){
     ${planningLinksHTML(dest,URLS.activityPage(dest,page),GUIDES.filter(g=>g.dest===dest))}`;
 }
 
-const GRID_ROWS_STEP = 4;
-let visaRowsVisible = GRID_ROWS_STEP;
-let tourRowsVisible = GRID_ROWS_STEP;
-let pkgRowsVisible = GRID_ROWS_STEP;
-function gridColumnCount(kind){
-  const w = window.innerWidth || document.documentElement.clientWidth || 1200;
-  if(kind === "visa") return w <= 560 ? 1 : w <= 1080 ? 2 : 4;
-  return w <= 640 ? 1 : w <= 980 ? 2 : 3;
+// Keep the published first slice intact on every screen. Count actual cards
+// so rotating the phone or returning from a detail can never hide a loaded row.
+const VISA_PAGE_SIZE=16, PACKAGE_PAGE_SIZE=12;
+let visaLimit=VISA_PAGE_SIZE, tourLimit=ACTIVITY_PAGE_SIZE, pkgLimit=PACKAGE_PAGE_SIZE;
+function nextGridBatch(kind){
+  const w=window.innerWidth || document.documentElement.clientWidth || 1200;
+  // Add four rows at the current width, independent of the previous width.
+  if(kind==="visa") return w<=560 ? 4 : w<=1080 ? 8 : VISA_PAGE_SIZE;
+  return w<=640 ? 4 : w<=980 ? 8 : PACKAGE_PAGE_SIZE;
 }
-function gridVisibleLimit(kind, rows){ return gridColumnCount(kind) * rows; }
 function updateLoadMore(id, countId, shown, total){
   const wrap = document.getElementById(id), count = document.getElementById(countId);
   if(!wrap) return;
@@ -4618,18 +4619,18 @@ function updateLoadMore(id, countId, shown, total){
   wrap.hidden = !hasMore;
   if(count) count.textContent = `Showing ${Math.min(shown, total)} of ${total}`;
 }
-function resetVisaPagination(){ visaRowsVisible = GRID_ROWS_STEP; }
-function resetTourPagination(){ tourRowsVisible = GRID_ROWS_STEP; document.getElementById("tourPageLinks")?.replaceChildren(); }
-function resetPkgPagination(){ pkgRowsVisible = GRID_ROWS_STEP; }
+function resetVisaPagination(){ visaLimit=VISA_PAGE_SIZE; }
+function resetTourPagination(){ tourLimit=ACTIVITY_PAGE_SIZE; document.getElementById("tourPageLinks")?.replaceChildren(); }
+function resetPkgPagination(){ pkgLimit=PACKAGE_PAGE_SIZE; }
 function revealMore(id,render){
   const grid=document.getElementById(id);
   const previous=grid.querySelectorAll("article").length;
   render();
   grid.querySelectorAll("article h3 a")[previous]?.focus();
 }
-function loadMoreVisas(){ visaRowsVisible += GRID_ROWS_STEP; revealMore("visaGrid",renderVisaGrid); }
-function loadMoreTours(){ tourRowsVisible += GRID_ROWS_STEP; revealMore("tourGrid",renderTours); }
-function loadMorePackages(){ pkgRowsVisible += GRID_ROWS_STEP; revealMore("pkgGrid",renderPkgGrid); }
+function loadMoreVisas(){ visaLimit+=nextGridBatch("visa"); revealMore("visaGrid",renderVisaGrid); }
+function loadMoreTours(){ tourLimit+=ACTIVITY_PAGE_SIZE; revealMore("tourGrid",renderTours); }
+function loadMorePackages(){ pkgLimit+=nextGridBatch("package"); revealMore("pkgGrid",renderPkgGrid); }
 
 let activeTourCat = "All";
 let activeTourDest = null;
@@ -4765,13 +4766,13 @@ function renderTours(){
   const filtered = q.trim() || activeTourCat!=="All" || document.getElementById("tourAvailFilter").value || document.getElementById("tourDurFilter").value;
   document.getElementById("tourGridTitle").textContent = activeTourCat === "All" ? `All ${destName(activeTourDest)} activities` : `${activeTourCat} in ${destName(activeTourDest)}`;
   document.getElementById("tourResultsCount").textContent = `${list.length} ${list.length === 1 ? "activity" : "activities"} ${filtered ? `${list.length === 1 ? "matches" : "match"} your filters` : "to explore"}`;
-  const shown = list.slice(0,ACTIVITY_PAGE_SIZE*tourRowsVisible/GRID_ROWS_STEP);
+  const shown = list.slice(0,tourLimit);
   const grid = document.getElementById("tourGrid");
   grid.innerHTML = list.length ? shown.map(e=>tourCard(e.t,e.quote?e.why:"")).join("") :
     `<div>${searchHelp(intent,"tourSearch") || `<p class="gs-hint gs-help">No ${destName(activeTourDest)} activities match your search and filters.</p>`}</div>`;
   updateLoadMore("tourLoadMore", "tourLoadMoreCount", shown.length, list.length);
   const pageLinks=document.getElementById("tourPageLinks");
-  if(pageLinks) pageLinks.innerHTML=filtered || tourRowsVisible>GRID_ROWS_STEP ? "" : activityPaginationHTML(activeTourDest,1);
+  if(pageLinks) pageLinks.innerHTML=filtered || tourLimit>ACTIVITY_PAGE_SIZE ? "" : activityPaginationHTML(activeTourDest,1);
   initSlideshows(grid);
   const heroIntro = document.getElementById("toursDestIntro");
   if(heroIntro) initSlideshows(heroIntro);
@@ -4863,7 +4864,7 @@ function renderPkgGrid(){
   const list=q.trim()?rankEntries(scope,q,intent):scope;
   // No search box over a destination that has no packages at all.
   document.getElementById("pkgToolbar").style.display = inDest.length ? "" : "none";
-  const shown = list.slice(0, gridVisibleLimit("package", pkgRowsVisible));
+  const shown = list.slice(0, pkgLimit);
   // The search text is never echoed back into this HTML.
   const notice=document.getElementById("pkgResultsCount");
   notice.hidden=!q.trim();
@@ -5770,9 +5771,6 @@ function hydrate(){
   const parts = routeString().split("/");
   if(parts[0] === "activities" && parts.length === 2){ activeTourDest = parts[1]; activeTourCat = "All"; }
   if(parts[0] === "holidays" && parts.length === 2) activePkgDest = parts[1];
-  // The HTML contains the wide first slice. Reconcile it with the actual viewport.
-  if(activePkgDest && gridColumnCount("package")!==3) renderPkgGrid();
-  if(directoryKind()==="visa" && gridColumnCount("visa")!==4) renderVisaGrid();
   const d = document.getElementById("tourEnqDate"); if(d) d.min = todayISO();
   const mo = document.getElementById("pkgEnqMonth"); if(mo) mo.min = todayISO().slice(0, 7);
   // Images that failed before this script loaded were queued by the static page's inline stub.
@@ -8014,7 +8012,7 @@ function renderVisaGrid(){
   notice.hidden=!q;
   const note=q && list.length ? searchIntent(q,"visa").note : "";
   notice.textContent=q ? `${list.length} matching ${list.length===1?"destination":"destinations"}${note?" · "+note:""}` : "";
-  const shown = list.slice(0, gridVisibleLimit("visa", visaRowsVisible));
+  const shown = list.slice(0, visaLimit);
   // The card is an <article>; the country link's ::after covers it, so the whole card opens the page.
   // Visa cards use a single cover; the full destination gallery is on the detail page.
   document.getElementById("visaGrid").innerHTML = list.length ? shown.map(v => {
@@ -10650,7 +10648,7 @@ function saveSearchView(link){
     path:location.pathname, kind,
     query:kind ? value(kind+"Search") : "",
     category:activeTourCat, status:value("tourAvailFilter"), duration:value("tourDurFilter"),
-    rows:kind==="tour"?tourRowsVisible:kind==="pkg"?pkgRowsVisible:visaRowsVisible,
+    limit:kind==="tour"?tourLimit:kind==="pkg"?pkgLimit:visaLimit,
     focus:hit ? link.getAttribute("href") : "", suggestion:!!link?.closest("#visaSearchSuggestions"),
     pager:hit?.matches(".catalogue-pagination") ? [...document.querySelectorAll(".catalogue-pagination a")].indexOf(link) : -1,
     scroll:window.scrollY,
@@ -10679,17 +10677,17 @@ function restoreSearchView(view){
   if(field && view.kind===kind){
     field.value=view.query;
     if(kind==="tour"){
-      tourRowsVisible=view.rows;
+      tourLimit=view.limit||ACTIVITY_PAGE_SIZE;
       activeTourCat=view.category;
       document.getElementById("tourCategoryFilter").value=activeTourCat;
       document.getElementById("tourAvailFilter").value=view.status;
       document.getElementById("tourDurFilter").value=view.duration;
       renderTours();
     }else if(kind==="pkg"){
-      pkgRowsVisible=view.rows;
+      pkgLimit=view.limit||PACKAGE_PAGE_SIZE;
       renderPkgGrid();
     }else{
-      visaRowsVisible=view.rows;
+      visaLimit=view.limit||VISA_PAGE_SIZE;
       closeVisaSuggestions();
       renderVisaGrid();
     }
@@ -10747,19 +10745,6 @@ if(PRERENDERED){
   });
   document.addEventListener("visibilitychange",()=>{if(!document.hidden) expireSearchOffer();});
 }
-
-let _lastGridColumns = {visa:gridColumnCount("visa"), tour:gridColumnCount("tour"), package:gridColumnCount("package")};
-let _gridResizeTimer = null;
-window.addEventListener("resize", () => {
-  clearTimeout(_gridResizeTimer);
-  _gridResizeTimer = setTimeout(() => {
-    const next = {visa:gridColumnCount("visa"), tour:gridColumnCount("tour"), package:gridColumnCount("package")};
-    if(next.visa !== _lastGridColumns.visa && document.getElementById("page-visas")?.classList.contains("active")) renderVisaGrid();
-    if(next.tour !== _lastGridColumns.tour && activeTourDest && document.getElementById("page-tours")?.classList.contains("active")) renderTours();
-    if(next.package !== _lastGridColumns.package && activePkgDest && document.getElementById("page-packages")?.classList.contains("active")) renderPkgGrid();
-    _lastGridColumns = next;
-  }, 140);
-});
 
 document.querySelectorAll("[data-visa-count]").forEach(el => { el.textContent = VISAS.length; }); // never a hard-coded statistic
 // data-catalogue-count="visas|tours|packages[:destination]" -- catalogue counts, always from the data.
