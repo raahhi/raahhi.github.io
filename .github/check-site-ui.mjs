@@ -1,3 +1,5 @@
+import {checkAccess} from './check-access.mjs';
+import {checkResponsiveMedia} from './check-responsive-media.mjs';
 import {mockEnquiryDelivery} from './enquiry-test-fixture.mjs';
 import {chromium} from 'playwright';
 import {createServer} from 'node:http';
@@ -225,4 +227,6 @@ await mockEnquiryDelivery(p);
    await p.close();console.log('PASS responsive, hydration, navigation and applicable enquiry context: '+width+' '+route);
   }
  }
+ await checkAccess(browser,base);
+ await checkResponsiveMedia(browser,base);
 }finally{await browser.close();server.close();}

@@ -206,12 +206,12 @@
   .hero-home{ position:relative; overflow:hidden; padding:0; min-height:580px; color:var(--sand-50); }
   .hero-home #homeHeroMedia{ position:absolute; inset:0; }
   .hero-home #homeHeroMedia .slideshow{ width:100%; height:100%; }
-  .hero-scrim{ position:absolute; inset:0; background:linear-gradient(100deg, rgba(11,21,38,.92) 0%, rgba(11,21,38,.62) 42%, rgba(11,21,38,.18) 72%); z-index:1; }
-  @media (max-width:760px){ .hero-scrim{ background:linear-gradient(180deg, rgba(11,21,38,.35) 0%, rgba(11,21,38,.92) 78%); } }
+  .hero-scrim{ position:absolute; inset:0; background:linear-gradient(90deg, rgba(11,21,38,.93), rgba(11,21,38,.66) max(576px,calc(50% - 44px)), rgba(11,21,38,.18) 96%); z-index:1; }
+  @media (max-width:760px){ .hero-scrim{ background:linear-gradient(180deg, rgba(11,21,38,.79) 29%, rgba(11,21,38,.64) 48%, rgba(11,21,38,.84) 74%); } }
   .hero-content{ position:relative; z-index:2; min-height:580px; display:flex; flex-direction:column; justify-content:center; max-width:600px; padding:70px 0; }
   @media (max-width:760px){ .hero-home{ min-height:520px; } .hero-content{ min-height:520px; justify-content:flex-end; padding:0 0 48px; } }
   .hero-home h1{ font-size:clamp(36px,5.4vw,60px); line-height:1.05; color:var(--sand-50); }
-  .hero-home .lede{ color:rgba(245,241,231,.82); margin-top:20px; font-size:19px; max-width:520px; }
+  .hero-home .lede{ color:var(--sand-50); margin-top:20px; font-size:19px; max-width:520px; }
   .hero-cta-row{ display:flex; gap:14px; margin-top:34px; flex-wrap:wrap; }
 
   /* three simple tab-entry cards on home */
@@ -337,8 +337,10 @@
   .filter-chip{ padding:10px 18px; border-radius:999px; border:1.5px solid var(--line); background:var(--white); font-size:14px; font-weight:600; color:var(--ink-600); }
   .filter-chip.active{ background:var(--navy-950); border-color:var(--navy-950); color:var(--sand-50); }
   .toolbar{ display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:20px; flex-wrap:wrap; }
-  .search-inline{ display:flex; align-items:center; gap:10px; border:1.5px solid var(--line); border-radius:999px; padding:10px 18px; background:var(--white); min-width:240px; }
-  .search-inline input{ border:none; outline:none; font-size:14.5px; width:100%; background:transparent; }
+  .search-inline{display:flex;flex-direction:column;gap:3px;border:1.5px solid var(--line);border-radius:var(--radius-m);padding:8px 16px;background:var(--white);min-width:240px;max-width:100%;cursor:text;}
+  .search-inline span{font-size:13px;font-weight:600;color:var(--navy-950);}
+  .search-inline input{border:none;outline:none;font-size:14.5px;width:100%;min-width:0;color:var(--navy-950);background:transparent;}
+  .search-inline input::placeholder{opacity:1;color:#526172;}
 
   .product-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:26px; }
   @media (max-width:980px){ .product-grid{ grid-template-columns:repeat(2,1fr); } }
@@ -885,6 +887,33 @@
   .hero-slideshow .slideshow-arrow{ top:auto; bottom:12px; transform:none; }
   .hero-slideshow .slideshow-arrow.prev{ left:calc(88px + env(safe-area-inset-left,0px)); }
   .hero-slideshow .slideshow-dots{ bottom:12px; }
+  .slide-rotation{
+    position:absolute;z-index:3;right:14px;top:8px;display:flex;align-items:center;justify-content:center;
+    min-width:86px;min-height:44px;gap:7px;padding:8px 12px;border-radius:24px;border:1px solid #fff9;
+    background:var(--navy-950);color:white;font:600 14px Inter,system-ui,sans-serif;
+  }
+  /* Keep all eight controls together, clear of the first-visit desktop
+     panel even on a narrow laptop. Do not move the panel or require consent. */
+  @media(min-width:901px){
+    .hero-slideshow{--dot-centre:min(calc(50% + 52px),calc(100% - 506px));}
+    .hero-slideshow .slide-rotation{top:auto;bottom:12px;left:calc(var(--dot-centre) - 266px);right:auto;width:96px;}
+    .hero-slideshow .slideshow-arrow.prev{left:calc(var(--dot-centre) - 162px);}
+    .hero-slideshow .slideshow-dots{left:var(--dot-centre);}
+    .hero-slideshow .slideshow-arrow.next{left:calc(var(--dot-centre) + 118px);right:auto;}
+  }
+  @media(min-width:641px) and (max-width:900px){.hero-content{padding-bottom:80px;}}
+  .slide-rotation::before{content:"";display:block;box-sizing:border-box;width:10px;height:12px;border-inline:3px solid currentColor;}
+  .slide-rotation[data-play]::before{border:6px solid transparent;border-right:0;border-left:10px solid currentColor;}
+  .slideshow-dots{background:rgba(11,21,38,.85);border-radius:22px;}
+  .slideshow-dots button{border-radius:50%;}
+  .slideshow-dots button::before{width:9px;height:9px;border:1.5px solid white;background:transparent;}
+  .slideshow-dots button.active::before{background:white;}
+  @media(max-width:760px){.hero-content{padding-top:10px;}.hero-eyebrow{min-height:34px;display:flex;align-items:center;}}
+  @media(forced-colors:active){
+    .slideshow-dots button::before{border-color:ButtonText;}
+    .slideshow-dots button.active::before{outline:3px solid Highlight;outline-offset:2px;}
+    .slideshow button:focus-visible{outline-color:Highlight;}
+  }
   @media(max-width:640px){
     .hero-slideshow .slideshow-dots{ left:calc(50% + 39px); }
     .hero-slideshow .slideshow-dots button{ width:26px; }
@@ -1018,7 +1047,8 @@
     .detail-sidebar .booking-box .field{margin-top:14px;}
     .detail-layout>.detail-main .at-a-glance{margin-top:0;}
   }
-  .detail-sidebar{position:sticky;top:108px;}
+  .detail-sidebar{position:static;}
+  .detail-sidebar[data-pinned]{position:sticky;top:var(--pin-top);}
   .detail-sidebar .booking-box{position:static;padding:24px;border-radius:var(--radius-m);box-shadow:var(--shadow-1);container-type:inline-size;}
   .booking-box .bb-price{font:500 20px/1.5 Inter,system-ui,sans-serif;color:var(--navy-950);}
   .booking-box .bb-price .price-amount{display:block;font:700 clamp(25px,10cqi,36px)/1.2 Inter,system-ui,sans-serif;color:var(--navy-950);white-space:nowrap;letter-spacing:-.03em;}
@@ -1035,7 +1065,7 @@
   .detail-main .detail-section{margin-top:30px;}
   .detail-main h2,.detail-section-nav{scroll-margin-top:110px;}
   .enquiry-journey{margin-top:24px;padding-top:20px;border-top:1px solid var(--line);}
-  .enquiry-journey h3{font:600 15px/1.4 Inter,system-ui,sans-serif;}
+  .enquiry-journey h2{font:600 15px/1.4 Inter,system-ui,sans-serif;}
   .enquiry-journey ol{margin:14px 0 0;padding-left:20px;}
   .enquiry-journey li{padding:0 0 12px 4px;font-size:13px;color:var(--ink-600);}
   .enquiry-journey li:last-child{padding-bottom:0;}
@@ -1055,7 +1085,6 @@
   .currency-control select{min-height:44px;}
   .category-products .price-amount,.comparison-table .price-amount{font-size:18px;}
   @media(max-width:1100px){.detail-layout{gap:24px;grid-template-columns:minmax(0,1.4fr) minmax(290px,1fr);}}
-  @media(min-width:901px) and (max-height:850px){.detail-sidebar{position:static;}}
   @media(max-width:900px){
     .detail-layout{grid-template-columns:minmax(0,1fr);}
     .detail-sidebar{position:static;}
@@ -1113,6 +1142,13 @@
   .business-identity{padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--sand-50);margin:26px 0;}
   .business-identity a,.footer-identity{overflow-wrap:anywhere;}
   .footer-identity{font-size:13px;line-height:1.8;margin-top:16px;}
+  .footer-identity a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px;}
+  .footer-identity a:focus-visible,#mobile-nav :focus-visible,.slideshow button:focus-visible{
+    outline:2px solid white;outline-offset:2px;box-shadow:0 0 0 5px var(--navy-950);
+  }
+  .footer-identity a,.page.active :is(summary,.btn,.preference-jump,.product-option-picker select){
+    scroll-margin-block:10px 140px;
+  }
   body:has(#page-contact.active) .fab-stack{display:none;}
   .enquiry-storage-note,.enquiry-save-state{margin-top:14px;line-height:1.6;}
   #contactModal .modal-box{max-width:540px;}
@@ -1146,6 +1182,48 @@
     #callbackForm .phone-entry{grid-template-columns:minmax(98px,.8fr) minmax(0,1.2fr);}
   }
   .enquiry-verification{margin-top:16px;max-width:100%;}
+  /* Reserve space during a cold load. No simulated controls. The ordinary
+     panel/offer takes over on insertion and stalled scripts release the space. */
+  @media(min-width:901px){
+    html[data-boot][data-choice-space] .detail-heading:not(:has(>#analyticsChoice)){padding-right:334px;min-height:184px;}
+  }
+  @media(max-width:900px){
+    html[data-boot][data-choice-space]{--pending-choice:157px;}
+    html[data-boot][data-choice-space] .hero-content:not(:has(>#analyticsChoice)) .lede{margin-top:calc(var(--pending-choice) + 32px);}
+  }
+  @media(max-width:900px) and (min-height:681px){
+    html[data-boot][data-choice-space] .detail-heading:not(:has(>#analyticsChoice)) .detail-tags{margin-bottom:calc(12px + var(--pending-choice));}
+  }
+  @media(max-width:900px) and (max-height:680px){
+    html[data-boot][data-choice-space] .detail-heading:not(:has(>#analyticsChoice)) h1{padding-bottom:var(--pending-choice);}
+  }
+  @media(max-width:340px){
+    html[data-boot][data-choice-space]{--pending-choice:171px;}
+  }
+  /* The general City & Safari page reserves two inserts on a first
+     visit. Mark the wait without a fake price, button or consent field. */
+  html[data-boot][data-offer-space] #pkgDetailHeading:not(:has(.mumbai-offer-link))>.detail-tags{
+    --offer-gap:clamp(192px,calc(455px - 53vw),284px);
+    position:relative;padding-bottom:var(--offer-gap);
+  }
+  @media(max-width:900px) and (min-height:681px){
+    html[data-boot][data-offer-space][data-choice-space] #pkgDetailHeading{--below-tags:calc(var(--pending-choice) - 6px);}
+  }
+  html[data-boot][data-offer-space] #pkgDetailHeading:not(:has(.mumbai-offer-link))>.detail-tags::after{
+    content:"Loading holiday options…";position:absolute;inset-inline:0;
+    top:calc(100% - var(--offer-gap) + 12px);bottom:calc(0px - var(--below-tags,0px));
+    max-width:720px;display:grid;place-items:center;padding:0 12px 66px;pointer-events:none;
+    border:1px solid var(--line);border-radius:12px;
+    color:#34465a;font:600 15px/1.45 system-ui;text-align:center;
+    background:linear-gradient(#d1b788 0 0) center calc(50% - 4px)/44px 2px no-repeat,
+      linear-gradient(#e7e9ea 0 0) center calc(50% + 23px)/74% 9px no-repeat,
+      linear-gradient(#e7e9ea 0 0) center calc(50% + 43px)/55% 9px no-repeat,#fff;
+  }
+  @media(max-width:900px) and (max-height:680px){
+    html[data-boot][data-offer-space][data-choice-space] #pkgDetailHeading:not(:has(.mumbai-offer-link))>.detail-tags::after{
+      top:auto;bottom:calc(100% + 14px);height:calc(var(--pending-choice) - 16px);box-sizing:border-box;
+    }
+  }
   #analyticsChoice{position:fixed;z-index:260;right:12px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--consent-clearance,0px)));width:min(310px,calc(100vw - 24px));max-height:calc(100dvh - var(--consent-clearance,0px) - 32px);overflow:auto;box-sizing:border-box;background:#fff;color:#19364a;padding:14px 16px;border:1px solid #d8caa4;border-radius:12px;box-shadow:0 3px 16px #182b4026;font:14px/1.45 system-ui;}
   #analyticsChoice p{margin:0 0 8px;}
   #analyticsChoice .consent-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
@@ -1310,6 +1388,54 @@
 .editorial-responsibility p {margin:4px 0;}
 .editorial-owner {font-size:14px;color:var(--ink-600);}
 .editorial-owner a {text-decoration:underline;text-underline-offset:3px;}
+  /* Two readable columns even on a narrow phone. No drag or carousel required. */
+  .choice-guide h2{scroll-margin-block-start:clamp(100px,16vh,150px);}
+  .choice-guide h2:focus-visible{outline:3px solid var(--gold-text);outline-offset:4px;}
+  .choice-table{
+    width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;overflow:hidden;
+    margin-top:16px;border:1px solid var(--line);border-radius:14px;background:var(--white);
+    font:400 15px/1.55 Inter,system-ui,sans-serif;color:var(--ink-600);
+  }
+  .choice-table :is(th,td){text-align:start;vertical-align:top;padding:14px;overflow-wrap:anywhere;}
+  .choice-table thead th{background:var(--navy-950);color:white;vertical-align:middle;font-weight:600;}
+  .choice-table th:first-child{width:31%;}
+  .choice-table tbody th{color:var(--navy-950);font-weight:600;background:var(--sand-50);}
+  .choice-table tbody tr+tr>*{border-top:1px solid var(--line);}
+  .choice-table .contact-link,.choice-link{display:inline-flex;align-items:center;min-height:44px;}
+  .choice-link{font-size:14px;scroll-margin-block:120px 160px;}
+  .detail-heading .choice-link{margin:4px 0 0 16px;}
+  .choice-note{
+    margin:14px 0 6px;padding:4px 0 4px 12px;border-left:3px solid var(--gold-500);
+    color:var(--ink-600);font:400 14.5px/1.6 Inter,system-ui,sans-serif;
+  }
+  .choice-guide .form-note{margin-top:10px;font-size:14px;}
+  @media(max-width:520px){
+    .choice-table{font-size:14px;}
+    .choice-table :is(th,td){padding:11px 9px;}
+    .choice-table th:first-child{width:35%;}
+    .detail-heading .choice-link{margin-left:10px;}
+  }
+/* Generated pages work before hydration, with scripts disabled or if a bundle fails. */
+html:is([data-interactive],[data-boot]) :is(.email-fallback,.static-option-note){display:none!important;}
+html[data-boot] [data-web-enquiry]{pointer-events:none;}
+html[data-prerendered]:not([data-interactive],[data-boot]) :is(
+  [data-web-enquiry],.slideshow button,.slideshow-dots,.search-trigger,#mobileNavToggle,
+  .detail-enquiry-actions .email-fallback + p,.booking-box .email-fallback + .form-note,
+  .footer-enquiry-copy,#contactPageForm,.contact-howto .body-copy,.package-preview,[data-copy-trip],
+  .enquiry-journey,.booking-box .field:not(.product-option-picker),.product-option-details,
+  a[href="#tourEnqDate"],a[href="#pkgEnqMonth"],.visa-search-wrap,.browse-controls,#pkgToolbar,
+  .load-more-wrap,.dest-guide-toggle,.dest-guide-collapse,button[onclick^="scrollToDestGrid"]
+){display:none!important;}
+html[data-prerendered]:not([data-interactive],[data-boot]) .header-actions .btn[href="/contact/"]{display:inline-flex;}
+html[data-prerendered]:not([data-interactive],[data-boot]) .currency-control{display:none;}
+html[data-prerendered]:not([data-interactive],[data-boot]) .hero-content .email-fallback{align-self:flex-start;}
+html[data-prerendered]:not([data-interactive],[data-boot]) .dest-guide-details[hidden]{display:block!important;}
+/* With no JS to reveal a focus target, keep fixed actions in reading order
+   during keyboard navigation. Pointer users still get the sticky actions. */
+html[data-prerendered]:not([data-interactive],[data-boot]):has(:focus-visible)
+  :is(#site-header, .page.active .mobile-enquiry-bar, .fab-stack){position:static;}
+body:has(#analyticsChoice:not([hidden],[data-inline])) footer{padding-bottom:var(--focus-clearance,0px);}
+.email-fallback:focus-visible{outline:3px solid var(--gold-text);outline-offset:3px;}
 </style>
 </head>
 <body>
@@ -1347,7 +1473,7 @@
   <a href="/holidays/" onclick="toggleMobileNav(false)">Holidays</a>
   <a href="/about/" onclick="toggleMobileNav(false)">About</a>
   <a href="/contact/" onclick="toggleMobileNav(false)">Contact</a>
-  <button type="button" class="mobile-search" onclick="toggleMobileNav(false, {skipFocusRestore:true}); document.querySelector('.search-trigger').focus(); openSearch();">Search visas, activities &amp; holidays</button>
+  <button type="button" class="mobile-search" aria-haspopup="dialog" aria-controls="searchModal" onclick="openSearch()">Search visas, activities &amp; holidays</button>
 </div>
 
 <!-- One real <main> landmark wraps every route; only the .active page div inside it is
@@ -1479,7 +1605,9 @@
         </div>
       </div>
       <div class="visa-search-wrap" id="visaSearchWrap">
-        <div class="search-inline">⌕ <input type="search" id="visaSearch" maxlength="120" placeholder="Country, city or code, e.g. Dubai or UK" aria-label="Search visa destinations by country, city or code" role="combobox" aria-autocomplete="list" aria-controls="visaSearchSuggestions" aria-expanded="false" autocomplete="off" oninput="handleVisaSearchInput()" onkeydown="handleVisaSearchKeydown(event)"></div>
+        <label class="search-inline" for="visaSearch"><span>Search visa destinations</span>
+          <input type="search" id="visaSearch" maxlength="120" placeholder="Country, city or code" aria-label="Search visa destinations by country, city or code" role="combobox" aria-autocomplete="list" aria-controls="visaSearchSuggestions" aria-expanded="false" autocomplete="off" oninput="handleVisaSearchInput()" onkeydown="handleVisaSearchKeydown(event)">
+        </label>
         <div class="visa-search-suggestions" id="visaSearchSuggestions" role="listbox" aria-label="Matching visa destinations" hidden></div>
       </div>
       <p class="search-note" id="visaResultsCount" role="status" hidden></p>
@@ -1589,7 +1717,9 @@
       <div class="browse-controls">
       <div class="category-picker" id="tourFilters"></div>
       <div class="toolbar">
-        <div class="search-inline">⌕ <input type="search" aria-controls="tourGrid" id="tourSearch" maxlength="120" autocomplete="off" placeholder="Search activities" aria-label="Search activities in this destination" oninput="resetTourPagination(); renderTours()"></div>
+        <label class="search-inline" for="tourSearch"><span>Search activities</span>
+          <input type="search" aria-controls="tourGrid" id="tourSearch" maxlength="120" autocomplete="off" placeholder="Name or keyword" aria-label="Search activities in this destination" oninput="resetTourPagination(); renderTours()">
+        </label>
         <select id="tourAvailFilter" class="tour-select" aria-label="Filter by listing status" onchange="resetTourPagination(); renderTours()" hidden></select>
         <select id="tourDurFilter" class="tour-select" aria-label="Filter by duration" onchange="resetTourPagination(); renderTours()" hidden></select>
       </div>
@@ -1656,7 +1786,9 @@
     <div class="wrap">
       <h2 class="grid-title" id="pkgGridTitle"></h2>
       <div class="toolbar" id="pkgToolbar">
-        <div class="search-inline">⌕ <input type="search" aria-controls="pkgGrid" id="pkgSearch" maxlength="120" autocomplete="off" placeholder="Search holiday packages" aria-label="Search holiday packages in this destination" oninput="resetPkgPagination(); renderPkgGrid()"></div>
+        <label class="search-inline" for="pkgSearch"><span>Search holiday packages</span>
+          <input type="search" aria-controls="pkgGrid" id="pkgSearch" maxlength="120" autocomplete="off" placeholder="Name or number of nights" aria-label="Search holiday packages in this destination" oninput="resetPkgPagination(); renderPkgGrid()">
+        </label>
       </div>
       <p class="search-note" id="pkgResultsCount" role="status" hidden></p>
       <div class="pkg-grid" id="pkgGrid"></div>
@@ -1918,7 +2050,7 @@
 </footer>
 
 <!-- Floating WhatsApp shortcut -->
-<div class="fab-stack">
+<div class="fab-stack" role="region" aria-label="Quick contact">
   <a class="fab-whatsapp" href="https://raahhi-enquiries.asif-772.workers.dev/whatsapp" target="_blank" rel="noopener noreferrer" aria-label="Chat with Raahhi Tours on WhatsApp" title="Chat on WhatsApp">
     <svg aria-hidden="true" focusable="false" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
       <use href="#whatsapp-glyph"/>
@@ -5052,9 +5184,13 @@ function closeModal(id){
   const wasOpen = m.classList.contains("open");
   m.classList.remove("open");
   if(!anyOverlayOpen()) setBackgroundInert(false);
-  // (Not back into the closed mobile menu, e.g. after opening search from it.)
-  if(wasOpen && _modalOpener && document.contains(_modalOpener) && !_modalOpener.closest("#mobile-nav")) _modalOpener.focus();
-  else if(m.contains(document.activeElement)) document.activeElement.blur(); // don't leave focus inside a hidden dialog
+  if(wasOpen){
+    const preferred=_modalOpener;
+    _modalOpener=null;
+    const visible = el=>el?.isConnected && !el.closest("[inert]") && el.getClientRects().length && !el.disabled;
+    const restore = visible(preferred) ? preferred : id==="searchModal" ? document.querySelector(".search-trigger") : document.getElementById("pagesRoot");
+    restore?.focus();
+  }else if(m.contains(document.activeElement)) document.activeElement.blur();
   if(id==="visaEnquiryModal") resetVisaEnquiry(); // never carry one visa's context into the next enquiry
   if(id==="contactModal") resetCallback();
 }
@@ -5062,11 +5198,53 @@ document.addEventListener("keydown", e => {
   if(e.key !== "Tab") return;
   const container = trapContainer();
   if(!container) return;
-  const focusables = [...container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter(el => el.offsetParent !== null);
+  const focusables = [...container.querySelectorAll('a[href], summary, button:not([disabled]), input:not([disabled]):not([type=hidden]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter(el => el.offsetParent !== null);
   if(!focusables.length) return;
   const first = focusables[0], last = focusables[focusables.length - 1];
   if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
   else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+});
+// Pin the enquiry panel only while the whole panel fits below the header.
+// A hotel or ticket selection can add several lines after initial load.
+function fitBookingSidebar(){
+  const panel=document.querySelector(".page.active .detail-sidebar");
+  const header=document.getElementById("site-header");
+  if(!panel || !header || !window.ResizeObserver)return;
+  const fit=()=>{
+    const top=Math.max(108,header.offsetHeight+12);
+    const pin=innerWidth>900 && innerHeight>850 && panel.offsetHeight+top+12<=innerHeight;
+    panel.toggleAttribute("data-pinned",pin);
+    if(pin)panel.style.setProperty("--pin-top",top+"px");
+  };
+  const observer=new ResizeObserver(fit);
+  observer.observe(panel);
+  observer.observe(header);
+  window.addEventListener("resize",fit);
+  fit();
+}
+// Browsers can consider a control visible even when a fixed bar covers it.
+// Only reveal keyboard focus in the document. Dialogs and privacy controls
+// already manage their own focus, and normal scrolling remains untouched.
+document.addEventListener("focusin",({target})=>{
+  if(!target.matches(":focus-visible") || !target.closest("main,footer") ||
+     target.closest("#analyticsChoice,.mobile-enquiry-bar,[role=dialog]") || target.id==="pagesRoot")return;
+  requestAnimationFrame(()=>{
+    if(target!==document.activeElement || !target.matches(":focus-visible"))return;
+    const box=target.getBoundingClientRect();
+    const top=(document.getElementById("site-header")?.getBoundingClientRect().bottom||0)+8;
+    let bottom=innerHeight-8;
+    for(const bar of document.querySelectorAll(".page.active .mobile-enquiry-bar,.fab-stack,#analyticsChoice:not([hidden],[data-inline])")){
+      const fixed=bar.getBoundingClientRect();
+      if(fixed.height && box.right>fixed.left && box.left<fixed.right)bottom=Math.min(bottom,fixed.top-8);
+    }
+    if(bottom<=top || box.height>bottom-top || (box.top>=top && box.bottom<=bottom))return;
+    const footer=target.closest("footer");
+    if(footer){
+      // Leave room to reach the final links without having to accept or decline.
+      footer.style.setProperty("--focus-clearance",(innerHeight-bottom)+"px");
+    }
+    window.scrollBy({top:(box.top+box.bottom-top-bottom)/2,behavior:"instant"});
+  });
 });
 // Renders [label, value] pairs as "Label: value" lines -- as text, never as HTML.
 function renderSummaryRows(box, rows){
@@ -5563,7 +5741,7 @@ async function submitVisaEnquiry(e){
   document.getElementById("visaEnqDone").hidden = false;
   document.getElementById("visaEnqDoneTitle").focus();
 }
-function toggleMobileNav(open, opts){
+function toggleMobileNav(open){
   const nav = document.getElementById("mobile-nav");
   const wasOpen = nav.classList.contains("open");
   nav.classList.toggle("open", open);
@@ -5578,9 +5756,7 @@ function toggleMobileNav(open, opts){
     nav.setAttribute("inert", "");
     nav.setAttribute("aria-hidden", "true");
     if(!anyOverlayOpen()) setBackgroundInert(false);
-    // The Search hand-off (opts.skipFocusRestore) focuses the search dialog next, so the
-    // hamburger must not receive focus in between -- that would be a visible focus flicker.
-    if(wasOpen && !open && !(opts && opts.skipFocusRestore) && btn) btn.focus();
+    if(wasOpen && btn) btn.focus();
   }
 }
 // Focuses the main region directly rather than following the URL fragment, so this works the
@@ -5774,10 +5950,55 @@ function titleWithPlace(title, slug, id){
   return title.includes("—") ? `${title}, ${d}` : `${title} in ${d}`;
 }
 
+// Native table semantics, including when JavaScript is unavailable.
+function choiceTableHTML({heads,rows},heading){
+  return `<table class="choice-table" aria-labelledby="${heading}">
+    <thead><tr>${heads.map(head=>`<th scope="col">${escapeHTML(head)}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(([name,detail,url])=>`<tr>
+      <th scope="row">${url ? `<a class="contact-link" href="${escapeHTML(url)}">${escapeHTML(name)}</a>` : escapeHTML(name)}</th>
+      <td>${escapeHTML(detail)}</td></tr>`).join("")}</tbody>
+  </table>`;
+}
+function ticketGuideHTML(record){
+  const guide=record.choiceGuide;
+  if(!guide) return "";
+  const target="productOption-"+productKey(record);
+  return `<section class="detail-section choice-guide" aria-labelledby="compare-choices">
+    <h2 id="compare-choices">${escapeHTML(guide.title)}</h2>
+    ${choiceTableHTML(guide,"compare-choices")}
+    <p class="choice-note">${escapeHTML(guide.note)}</p>
+    <a class="contact-link choice-link" href="#${target}" onclick="jumpToProductSection(event,'${target}')">Go to the option list</a>
+  </section>`;
+}
+const UAE_ENTRY_ANSWER="Check your passport nationality, residence and travel purpose before choosing a UAE visa route. UAE authorities decide approval and entry.";
+const UAE_ENTRY_GUIDE={
+  heads:["Entry route","When to check it"],
+  rows:[
+    ["Visa-free or on arrival","Check the passport you will use. The rules for GCC citizens differ from those for residents.", "https://u.ae/en/information-and-services/visa-and-emirates-id/Visa-information/do-you-need-an-entry-permit-or-a-visa-to-enter-the-uae"],
+    ["Tourist visa","If you need a visa before travel, check the route for your visit and whether you plan to enter more than once.", "https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/tourist-visa"],
+    ["GCC resident eVisa","If you live in another GCC country, check the conditions for your residence permit before departure.", "https://gdrfad.gov.ae/en/services/ee043e4a-5c61-11ea-0320-0050569629e8"]
+  ]
+};
+const UAE_TOURIST_ROUTES=[
+  ["Single entry","https://gdrfad.gov.ae/en/services/f9e586fe-0642-11ec-0320-0050569629e8"],
+  ["Multiple entries","https://gdrfad.gov.ae/en/services/f9e586fb-0642-11ec-0320-0050569629e8"]
+];
+function uaeEntryHTML(){
+  return `<section class="detail-section choice-guide" aria-labelledby="uaeEntryRoutesTitle">
+    <h2 id="uaeEntryRoutesTitle">Check your UAE entry route</h2>
+    <p class="body-copy">${UAE_ENTRY_ANSWER}</p>
+    ${choiceTableHTML(UAE_ENTRY_GUIDE,"uaeEntryRoutesTitle")}
+    <p class="choice-note">Check the last date you can enter, how long you can stay and how many entries are permitted. If you leave and return, check that your permission covers the next entry.</p>
+    <p class="body-copy">Dubai tourist visa guidance · ${UAE_TOURIST_ROUTES.map(([name,url])=>`<a class="contact-link" href="${url}">${name}</a>`).join(" · ")}</p>
+    <p class="form-note">Route guidance checked on ${checkedDateHTML("2026-12-30")}. Confirm eligibility and the split between service and government fees before paying.</p>
+  </section>`;
+}
+
 /* ---- Page-specific questions (visible on the page; answers use only catalogue data) ---- */
 function visaFaqItems(v){
   const n = v.country, vm = visaModel(v), src = vm.review?.sources[0]?.url || VISA_SOURCES[vm.id], items = [];
   if(vm.id === "malaysia") items.push(...malaysiaEntryQuestions());
+  if(vm.id==="united-arab-emirates") items.push({q:"Which UAE entry route should I check first?",a:UAE_ENTRY_ANSWER});
   const validityKnown = hasRealValue(v.validity) && !/^as issued$/i.test(v.validity.trim());
   items.push({q:`What visa assistance does RAAHHI TOURS offer for ${n}?`, a:`RAAHHI TOURS helps you understand the visa options for ${n}, confirms the current requirements, documents and fees that apply to your nationality and trip, and helps you prepare the information your application needs.`});
   if(vm.review) {
@@ -5789,7 +6010,7 @@ function visaFaqItems(v){
   } else if(hasRealValue(v.type)) items.push({q:`Which ${n} visa type is listed?`, a:`RAAHHI TOURS lists the ${n} visa type as: ${v.type}${validityKnown ? ` (listed validity: ${v.validity})` : ""}. Which visa applies to you depends on your nationality and the purpose of your trip, so our team confirms it during your enquiry.`});
   if(vm.leadTime) items.push({q:`When should I apply for a ${n} eVisa?`, a:`${vm.leadTime}. Check the official portal for your application status.`});
   if(hasRealValue(v.date)) items.push({q:`How long does ${n} visa processing take?`, a:`The processing time listed for ${n} is: ${v.date}. Final timing is set by the relevant government authority and can vary, so it is not guaranteed.`});
-  items.push({q:`How much does a ${n} visa cost?`, a: vm.id === "malaysia" && priceInfo(v).known
+  items.push({q:`How much does a ${n} visa cost?`, a: ["malaysia","united-arab-emirates"].includes(vm.id) && priceInfo(v).known
     ? `${priceHTML(priceInfo(v),"RAAHHI assistance starts at ")} per applicant. Confirm the total and which official charges your quote covers before paying.`
     : vm.review?.officialFeeNote
     ? `${vm.review.officialFeeNote} ${priceInfo(v).known ? `The RAAHHI starting quote is ${priceHTML(priceInfo(v))} per applicant.` : "Ask RAAHHI for an assistance quote."} Confirm what assistance and charges apply before paying.`
@@ -6202,6 +6423,199 @@ let displayCurrency = "USD";
   zoo.faqs = zoo.faqs.map(f=>f.q === "Are the hours different right now?" ? {q:"How do I confirm entry times?", a:"Check the zoo’s calendar for your visit date. Seasonal events can change opening hours. Confirm the safari separately."} : f);
   const transfer = listing("dubai-airport-to-ras-al-khaimah-transfer");
   transfer.faqs = transfer.faqs.map(f=>f.q === "Can I add the return journey?" ? {...f, a:"Select a direction and ask for a separate return quote if needed. Confirm both journeys in writing."} : f);
+
+  // Scoped editorial checks in India on 30 December. The supplier registers,
+  // historic dates, prices, availability and cancellation policies stay intact.
+  const checkedOn = "2026-12-30";
+  const source = (name,url,supports,type="operator")=>({name,url,supports,type,lastVerified:checkedOn});
+  const parks = source("Yas Island multi-park tickets", "https://www.yasisland.com/en/packages-and-offers/multi-park-experience",
+    "The four participating parks and the distinction between single and multi-park visits. Direct ticket conditions may differ from a travel agent’s voucher.");
+  const shuttle = source("Experience Abu Dhabi: Yas Express", "https://visitabudhabi.ae/en/plan-your-trip/getting-around-abu-dhabi/yas-express",
+    "The island shuttle runs on set routes. A hotel transfer is a separate arrangement.", "tourism");
+  const rides = source("Ferrari World ride updates", "https://www.ferrariworldabudhabi.com/en/park-overview/rides-information",
+    "Formula Rossa was listed as closed for maintenance. Check the live ride list before travel.");
+  const rideStatus = "Ferrari World Abu Dhabi listed Formula Rossa as closed for maintenance on " + formatDate(checkedOn) + ".";
+  const rideAdvice = "Check the park’s ride updates before planning your visit around a particular ride.";
+  function review(id, summary, detail, fields, refs){
+    const t=listing(id);
+    // One complete introductory sentence for the card, guide, detail and search.
+    t.desc=summary;
+    t.description=summary+" "+detail;
+    t.ticketReview=true;
+    t.selectedFactsCheckedOn=checkedOn;
+    t.verifiedFields=fields;
+    t.sources=[...(t.sources||[]).filter(s=>!refs.some(link=>link.url===s.url)),...refs];
+    return t;
+  }
+  const yasListing=review("yas-island-theme-parks-pass",
+    "Yas Island tickets cover one or more of four parks in Abu Dhabi, depending on the pass you choose.",
+    "Choose from Ferrari World, Warner Bros. World, SeaWorld and Yas Waterworld. Tell us how many days you have so we can check which admissions fit your visit.",
+    ["park names","pass choices","island shuttle"],[parks,shuttle]);
+  yasListing.highlights=[
+    "Single-park day passes and combinations of two, three or four parks",
+    "Racing rides, indoor character attractions, marine life or water slides, depending on your park",
+    "Check the first and last entry dates for each park on the quoted pass"
+  ];
+  yasListing.pickup="Day passes list ticket-only, shared and private transport choices. The Ferrari World transfer labels conflict with the exclusions. Ask for a written quote confirming pickup and cost. The multi-park passes here exclude transfers.";
+  yasListing.inclusions=[
+    "Admission to the park or parks named on your ticket",
+    "A meal voucher only on tickets that name it. Ask us to confirm any requested transfers separately."
+  ];
+  yasListing.faqs=[
+    {q:"Which parks can I choose?",a:"Ferrari World, Warner Bros. World, SeaWorld and Yas Waterworld are on Yas Island. Check which ones your pass covers."},
+    {q:"Do two parks mean two days?",a:"No. The one-day ticket puts both visits on the same day. For the Adventure Pass, ask us to confirm both visit dates and the redemption rules in writing."},
+    {q:"Is transport included?",a:yasListing.pickup},
+    ...yasListing.faqs.filter(f=>f.q==="Can I take my own food in?")
+  ];
+
+  const ferrariPark=review("ferrari-world-abu-dhabi",
+    rideStatus, rideAdvice,
+    ["Formula Rossa maintenance notice","ride restrictions","ticket choices"],[
+      rides,
+      source("Ferrari World visitor FAQ","https://www.ferrariworldabudhabi.com/en/faq","Park location and ride-specific height restrictions."),
+      parks,shuttle
+    ]);
+  ferrariPark.highlights=[
+    "Indoor theme park with racing simulators and family rides",
+    "Family rides and racing attractions on Yas Island",
+    "Meal vouchers apply only to the options that name them"
+  ];
+  ferrariPark.inclusions=[
+    "Admission to Ferrari World for the visit on your voucher",
+    "Rides and shows subject to operating status, ticket conditions and individual restrictions",
+    "Private transfer or meal voucher only where listed in the selected ticket"
+  ];
+  ferrariPark.pickup="Choose a private transfer where offered and ask us to confirm your hotel and pickup time. Ticket-only choices exclude hotel transport.";
+  ferrariPark.importantInformation=[rideStatus+" "+rideAdvice];
+  ferrariPark.faqs=[
+    {q:"Is Formula Rossa running?",a:rideStatus+" "+rideAdvice},
+    {q:"Can I travel from Dubai?",a:ferrariPark.pickup},
+    ...ferrariPark.faqs.filter(f=>["Where is Ferrari World?","Is karting included?","Are there rides for young children?"].includes(f.q))
+  ];
+
+  const privateDayPass="Only one day pass lists a private transfer. Confirm the pickup area, time and cost in your quote. Arrange your own journey for the other choices.";
+  const waterPark=review("yas-waterworld",
+    "Yas Waterworld on Yas Island in Abu Dhabi has water slides, wave pools and play areas for younger children.",
+    "Check height limits and the park’s ride updates before you travel. Pick a day pass for the water park alone or ask which additional parks a combination ticket includes.",
+    ["park location","ride types and height rules","transfer choices"],[
+      source("Yas Waterworld rides and slides","https://www.yaswaterworld.com/en/rides","Water rides and attractions for different ages."),
+      source("Yas Waterworld visitor FAQ","https://www.yaswaterworld.com/en/faq","Yas Island location and height restrictions on individual rides.")
+    ]);
+  waterPark.highlights=waterPark.highlights.filter(s=>!s.includes("40-plus"));
+  waterPark.pickup=privateDayPass;
+  waterPark.exclusions=waterPark.exclusions.map(s=>s==="Hotel transfers" ? "Hotel transfers unless included in your confirmed day pass quote" : s);
+  waterPark.faqs=waterPark.faqs.map(f=>f.q==="Is transport from Dubai included?" ?
+    {q:"Can I travel from Dubai?",a:"A park ticket alone does not cover travel from Dubai. Ask us to check your hotel and return journey before you book."} : f);
+
+  const warnerPark=review("warner-bros-world",
+    "Warner Bros. World Abu Dhabi is an indoor theme park on Yas Island with rides and attractions based on familiar characters.",
+    "Choose the rides your group wants to try, then check the height requirements and maintenance schedule before your visit.",
+    ["indoor setting","park location","ticket choices"],[
+      source("Warner Bros. World visitor FAQ","https://www.wbworldabudhabi.com/en/faq","Indoor theme park on Yas Island."),
+      source("Warner Bros. World ride updates","https://www.wbworldabudhabi.com/en/park-overview/rides-information","Maintenance updates for individual rides.")
+    ]);
+  warnerPark.highlights=warnerPark.highlights.filter(s=>!/^More than 60|^Optional return transfer/.test(s));
+  warnerPark.pickup=privateDayPass;
+  warnerPark.inclusions=[
+    "Warner Bros. World admission for the day on your ticket",
+    "Attractions subject to ride restrictions and opening schedules",
+    "Private transfer on request with the corresponding day pass, subject to pickup confirmation"
+  ];
+  warnerPark.faqs=warnerPark.faqs.map(f=>f.q==="Is it in Dubai?" ?
+    {q:f.q,a:"The park is on Yas Island in Abu Dhabi. "+privateDayPass} : f);
+
+  const marinePark=review("seaworld-abu-dhabi",
+    "SeaWorld Abu Dhabi is an indoor marine life theme park on Yas Island with eight themed areas.",
+    "Plan around the day’s presentation times. Ask which encounters and rides your selected ticket covers.",
+    ["indoor setting","eight themed areas","transfer choices"],[
+      source("SeaWorld Abu Dhabi visitor FAQ","https://www.seaworldabudhabi.com/en/faq","Indoor park on Yas Island with eight themed areas.")
+    ]);
+  marinePark.pickup=privateDayPass;
+  marinePark.highlights=marinePark.highlights.filter(s=>!/^Optional return transfer/.test(s));
+  marinePark.inclusions=marinePark.inclusions.map(s=>s.includes("hotel transfer") ? "Hotel transfer only if confirmed for the private transfer day pass" : s);
+  marinePark.faqs=marinePark.faqs.map(f=>f.q==="Can I travel from Dubai?" ? {q:f.q,a:privateDayPass} : f);
+
+  const decks=review("burj-khalifa-top",
+    "These At the Top tickets give timed access to the Burj Khalifa observation decks on levels 124 and 125.",
+    "Level 148 requires a separate SKY ticket. Neither SKY nor a rooftop dinner is among these choices. Ask us to check a time slot before planning around sunset.",
+    ["observation deck levels","ticket choices"],[
+      source("Burj Khalifa observation decks","https://www.burjkhalifa.ae/experiences/observation-decks/","At the Top levels 124 and 125 and separate level 148 experience.")
+    ]);
+  decks.pickup="Choose no transport, shared pickup or a private vehicle. Check the pickup point, return journey and any additional cost in your quote.";
+  // Keep the legacy SKY search alias as a route to the explicit level distinction.
+  decks.options=["At the Top Silver","Silver Fast Track","Sunrise with Morning Treat","Silver with Dubai Aquarium","Silver with Souvenir"];
+  decks.highlights=[
+    "Outdoor terrace on level 124 and skyline views from level 125",
+    "Compare Silver, Fast Track, sunrise and combination choices before selecting transport"
+  ];
+  decks.inclusions=["Timed admission to levels 124 and 125",
+    "Aquarium admission, Fast Track, a souvenir or a morning treat only with the corresponding ticket",
+    "Hotel transfer only if your selected ticket and quote include it"];
+  decks.exclusions=decks.exclusions.map(s=>s.startsWith("Shopping") ? "Food, drinks and shopping outside the inclusions for your ticket" : s);
+  decks.itinerary=decks.itinerary.map(step=>step.time==="Observation decks" ?
+    {...step,text:"Visit levels 124 and 125 within your booked admission slot."} : step.time==="Optional extras" ?
+    {...step,text:"If you choose the aquarium combination, plan both visits for the same day. Check voucher instructions for any extras."} : step);
+  decks.faqs=[
+    {q:"Which floors do these tickets cover?",a:decks.desc},
+    {q:"Does Fast Track include SKY?",a:"Fast Track here covers levels 124 and 125. SKY access to level 148 is a different ticket and is not listed here."},
+    {q:"Can I choose sunset?",a:"Tell us your date and preferred time. Sunset depends on the date and an available timed entry. Check the exact slot and final price in your quote."},
+    ...decks.faqs.filter(f=>f.q==="How long should I allow?")
+  ];
+
+  // Compare like-for-like tickets. Do not export a direct seller's redemption
+  // window to a different voucher, or copy a day pass rule to an Adventure Pass.
+  yasListing.choiceGuide={
+    title:"How many parks fit your trip?",
+    heads:["Your plan","What to check"],
+    rows:[
+      ["One park","A day pass gives your group more time at one park. Start with ride heights and the current ride list."],
+      ["Two in a day","The one-day, two-park ticket requires both visits on the same day. Allow time to move between parks."],
+      ["Adventure Pass","Ask which two parks qualify, when the first visit must start and when the second must finish. Get cancellation terms in writing."],
+      ["Three or four","Choose Explorer for three parks or Ultimate for four. Check the dates and the rules for each guest before booking."]
+    ],
+    note:"The starting price covers one park. The Yas Express island shuttle follows set routes. Check your stop and arrange hotel transport separately unless your quote includes it."
+  };
+  ferrariPark.choiceGuide={
+    title:"Which Ferrari World ticket?",
+    heads:["Choice","What changes"],
+    rows:[
+      ["Day pass","One park. Check ride closures and height requirements for your group. The starting price excludes transfers."],
+      ["Meal voucher","Choose a ticket that names the voucher. Check where you can redeem it and whether the ticket includes another park."],
+      ["Two parks","The one-day ticket requires both visits on the same day. For the Adventure Pass, confirm the dates and cancellation rules on enquiry."],
+      ["Transport","Select a private transfer only where listed. Check hotel coverage and return time. A ticket without transfer requires your own travel."]
+    ],
+    note:"Read the cancellation terms for the exact ticket you select. Some choices carry a full charge from booking."
+  };
+  decks.choiceGuide={
+    title:"Choose your At the Top ticket",
+    heads:["Ticket","What sets it apart"],
+    rows:[
+      ["Silver","Timed admission to levels 124 and 125. Request a sunset slot separately and wait for confirmation."],
+      ["Fast Track","The same two levels with fast-track access. Level 148 requires a different ticket."],
+      ["Sunrise","Morning entry with a beverage and a bakery item. Check the slot before arranging pickup."],
+      ["Aquarium","Plan both visits on the same day. The tower has a fixed admission time."],
+      ["Souvenir","Includes a souvenir. Ask what is offered for your visit."]
+    ],
+    note:"Each ticket lists three ways to travel. Pick your own transport, shared pickup or a private vehicle, then confirm the meeting point and return."
+  };
+  const evening=listing("evening-desert-safari");
+  const safariChoices=evening.optionConfig.options;
+  evening.choiceGuide={
+    title:"Compare evening safaris",
+    heads:["Choice","Pickup and dinner"],
+    rows:safariChoices.map(option=>{
+      const premium=/Premium/.test(option.label);
+      const vehicle=/Private/.test(option.label) ? "private" : "shared";
+      const time=(option.time || "Check pickup time").replace(/^Pickup will be done (?:between|around) /,"").replace(/^Pickup around /,"").replace(/\.$/,"")
+        .replace(/\b(\d{1,2}):(\d{2}) PM/g,(_,h,m)=>(Number(h)%12+12)+":"+m).replace(/\s*–\s*/g,"–");
+      const dinner=option.inclusions.some(item=>/BBQ.*reserved area/i.test(item)) ? "BBQ in a reserved area."
+        : option.inclusions.some(item=>/BBQ/i.test(item)) ? "BBQ dinner. Ask about seating." : "Ask about dinner and seating.";
+      return [(premium?"Premium":"Desert Safari")+" · "+vehicle,time+". "+dinner];
+    }),
+    note:"Pickup times are approximate. Private pickup does not guarantee a private dune drive or camp. Tell us if anyone needs to avoid dune bashing. Quad biking and sandboarding cost extra."
+      + (safariChoices.length && safariChoices.every(o=>o.policy?.status==="verified" && o.policy.paragraphs?.[0]==="Cancel at least 24 hours before the scheduled departure to avoid cancellation charges.")
+        ? " The listed cancellation cutoff is 24 hours before departure. Check the conditions for your selection." : " Check the cancellation terms for your selection.")
+  };
 }
 // END activity publication review
 // Option evidence is checked at build time; visitors never call supplier APIs.
@@ -6287,6 +6701,17 @@ function safariPremiumComparison(record){
     <p class="body-copy">Recorded private pickup is around 16:30 for Evening Safari: Premium and 15:30 for standalone Premium. Both list shared pickup around 15:00–15:30. Confirm the time and location for your date.</p>
     <a class="contact-link" href="${URLS.activity(other)}">See ${evening ? "standalone Premium Desert Safari" : "Evening Desert Safari and its Premium options"}</a></div>`;
 }
+// A transfer preference isn't proof of a pickup. Keep the original exclusions
+// visible and flag contradictory transfer wording before the visitor enquires.
+function ticketTransferText(record,option){
+  if(!record.ticketReview || !option) return "";
+  if(/without transfer/i.test(option.label)) return "Arrange your own transport for this choice. Conditional transfer wording does not apply.";
+  if(!/(?:sharing|shared|private) transfer/i.test(option.label)) return "";
+  if(option.exclusions?.some(s=>/^transfers?\.?$/i.test(s.trim()))){
+    return "The transfer label conflicts with the ticket exclusions. Ask us to confirm transport and its cost in writing before booking.";
+  }
+  return "Ask us to confirm the pickup area, time, return journey and transfer price for this choice.";
+}
 function productOptionDetails(record){
   const option = selectedProductOption(record);
   if(!option){
@@ -6294,7 +6719,9 @@ function productOptionDetails(record){
     if(quoteCheck) return `<p class="form-note">Yas Island 2 Parks Adventure Pass · ${escapeHTML(quoteCheck.policy.note)}</p>`;
     return '<p class="form-note">Select an option or ask us to help you decide. Your enquiry does not reserve a place.</p>';
   }
+  const transfer=ticketTransferText(record,option);
   return `<p class="option-selected-title">${escapeHTML(option.label)}</p>
+    ${transfer ? `<p class="form-note ticket-transfer">${escapeHTML(transfer)}</p>` : ""}
     ${option.quoteNote || option.policy?.note ? `<p class="form-note">${escapeHTML(option.quoteNote || option.policy.note)}</p>` : ""}
     ${option.inclusions?.length ? `<details class="option-inclusion-disclosure"><summary>Included with this option (${option.inclusions.length})</summary><ul class="option-inclusions">${option.inclusions.map(text=>`<li>${escapeHTML(text)}</li>`).join("")}</ul></details>` : '<p class="form-note">Exact inclusions are confirmed in your quote for this option.</p>'}
     ${option.exclusions?.length ? `<details class="option-exclusions"><summary>Exclusions</summary><ul class="option-inclusions">${option.exclusions.map(text=>`<li>${escapeHTML(text)}</li>`).join("")}</ul></details>` : ""}
@@ -6329,6 +6756,11 @@ function chooseProductOption(key, id){
   if(grid && TOURS.some(t=>t===record)){
     if(!productBaseInclusions.has(key)) productBaseInclusions.set(key,grid.innerHTML);
     const option = selectedProductOption(record);
+    if(record.ticketReview){
+      const note=grid.parentElement.querySelector(".ticket-transfer");
+      note.textContent=ticketTransferText(record,option);
+      note.hidden=!note.textContent;
+    }
     grid.innerHTML = option?.inclusions?.length
       ? option.inclusions.map(text=>`<div class="incl-item">✓ ${escapeHTML(text)}</div>`).join('') + (option.exclusions || []).map(text=>`<div class="incl-item no">✗ ${escapeHTML(text)}</div>`).join('')
       : productBaseInclusions.get(key);
@@ -6589,7 +7021,7 @@ function priceBlockHTML(record, compact = false){
 }
 function enquiryJourneyHTML(kind){
   const first = kind === "holiday" ? "Send your package enquiry" : kind === "visa" ? "Share your passport nationality and travel plans" : "Choose your dates and guests";
-  return `<div class="enquiry-journey" aria-label="Enquiry steps"><h3>How your enquiry works</h3><ol>
+  return `<div class="enquiry-journey"><h2>How your enquiry works</h2><ol>
     <li><strong>${first}</strong><span>${kind === "holiday" ? "Tap Send in WhatsApp to share the package and reference. Add preferences yourself, or use the callback form to save your request." : kind === "visa" ? "Submit to save your enquiry and receive a reference. Then choose WhatsApp or email and send the prepared message." : "Save your enquiry. To follow up, review your reference in WhatsApp or email and press Send. You can also copy your details."}</span></li>
     <li><strong>Receive a confirmed quote</strong><span>Our team checks availability${kind === "visa" ? ", requirements and fees" : ", inclusions and the final price"}.</span></li>
     <li><strong>Review before proceeding</strong><span>Check the confirmed details and terms before payment.</span></li>
@@ -8013,11 +8445,13 @@ function renderLandmarksGuideBody(g){
 // ---- Guide 3: Abu Dhabi theme parks and water parks ----
 function renderThemeParksGuideBody(g){
   const list = TOURS.filter(t => t.dest === "abu-dhabi" && (t.cat === "Theme Parks" || t.cat === "Water Parks"));
-  const full = list.filter(t => durationGroup(t.duration) === "Full day"), shorter = list.filter(t => durationGroup(t.duration) !== "Full day");
+  const pass = list.find(t=>t.id==="yas-island-theme-parks-pass");
+  const individual = list.filter(t=>t!==pass);
+  const full = individual.filter(t => durationGroup(t.duration) === "Full day"), shorter = individual.filter(t => durationGroup(t.duration) !== "Full day");
   const ferrari = byId("ferrari-world-abu-dhabi");
-  const rows = list.map(t => `<tr><th scope="row">${tourLink(t)}</th><td>${t.cat === "Water Parks" ? "Water park" : "Theme park"}</td><td>${durOf(t)}</td><td>${escapeHTML(activitySummaryText(t))}</td></tr>`);
+  const rows = list.map(t => `<tr><th scope="row">${tourLink(t)}</th><td>${t===pass ? "Ticket choices" : t.cat === "Water Parks" ? "Water park" : "Theme park"}</td><td>${durOf(t)}</td><td>${escapeHTML(activitySummaryText(t))}</td></tr>`);
   const tips = [
-    ["ferrari-world-abu-dhabi", "racing-themed rides and the Formula Rossa roller coaster, which Guinness World Records credits with a 240 km/h launch speed"],
+    ["ferrari-world-abu-dhabi", "racing simulators and family rides on Yas Island"],
     ["warner-bros-world", "lands themed around DC, Looney Tunes and Cartoon Network"],
     ["seaworld-abu-dhabi", "marine life, animal exhibits and rides"],
     ["kidzania-abu-dhabi", "children's role-play of real-world jobs"],
@@ -8027,17 +8461,17 @@ function renderThemeParksGuideBody(g){
   const pk = PACKAGES.filter(p => p.dest === "abu-dhabi").map(p => ({p, days: (p.itinerary || []).filter(d => parkDay.test(d.text) && !/UFC/i.test(d.text))})).filter(x => x.days.length);
   const dubaiParks = TOURS.filter(t => t.dest === "dubai" && (t.cat === "Theme Parks" || t.cat === "Water Parks"));
   const faq = [
-    {q:"Which theme parks and water parks in Abu Dhabi does RAAHHI TOURS list?", a:`${list.length}: ${joinList(list.map(tourLink))}.`},
+    {q:"Which Abu Dhabi parks can I compare?", a:`Compare ${joinList(individual.map(tourLink))}. The ${tourLink(pass)} covers a choice of Yas Island parks.`},
     {q:"How long should I plan for an Abu Dhabi theme park?", a:`${full.length ? `${joinList(full.map(t => t.title))} ${full.length === 1 ? "is" : "are"} listed as a full day.` : ""}${shorter.length ? ` ${shorter.map(t => `${t.title} is listed as ${durOf(t)}`).join("; ")}.` : ""} Opening times are confirmed when you enquire.`},
   ];
   if(pk.length) faq.push({q:"Which Abu Dhabi holiday packages include a theme park day?", a:`${joinList(pk.map(x => `<a class="contact-link" href="${URLS.holiday(x.p)}">${x.p.title}</a> (${x.days.map(d => d.day).join(", ")})`))}. Which park, and what is included, is confirmed when you enquire.`});
-  if(ferrari) faq.push({q:"Where is the Formula Rossa roller coaster?", a:`At Ferrari World Abu Dhabi. Guinness World Records lists Formula Rossa’s 240 km/h launch (record page checked ${formatDate(CLAIM_SOURCES.rollercoasterLaunchSpeed.lastVerified)}). See ${tourLink(ferrari)}.`});
+  if(ferrari) faq.push({q:"Is Formula Rossa running at Ferrari World?",a:`${escapeHTML(ferrari.desc)} Guinness World Records lists its launch speed at 240 km/h. Check the ride list before visiting ${tourLink(ferrari)}.`});
   faq.push({q:"Are theme park prices listed?", a:activityPriceNote(list)});
   const html = `${guideHead(g)}
-    <p class="answer-lede">RAAHHI TOURS lists ${list.length} theme parks and water parks in Abu Dhabi: ${joinList(list.map(t => t.title))}. Of these, ${full.length} ${full.length === 1 ? "is" : "are"} listed as a full-day visit${shorter.length ? ` and ${joinList(shorter.map(t => `${t.title} as ${durOf(t)}`))}` : ""}. This guide compares them using the details on each activity page and shows which Abu Dhabi holiday packages include a theme park day.</p>
+    <p class="answer-lede">Compare ${individual.length} individual Abu Dhabi park listings. The Yas Island pass is a separate ticket choice. With one day, pick the park your group most wants to explore. For more than one park, confirm which days the ticket covers and how you will travel between visits.</p>
     <div class="detail-section">
       <h2>Abu Dhabi theme parks and water parks compared</h2>
-      ${comparisonTable("Abu Dhabi theme parks and water parks listed by RAAHHI TOURS", ["Park", "Type", "Listed duration", "What the listing describes"], rows)}
+      ${comparisonTable("Abu Dhabi theme parks and water parks listed by RAAHHI TOURS", ["Park or pass", "Type", "Listed duration", "What the listing describes"], rows)}
     </div>
     <div class="detail-section">
       <h2>Which park suits you?</h2>
@@ -8046,7 +8480,9 @@ function renderThemeParksGuideBody(g){
     ${pk.length ? `<div class="detail-section"><h2>Theme park days in Abu Dhabi holiday packages</h2><p class="body-copy">These Abu Dhabi holiday packages name a theme park day in their itinerary. The packages are separate products; which park, and what is included, is confirmed when you enquire.</p>${packagesWithDaysHTML(pk)}</div>` : ""}
     ${dubaiParks.length ? `<div class="detail-section"><h2>Staying in Dubai?</h2><p class="body-copy">${joinList(dubaiParks.map(tourLink))} ${dubaiParks.length === 1 ? "is" : "are"} listed under Dubai activities.</p></div>` : ""}
     <div class="detail-section"><h2>Abu Dhabi theme park FAQs</h2>${qaHTML(faq)}</div>
-    ${guideSourcesHTML({packages: pk.length > 0, sources: ferrari ? [CLAIM_SOURCES.rollercoasterLaunchSpeed] : []})}
+    ${guideSourcesHTML({packages:pk.length>0,sources:[CLAIM_SOURCES.rollercoasterLaunchSpeed,
+      ...[ferrari,pass].flatMap(t=>publicListingSources(t.sources).filter(s=>s.url.endsWith("/rides-information") || s.url.endsWith("/multi-park-experience")))
+    ]})}
     <p class="cross-link">See every listing on the <a class="contact-link" href="/activities/abu-dhabi/">Abu Dhabi activities</a> page.</p>`;
   return {html, faq};
 }
@@ -8462,15 +8898,7 @@ function renderVisaDetail(slug){
     <h1><span aria-hidden="true">${v.flag}</span> ${n} visa assistance</h1>
     <div class="detail-tags"><span class="tag">${typeText}</span><span class="tag">Validity: ${validityText}</span></div>
     ${slugV === "malaysia" ? `<p class="status-banner">${malaysiaEntryHTML()}</p>` : ""}${detailEnquiryHTML(v, "visa", slugV)}
-    ${slugV === "united-arab-emirates" ? `<section class="detail-section" aria-labelledby="uaeEntryRoutesTitle">
-      <h2 id="uaeEntryRoutesTitle">Check your UAE entry route</h2>
-      <p class="body-copy">Start with the nationality on the passport you will travel on. Check your country of residence separately, especially if you hold a residence permit from another GCC country.</p>
-      <ul class="plain-list">
-        <li><a class="contact-link" href="https://u.ae/en/information-and-services/visa-and-emirates-id/Visa-information/do-you-need-an-entry-permit-or-a-visa-to-enter-the-uae">Visa-free entry or visa on arrival</a>. Check the UAE government’s eligibility guidance for your passport.</li>
-        <li><a class="contact-link" href="https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/tourist-visa">Pre-arranged tourist visa</a>. Check this route if your trip is for tourism and you need a visa before departure.</li>
-        <li><a class="contact-link" href="https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/evisa-for-gcc-residents">GCC resident eVisa</a>. If you hold a GCC residence permit, check this separate route and its conditions.</li>
-      </ul>
-    </section>` : ""}
+    ${slugV === "united-arab-emirates" ? uaeEntryHTML() : ""}
     ${atAGlanceHTML(visaSummary, [["Destination", vm.entryWaiver && vm.permittedStay ? null : n], [vm.review ? "Visa route" : "Visa type", typeText], ["Validity", validityText], ["Permitted stay", vm.permittedStay], ["Entry waiver", vm.entryWaiver], [timingLabel, dateText], [vm.review?.officialFeeNote ? "RAAHHI quote" : "Fee", feeText]], detailNote, freshnessSummaryHTML(vm, "visa"))}
     <div class="detail-section">
       <h2>What ${n} visa requirements depend on</h2>
@@ -8594,11 +9022,12 @@ function renderTourDetail(id, expectedDest, opts){
      notes above TOURS); a missing field means no section and no empty heading. */
   const p14 = s => `<p style="color:var(--ink-600); font-size:14.5px;">${s}</p>`;
   const sections = [];
+  if(t.choiceGuide) sections.push(ticketGuideHTML(t));
   if(t.price?.component) sections.push(componentReferenceHTML(t));
   if(t.description || t.desc) sections.push(`<div class="detail-section"><h2>About this ${isAddon ? "service" : "activity"}</h2>${p14(t.description || t.desc)}</div>`);
-  if(t.location || t.origin) sections.push(`<div class="detail-section"><h2>Location</h2>${t.location ? p14(t.location) : ""}${t.origin ? p14(`<strong>Departs from:</strong> ${originLabel(t.origin)}`) : ""}</div>`);
+  if(t.location || t.origin) sections.push(`<div class="detail-section"><h2>Location</h2>${t.location ? p14(t.location) : ""}${t.origin && !t.ticketReview ? p14(`<strong>Departs from:</strong> ${originLabel(t.origin)}`) : ""}</div>`);
   if(t.highlights && t.highlights.length) sections.push(`<div class="detail-section"><h2>Highlights</h2><div class="incl-grid">${t.highlights.map(h=>`<div class="incl-item">${h}</div>`).join("")}</div></div>`);
-  if((t.inclusions && t.inclusions.length) || (t.exclusions && t.exclusions.length)) sections.push(`<div class="detail-section"><h2 id="activity-inclusions">${(t.exclusions||[]).length ? ((t.inclusions||[]).length ? "Inclusions &amp; exclusions" : "Exclusions") : "What's included"}</h2><div class="incl-grid">
+  if((t.inclusions && t.inclusions.length) || (t.exclusions && t.exclusions.length)) sections.push(`<div class="detail-section"><h2 id="activity-inclusions">${(t.exclusions||[]).length ? ((t.inclusions||[]).length ? "Inclusions &amp; exclusions" : "Exclusions") : "What's included"}</h2>${t.ticketReview ? '<p class="body-copy ticket-transfer" hidden></p>' : ""}<div class="incl-grid">
       ${(t.inclusions||[]).map(i=>`<div class="incl-item">✓ ${i}</div>`).join("")}${(t.exclusions||[]).map(i=>`<div class="incl-item no">✗ ${i}</div>`).join("")}</div></div>`);
   if(t.itinerary && t.itinerary.length) sections.push(`<div class="detail-section"><h2>What to expect</h2>${t.itinerary.map(step=>`<div class="itin-item"><div class="itin-time">${step.time||''}</div><p>${step.text||''}</p></div>`).join("")}</div>`);
   else if(/^(tour|cruise|event)$/.test(t.productType || "")) sections.push(`<div class="detail-section"><h2>What to expect</h2>${p14("Detailed itinerary available on enquiry.")}</div>`);
@@ -8833,7 +9262,11 @@ function linkToPreference(prefix){
   quick.className="preference-jump contact-link";
   if(picker) quick.textContent=prefix==="pkg" ? "Choose a hotel preference" : "Choose an option";
   else quick.textContent="Add a "+jump.textContent.toLowerCase();
-  document.getElementById(prefix+"DetailHeading").append(quick);
+  const heading=document.getElementById(prefix+"DetailHeading");
+  heading.append(quick);
+  if(prefix==="tour" && document.getElementById("compare-choices")){
+    heading.insertAdjacentHTML("beforeend",`<a class="contact-link choice-link" href="#compare-choices" onclick="jumpToProductSection(event,'compare-choices')">Compare choices</a>`);
+  }
 }
 function jumpToProductSection(event, id){
   const target = document.getElementById(id);
@@ -8850,7 +9283,14 @@ function activitySummaryText(record){
   if(record.id === "evening-desert-safari") return "Dune bashing, camel ride and BBQ dinner. Evening Premium options list BBQ in a reserved area.";
   if(record.id === "premium-desert-safari") return "Standalone safari with a camp camel ride, traditional BBQ, Tanura and double-apple shisha.";
   const description = String(record.description || record.desc || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
-  const sentence = description.match(/^.*?[.!?](?:\s|$)/)?.[0]?.trim() || description;
+  // A full stop in a name such as "Warner Bros. World" is not a sentence break.
+  let sentence=description;
+  for(const match of description.matchAll(/[.!?](?=\s|$)/g)){
+    const head=description.slice(0,match.index+1);
+    if(head.length<description.length && /\b(?:Bros|St|Dr|Mr|Mrs|Ms|Mt|Prof|No)\.$/i.test(head)) continue;
+    sentence=head;
+    break;
+  }
   return sentence.split(/\s+/).length > 45 ? sentence.split(/\s+/).slice(0,45).join(" ") + "…" : sentence;
 }
 function compactDescription(record){ return escapeHTML(activitySummaryText(record)); }
@@ -9154,7 +9594,11 @@ function slideshowHTML(images, alt, extraClass, opts){
   if(!imgs.length) return `<div class="slideshow slideshow-empty ${cls}">${placeholderHTML(alt, opts.meta)}${link}</div>`;
   const id = opts.id || ("sl" + (++_slideSeq).toString(36) + Math.random().toString(36).slice(2,6));
   const detail = cls.includes("detail-gallery"), hero = cls.includes("hero-slideshow");
-  const sizes = hero ? "100vw" : detail ? "(max-width: 760px) 100vw, 1200px" : "(max-width: 640px) 100vw, (max-width: 980px) 50vw, 400px";
+  // Match the real .wrap and .detail-layout slots. Destination banners
+  // are full bleed, even though they also use the detail photo controls.
+  const sizes = hero || cls.includes("dhv-slides") ? "100vw" : detail
+    ? "(max-width:640px) calc(100vw - 36px), (max-width:900px) calc(100vw - 48px), (max-width:1100px) calc(58.34vw - 42px), (max-width:1240px) calc(62.27vw - 49px), 723px"
+    : "(max-width:640px) calc(100vw - 36px), (max-width:980px) calc(50vw - 36px), 400px";
   const decorative = alt === ""; // e.g. the homepage hero, which sits behind the headline
   const label = opts.label ? escapeHTML(opts.label) : "";
   const controls = opts.controls !== false && imgs.length > 1;
@@ -9182,18 +9626,80 @@ function slideshowHTML(images, alt, extraClass, opts){
 function initSlideshows(root){
   (root || document).querySelectorAll(".slideshow[data-count]").forEach(el=>{
     loadSlide(el.querySelector("img.active"));
-    if(!el.classList.contains("hero-slideshow") || Number(el.dataset.count) < 2 || IS_PRERENDER_RUN || el._heroTimer) return;
-    el._heroTimer = setInterval(()=>{
-      if(!el.isConnected){ clearInterval(el._heroTimer); return; }
-      if(document.hidden || !el.getClientRects().length) return;
-      const next = (Number(el.dataset.index) + 1) % Number(el.dataset.count);
-      const img = el.querySelectorAll("img")[next];
-      loadSlide(img);
-      if(img.complete && img.naturalWidth) slideGoTo(el.id, next);
-    }, 5000);
-    loadSlide(el.querySelectorAll("img")[1]);
+    if(IS_PRERENDER_RUN || Number(el.dataset.count)<2 || el.dataset.controlsReady) return;
+    el.dataset.controlsReady="true";
+    const dots = el.querySelector(".slideshow-dots");
+    if(dots){
+      el.querySelectorAll("img").forEach(img=>img.setAttribute("aria-hidden",String(!img.classList.contains("active"))));
+      const buttons=[...dots.querySelectorAll("button")];
+      buttons.forEach((b,i)=>b.tabIndex=i===Number(el.dataset.index)?0:-1);
+      dots.addEventListener("keydown",event=>{
+        const index=buttons.indexOf(event.target);
+        if(index<0) return;
+        const to = {ArrowRight:(index+1)%buttons.length, ArrowLeft:(index+buttons.length-1)%buttons.length,
+          Home:0, End:buttons.length-1}[event.key];
+        if(!Number.isInteger(to)) return;
+        event.preventDefault();
+        buttons[to].click();
+        buttons[to].focus({preventScroll:true});
+      });
+    }
+    if(el.classList.contains("hero-slideshow")) initHeroRotation(el);
   });
 }
+function initHeroRotation(el){
+  const control = document.createElement("button");
+  control.type="button";
+  control.className="slide-rotation";
+  el.prepend(control);
+  const frame = el.closest(".hero-home") || el;
+  const images = [...el.querySelectorAll("img")];
+  const next = ()=>images[(Number(el.dataset.index)+1)%images.length];
+  let running=false, timer, preload, hovering=false, pointerAction=null;
+  function canAdvance(){
+    return running && !hovering && !document.hidden && el.isConnected && el.getClientRects().length;
+  }
+  function schedule(){
+    clearTimeout(preload);
+    clearTimeout(timer);
+    if(!running) return;
+    // Give the visible photo priority. Do not fetch the next one while paused.
+    preload=setTimeout(()=>{if(canAdvance()) loadSlide(next());},3500);
+    timer=setTimeout(()=>{
+      if(!el.isConnected) return;
+      if(canAdvance()){
+        const image=next();
+        loadSlide(image);
+        if(image.complete && image.naturalWidth) slideGoTo(el.id,images.indexOf(image));
+      }
+      schedule();
+    },5000);
+  }
+  function rotate(on){
+    running=on;
+    control.toggleAttribute("data-play",!on);
+    control.textContent=on?"Pause":"Play";
+    control.setAttribute("aria-label",control.textContent+" slideshow");
+    schedule();
+  }
+  // Pointer focus can precede click. Keep the action the visitor actually pressed.
+  control.addEventListener("pointerdown",()=>{pointerAction=!running;});
+  control.addEventListener("pointercancel",()=>{pointerAction=null;});
+  control.addEventListener("click",e=>{
+    rotate(e.detail && pointerAction!==null ? pointerAction : !running);
+    pointerAction=null;
+  });
+  frame.addEventListener("mouseenter",()=>{hovering=true;});
+  frame.addEventListener("mouseleave",()=>{hovering=false; schedule();});
+  frame.addEventListener("focusin",()=>{if(running) rotate(false);});
+  el.addEventListener("click",e=>{if(running && e.target.closest("button")!==control) rotate(false);},true);
+  el.addEventListener("touchstart",e=>{if(running && e.target!==control) rotate(false);},{passive:true});
+  el.stopRotation=()=>rotate(false);
+  rotate(!REDUCED_MOTION.matches && !frame.matches(":focus-within"));
+}
+REDUCED_MOTION.addEventListener?.("change",e=>{
+  if(e.matches) document.querySelector(".hero-slideshow")?.stopRotation?.();
+});
 /* ============ v41: METADATA + STRUCTURED DATA ============ */
 function absUrl(p){ const b = siteBase(); return b ? b + p : p; }
 function orgNode(){
@@ -9265,6 +9771,11 @@ function pageMeta(c){
       }
       if(vm.review) m.citation = vm.review.sources.map(source=>source.url);
       else if(vm.officialSource) m.citation = [vm.officialSource.url];
+      if(vm.id==="united-arab-emirates"){
+        m.description=UAE_ENTRY_ANSWER;
+        m.nodes.find(node=>node["@id"]===url+"#service").description=UAE_ENTRY_ANSWER;
+        m.citation=[...new Set([...(m.citation||[]),...UAE_ENTRY_GUIDE.rows.map(row=>row[2]),...UAE_TOURIST_ROUTES.map(row=>row[1])])];
+      }
       m.about = [{"@id":url + "#service"}]; m.mainEntity = {"@id":url + "#service"}; m.image = (v.images || [])[0] || m.image; break;
     }
     case "attraction": {
@@ -9352,6 +9863,7 @@ function pageMeta(c){
       const t = c.t, url = absUrl(URLS.activity(t)), offer = offerNode(t, url);
       m.path = URLS.activity(t); m.title = `${titleWithPlace(t.title, t.dest, t.id)} | ${S}`;
       m.description = `${activitySummaryText(t).startsWith(t.title) ? activitySummaryText(t) : `${titleWithPlace(t.title, t.dest, t.id)}: ${activitySummaryText(t)}`}${hasRealValue(t.duration) ? ` Duration: ${t.duration}.` : ""}${publicStatusOf(t) === "operating" ? " Price and availability on enquiry." : ` ${statusInfo(t).label}: enquire for updates.`}`;
+      if(t.ticketReview) m.description=activitySummaryText(t);
       if(t.bookingMode === "official-only") m.description = `${t.title} visitor information. Purchase admission directly from AquaFun; third-party tickets are not accepted.`;
       m.bc = activityBreadcrumb(t).map(b=>({name:b.label,path:b.href || m.path}));
       // Only a real tour/cruise is a TouristTrip; every other activity type is a generic Service
@@ -9597,6 +10109,32 @@ function llmsTxt(){
 // Build-time only (?__prerender): serialise the rendered page -- only the active <main>,
 // animations settled, slideshows at their first image. The home render also carries the
 // crawl files and the configuration state the build reports.
+// Static and failed-script pages cannot save a request. Provide a plain mail
+// action without serialising the product, visitor details or campaign query.
+function addEmailFallbacks(doc){
+  doc.querySelectorAll(".product-option-picker").forEach(picker=>{
+    const note=document.createElement("p");
+    note.className="form-note static-option-note";
+    note.textContent="These choices are for reference. Email us with your preferred option and dates to check prices and conditions.";
+    picker.append(note);
+  });
+  const targets='button[onclick^="enquireAboutProduct("],button[onclick^="openVisaEnquiry("],button[onclick="openCallback()"],#homeSearch,#contactPageForm';
+  doc.querySelectorAll(targets).forEach(control=>{
+    const link=document.createElement("a");
+    link.href="mailto:"+BUSINESS.contact.email;
+    link.className=control.matches(".btn") ? control.className : "btn btn-gold";
+    link.classList.add("email-fallback");
+    if(control.hasAttribute("style")) link.setAttribute("style", control.getAttribute("style"));
+    link.textContent=control.closest(".mobile-enquiry-bar") ? "Email us" : "Email Raahhi";
+    if(control.id==="contactPageForm"){
+      // No native form navigation while the handler is unavailable.
+      control.setAttribute("inert","");
+      link.textContent="Email "+BUSINESS.contact.email;
+    }
+    control.setAttribute("data-web-enquiry","");
+    control.after(link);
+  });
+}
 function prerenderSnapshot(m){
   const doc = document.documentElement.cloneNode(true);
   doc.setAttribute("data-prerendered", CURRENT.kind);
@@ -9613,21 +10151,26 @@ function prerenderSnapshot(m){
     // Pages serves one static document for both queries. Fence the general quote before
     // first paint, including its sticky controls and Offer, until hydrate renders Mumbai.
     const guard = doc.ownerDocument.createElement("script");
-    guard.textContent = `if(new URLSearchParams(location.search).get("offer")==="mumbai" && Date.now()<Date.parse(${JSON.stringify(MUMBAI_OFFER_END)})){
-      document.documentElement.setAttribute("data-mumbai-pending","");
-      document.querySelector('meta[name="robots"]').content="noindex,nofollow";
-      document.querySelectorAll('script[data-seo][type="application/ld+json"]').forEach(node=>node.remove());
+    guard.textContent = `if(Date.now()<Date.parse(${JSON.stringify(MUMBAI_OFFER_END)})){
+      if(new URLSearchParams(location.search).get("offer")==="mumbai"){
+        document.documentElement.setAttribute("data-mumbai-pending","");
+        document.querySelector('meta[name="robots"]').content="noindex,nofollow";
+        document.querySelectorAll('script[data-seo][type="application/ld+json"]').forEach(node=>node.remove());
+      }else{
+        document.documentElement.setAttribute("data-offer-space","");
+      }
     }`;
     const style = doc.ownerDocument.createElement("style");
     style.setAttribute("data-mumbai-guard","");
     style.textContent = "[data-mumbai-pending] #page-pkg-detail{display:none!important}html:not([data-mumbai-pending]) #mumbai-loading{display:none}";
     doc.querySelector("head").append(style,guard);
     const detail = doc.querySelector("#page-pkg-detail");
-    detail.insertAdjacentHTML("beforebegin", `<p id="mumbai-loading" class="container notice-box" role="status">Loading the Mumbai offer… If it does not appear, <a class="contact-link" href="${m.path}">view the general package</a>.</p>`);
+    detail.insertAdjacentHTML("beforebegin", `<p id="mumbai-loading" class="container notice-box" role="status">Loading the Mumbai offer… If it does not appear, <a class="contact-link" href="${m.path}">view the general package</a> or <a class="contact-link" href="mailto:${BUSINESS.contact.email}">email Raahhi</a>.</p>`);
     const note = doc.ownerDocument.createElement("noscript");
     note.textContent = "Only the general package and its starting price are shown here. Enable JavaScript to check the separate Mumbai offer.";
     detail.querySelector("#pkgDetailHeading").prepend(note);
   }
+  addEmailFallbacks(doc);
   const out = {path:m.path, kind:CURRENT.kind, robots:m.robots, title:m.title, routes:seoRoutes(), html:"<!DOCTYPE html>\n" + doc.outerHTML};
   if(CURRENT.kind === "home") Object.assign(out, {siteUrl:siteBase(), contactVerified:CONTACT_VERIFIED, robotsTxt:robotsTxt(), sitemapXml:sitemapXml(), llmsTxt:llmsTxt(), sitemapPaths:sitemapPaths()});
   const s = document.createElement("script");
@@ -9736,10 +10279,13 @@ function slideGoTo(id, idx){
   loadSlide(imgs[idx]); // only the selected photo is requested
   const gallery = el.closest(".detail-gallery");
   if(gallery) applyGalleryFraming(gallery, imgs[idx]?.dataset.imageSource, gallery.dataset.photoTitle);
-  imgs.forEach((im,i)=>im.classList.toggle("active", i===idx));
-  dots.forEach((d,i)=>{ d.classList.toggle("active", i===idx); if(i===idx) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current"); });
-  el.dataset.index = idx;
-  if(el.classList.contains("hero-slideshow") && el._heroTimer && el.dataset.paused !== "true") loadSlide(imgs[(idx + 1) % imgs.length]);
+  imgs.forEach((im,i)=>{im.classList.toggle("active",i===idx);im.setAttribute("aria-hidden",String(i!==idx));});
+  dots.forEach((d,i)=>{
+    d.tabIndex=i===idx?0:-1;
+    d.classList.toggle("active",i===idx);
+    if(i===idx) d.setAttribute("aria-current","true"); else d.removeAttribute("aria-current");
+  });
+  el.dataset.index=idx;
 }
 
 function destTilesHTML(type){
@@ -10129,6 +10675,8 @@ function moreGlobalSearch(type){
 }
 function setGlobalSearch(text){ const i = document.getElementById("globalSearch"); i.value = text; globalSearch(text); i.focus(); }
 function openSearch(){
+  // A closed drawer is inert. Return to its visible opener when search closes.
+  if(document.getElementById("mobile-nav").classList.contains("open")) toggleMobileNav(false);
   openModal("searchModal");
   const i = document.getElementById("globalSearch");
   i.select();
@@ -10141,12 +10689,12 @@ function globalSearchKey(e){
 }
 // "/" opens the global search from anywhere except while typing in a field.
 document.addEventListener("keydown", e => {
-  if(e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+  if(!TOURS.length || e.defaultPrevented || e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
   const t = e.target;
   if(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
   if(document.querySelector(".modal-backdrop.open")) return;
   e.preventDefault();
-  document.querySelector(".search-trigger")?.focus(); // so closing the search returns focus to its button
+  if(!trapContainer()) document.querySelector(".search-trigger")?.focus();
   openSearch();
 });
 // Typing straight onto the header search pill opens the search with that character already entered.
@@ -11173,6 +11721,7 @@ function restoreSearchView(view){
     };
   }else focus();
 }
+// BEGIN published page activation
 if(PRERENDERED){
   // Timers can be suspended in background tabs. Also check on activation,
   // visibility and pageshow so a stale offer cannot dispatch a general chat.
@@ -11246,7 +11795,17 @@ if(PRERENDERED){
   }
 }
 watchMalaysiaEntry();
-initCurrencies();
+// If an activity chunk is missing, the static list still has every option.
+// Do not enable interactive quotes based on the smaller catalogue alone.
+const hasPageData = !document.querySelector("script[data-activity-detail]") ||
+  !!window.RAAHHI_CATALOGUE?.detail?.[CURRENT?.t?.id];
+if(hasPageData) initCurrencies();
+if(PRERENDERED && hasPageData){
+  fitBookingSidebar();
+  document.getElementById("contactPageForm")?.removeAttribute("inert");
+  document.querySelectorAll(".email-fallback,.static-option-note").forEach(el=>el.remove());
+  document.documentElement.setAttribute("data-interactive","");
+}
 </script>
 </body>
 </html>

@@ -406,7 +406,12 @@ try{
 
  await open('/visas/united-arab-emirates/');
  const entryRoutes=page.getByRole('region',{name:'Check your UAE entry route'});
- assert.equal(await entryRoutes.locator('a[href^="https://u.ae/"]').count(),3);
+ assert.deepEqual(await entryRoutes.locator('th[scope="row"] a').evaluateAll(links=>links.map(a=>a.href)),[
+  'https://u.ae/en/information-and-services/visa-and-emirates-id/Visa-information/do-you-need-an-entry-permit-or-a-visa-to-enter-the-uae',
+  'https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/tourist-visa',
+  'https://gdrfad.gov.ae/en/services/ee043e4a-5c61-11ea-0320-0050569629e8'
+ ],'Use the UAE government entry routes and the current GCC resident service');
+ assert.equal(await entryRoutes.locator('a[href*="evisa-for-gcc-residents"]').count(),0,'Old UAE portal path returned 404');
  await page.locator('.mobile-enquiry-bar button').click();
  const beforeVisa=submissions.length;
  await page.locator('#visaEnqName').fill('Visa Test');await page.locator('#visaEnqEmail').fill('test@example.com');await page.locator('#visaEnqPhone').fill('+971501234567');

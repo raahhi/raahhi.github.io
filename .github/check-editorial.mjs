@@ -1,4 +1,6 @@
 import {checkMalaysiaEntry} from './check-malaysia-entry.mjs';
+import {checkTicketFacts} from './check-ticket-facts.mjs';
+import {checkChoices} from './check-choices.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
@@ -184,6 +186,8 @@ try{
   assert(!expected.stale.test(JSON.stringify(graph)),path+' stale structured claims removed');
  }
  await checkMalaysiaEntry(browser,origin,staticPage);
+ await checkTicketFacts(browser,origin);
+ await checkChoices(browser,origin);
  await staticContext.close();
  const p=await browser.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
  await p.goto(origin+'/preview.html#/faq');
