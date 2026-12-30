@@ -1200,7 +1200,30 @@
   @media(max-width:340px){
     html[data-boot][data-choice-space]{--pending-choice:171px;}
   }
-  html[data-boot][data-offer-space] #pkgDetailHeading:not(:has(.mumbai-offer-link))>.detail-tags{padding-bottom:clamp(192px,calc(455px - 53vw),284px);}
+  /* The general City & Safari page reserves two inserts on a first
+     visit. Mark the wait without a fake price, button or consent field. */
+  html[data-boot][data-offer-space] #pkgDetailHeading:not(:has(.mumbai-offer-link))>.detail-tags{
+    --offer-gap:clamp(192px,calc(455px - 53vw),284px);
+    position:relative;padding-bottom:var(--offer-gap);
+  }
+  @media(max-width:900px) and (min-height:681px){
+    html[data-boot][data-offer-space][data-choice-space] #pkgDetailHeading{--below-tags:calc(var(--pending-choice) - 6px);}
+  }
+  html[data-boot][data-offer-space] #pkgDetailHeading:not(:has(.mumbai-offer-link))>.detail-tags::after{
+    content:"Loading holiday options…";position:absolute;inset-inline:0;
+    top:calc(100% - var(--offer-gap) + 12px);bottom:calc(0px - var(--below-tags,0px));
+    max-width:720px;display:grid;place-items:center;padding:0 12px 66px;pointer-events:none;
+    border:1px solid var(--line);border-radius:12px;
+    color:#34465a;font:600 15px/1.45 system-ui;text-align:center;
+    background:linear-gradient(#d1b788 0 0) center calc(50% - 4px)/44px 2px no-repeat,
+      linear-gradient(#e7e9ea 0 0) center calc(50% + 23px)/74% 9px no-repeat,
+      linear-gradient(#e7e9ea 0 0) center calc(50% + 43px)/55% 9px no-repeat,#fff;
+  }
+  @media(max-width:900px) and (max-height:680px){
+    html[data-boot][data-offer-space][data-choice-space] #pkgDetailHeading:not(:has(.mumbai-offer-link))>.detail-tags::after{
+      top:auto;bottom:calc(100% + 14px);height:calc(var(--pending-choice) - 16px);box-sizing:border-box;
+    }
+  }
   #analyticsChoice{position:fixed;z-index:260;right:12px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--consent-clearance,0px)));width:min(310px,calc(100vw - 24px));max-height:calc(100dvh - var(--consent-clearance,0px) - 32px);overflow:auto;box-sizing:border-box;background:#fff;color:#19364a;padding:14px 16px;border:1px solid #d8caa4;border-radius:12px;box-shadow:0 3px 16px #182b4026;font:14px/1.45 system-ui;}
   #analyticsChoice p{margin:0 0 8px;}
   #analyticsChoice .consent-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;}

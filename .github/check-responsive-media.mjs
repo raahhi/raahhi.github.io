@@ -52,7 +52,7 @@ export async function checkResponsiveMedia(browser,origin){
 
   // Pause the main bundle so this exercises the first paint, not only
   // the settled state. No permission is implied by a layout reservation.
-  for(const [width,mode] of [[320,'first'],[390,'first'],[1440,'first'],[390,'returning'],[390,'signal']]){
+  for(const [width,mode] of [[320,'first'],[390,'first'],[1440,'first'],[390,'returning'],[390,'signal'],[390,'expired']]){
     const ctx=await browser.newContext({viewport:{width,height:width===320?568:844},serviceWorkers:'block',reducedMotion:'reduce'});
     let resume;
     const gate=new Promise(resolve=>{resume=resolve});
@@ -70,7 +70,9 @@ export async function checkResponsiveMedia(browser,origin){
         return r.continue();
       });
       const p=await ctx.newPage();
-      await p.clock.setFixedTime(new Date('2026-12-30T01:00:00Z'));
+      const expired=mode==='expired';
+      const prompt=mode==='first'||expired;
+      await p.clock.setFixedTime(new Date(expired?'2027-02-27T00:00:00+04:00':'2026-12-30T01:00:00Z'));
       await p.goto(origin+'/holidays/dubai/dubai-city-safari-value/',{waitUntil:'commit'});
       await p.waitForFunction(()=>document.readyState==='interactive' && document.querySelector('footer'));
       const y=()=>p.evaluate(async()=>{
@@ -80,13 +82,16 @@ export async function checkResponsiveMedia(browser,origin){
         return a.getBoundingClientRect().y;
       });
       const top=await y();
-      assert.equal(await p.locator('html[data-choice-space]').count(),Number(mode==='first'));
-      assert.equal(await p.locator('html[data-offer-space]').count(),1);
+      const cue=()=>p.locator('#pkgDetailHeading .detail-tags').evaluate(el=>getComputedStyle(el,'::after').content);
+      assert.equal(await p.locator('html[data-choice-space]').count(),Number(prompt));
+      assert.equal(await p.locator('html[data-offer-space]').count(),Number(!expired));
+      assert.equal((await cue()).includes('Loading holiday options'),!expired);
       assert.equal(await p.locator('.mumbai-offer-link').count(),0);
       resume();
       await p.waitForLoadState('load');
-      assert(await p.locator('.mumbai-offer-link').isVisible());
-      assert.equal(await p.locator('#analyticsChoice').isVisible(),mode==='first');
+      assert.equal(await p.locator('.mumbai-offer-link').isVisible(),!expired);
+      assert.equal(await p.locator('#analyticsChoice').isVisible(),prompt);
+      assert.equal(await cue(),'none');
       assert.equal(await p.locator('html:is([data-boot],[data-choice-space],[data-offer-space])').count(),0);
       assert(Math.abs(top-await y())<=48,'Keep the direct chat action within one button height of its first position');
       assert.deepEqual(writes,[]);
