@@ -58,10 +58,14 @@ export async function checkResponsiveMedia(browser,origin){
     const gate=new Promise(resolve=>{resume=resolve});
     const writes=[];
     try{
-      await ctx.addInitScript(mode=>{
-        if(mode==='returning')localStorage.setItem('raahhi.analytics.choice.v3',JSON.stringify({value:'decline',at:Date.now()}));
+      const expired=mode==='expired';
+      const visit=new Date(expired?'2027-02-27T00:00:00+04:00':'2026-12-30T01:00:00Z');
+      // A context init script can run before the page clock is installed.
+      // Seed the decline from the simulated visit, independent of the runner's wall clock.
+      await ctx.addInitScript(({mode,declinedAt})=>{
+        if(mode==='returning')localStorage.setItem('raahhi.analytics.choice.v3',JSON.stringify({value:'decline',at:declinedAt}));
         if(mode==='signal')Object.defineProperty(navigator,'globalPrivacyControl',{value:true});
-      },mode);
+      },{mode,declinedAt:visit.getTime()-60000});
       await ctx.route('**/*',async r=>{
         const req=r.request(),url=new URL(req.url());
         if(req.method()!=='GET'||/\/api\/|google(tag|ads)|facebook\.net/.test(req.url()))writes.push(url.pathname);
@@ -70,9 +74,8 @@ export async function checkResponsiveMedia(browser,origin){
         return r.continue();
       });
       const p=await ctx.newPage();
-      const expired=mode==='expired';
       const prompt=mode==='first'||expired;
-      await p.clock.setFixedTime(new Date(expired?'2027-02-27T00:00:00+04:00':'2026-12-30T01:00:00Z'));
+      await p.clock.setFixedTime(visit);
       await p.goto(origin+'/holidays/dubai/dubai-city-safari-value/',{waitUntil:'commit'});
       await p.waitForFunction(()=>document.readyState==='interactive' && document.querySelector('footer'));
       const y=()=>p.evaluate(async()=>{
@@ -81,6 +84,10 @@ export async function checkResponsiveMedia(browser,origin){
         await document.fonts.ready;
         return a.getBoundingClientRect().y;
       });
+      if(mode==='returning'){
+        const age=await p.evaluate(()=>Date.now()-JSON.parse(localStorage.getItem('raahhi.analytics.choice.v3')).at);
+        assert.equal(age,60000,'The saved decline must precede the simulated visit by one minute');
+      }
       const top=await y();
       const cue=()=>p.locator('#pkgDetailHeading .detail-tags').evaluate(el=>getComputedStyle(el,'::after').content);
       assert.equal(await p.locator('html[data-choice-space]').count(),Number(prompt));
